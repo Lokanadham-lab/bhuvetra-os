@@ -1,3 +1,8 @@
+// =====================================================================
+// BhuVetra — India's Verified Real Estate Operating System
+// Complete app.js (9 Role-Based Panels + Supabase geo_nodes + Offline-First)
+// =====================================================================
+
 const PANELS = [
   { id: 'buyer', label: '1. Buyer / NRI App' },
   { id: 'owner', label: '2. Owner / JV' },
@@ -29,6 +34,7 @@ const I18N = {
 };
 
 const STORAGE_KEY = 'bhuvetra_os_state_v1';
+const SUPABASE_CONFIG_KEY = 'bhuvetra_supabase_cfg_v1';
 
 const DEFAULT_STATE = {
   lang: 'en',
@@ -42,14 +48,50 @@ const DEFAULT_STATE = {
     { id: 'P-106', status: 'available', sqft: 1800, rate: 1900, holdUntil: null }
   ],
   locationFilter: {
-    state: 'AP',
+    stateId: '',
+    districtId: '',
+    subDistId: '',
+    leafId: '',
+    state: 'Andhra Pradesh',
     district: 'Visakhapatnam',
     subDist: 'Gajuwaka',
-    village: 'Autonagar / 530026'
+    village: 'Autonagar',
+    pincode: '530026'
   },
   tourRequests: [],
   glossary: [],
   unitsConfig: null
+};
+
+// Local fallback seed (works offline when Supabase is not configured yet)
+const LOCAL_GEO_FALLBACK = {
+  states: [
+    { id: 1, node_type: 'state', name_en: 'Andhra Pradesh', lgd_code: '28' },
+    { id: 2, node_type: 'state', name_en: 'Telangana', lgd_code: '36' },
+    { id: 3, node_type: 'state', name_en: 'Maharashtra', lgd_code: '27' },
+    { id: 4, node_type: 'state', name_en: 'Karnataka', lgd_code: '29' }
+  ],
+  childrenByParent: {
+    1: [
+      { id: 101, parent_id: 1, node_type: 'district', name_en: 'Visakhapatnam', lgd_code: '544' },
+      { id: 102, parent_id: 1, node_type: 'district', name_en: 'Srikakulam', lgd_code: '542' }
+    ],
+    101: [
+      { id: 1001, parent_id: 101, node_type: 'sub_district', name_en: 'Gajuwaka', lgd_code: '5821' },
+      { id: 1002, parent_id: 101, node_type: 'sub_district', name_en: 'Pendurthi', lgd_code: '5818' }
+    ],
+    102: [
+      { id: 1003, parent_id: 102, node_type: 'sub_district', name_en: 'Tekkali', lgd_code: '5798' },
+      { id: 1004, parent_id: 102, node_type: 'sub_district', name_en: 'Saravakota', lgd_code: '5794' }
+    ],
+    1001: [
+      { id: 9001, parent_id: 1001, node_type: 'locality', name_en: 'Autonagar', pincode: '530026' },
+      { id: 9002, parent_id: 1001, node_type: 'locality', name_en: 'Thokada', pincode: '530026' }
+    ],
+    1004: [
+      { id: 9003, parent_id: 1004, node_type: 'revenue_village', name_en: 'Vandrai', pincode: '532426' }
+    ]
+  }
 };
 
 function loadState() {
@@ -86,6 +128,222 @@ function saveState() {
   } catch (_) {}
 }
 
+function getSupabaseConfig() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(SUPABASE_CONFIG_KEY) || '{}');
+    return {
+      url: (saved.url || window.BHUVETRA_SUPABASE_URL || '').replace(/\/+$/, ''),
+      anonKey: saved.anonKey || window.BHUVETRA_SUPABASE_ANON_KEY || ''
+    };
+  } catch (_) {
+    return { url: '', anonKey: '' };
+  }
+}
+
+function saveSupabaseConfig(url, anonKey) {
+  localStorage.setItem(SUPABASE_CONFIG_KEY, JSON.stringify({
+    url: (url || '').trim().replace(/\/+$/, ''),
+    anonKey: (anonKey || '').trim()
+  }));
+}
+
+async function queryGeoNodes({ parentId = null, nodeType = null, search = '', pincode = '' } = {}) {
+  const { url, anonKey } = getSupabaseConfig();
+
+  if (!url || !anonKey) {
+    if (parentId === null && nodeType === 'state') return { source: 'local', rows: LOCAL_GEO_FALLBACK.states };
+    const rows = LOCAL_GEO_FALLBACK.childrenByParent[parentId] || [];
+    return { source: 'local', rows };
+  }
+
+  const params = new URLSearchParams();
+  params.set('select', 'id,parent_id,node_type,lgd_code,pincode,name_en,name_local,lat,lng');
+  params.set('is_active', 'eq.true');
+  params.set('order', 'name_en.asc');
+  params.set('limit', '500');
+
+  if (parentId === null) {
+    params.set('parent_id', 'is.null');
+  } else {
+    params.set('parent_id', `eq.${parentId}`);
+  }
+  if (nodeType) params.set('node_type', `eq.${nodeType}`);
+  if (pincode) params.set('pincode', `eq.${pincode.trim()}`);
+  if (search) {
+    const safe = search.trim().replace(/[,()]/g, '');
+    params.set('or', `(name_en.ilike.*${safe}*,pincode.ilike.*${safe}*)`);
+  }
+
+  const endpoint = `${url}/rest/v1/geo_nodes?${params.toString()}`;
+  const res = await fetch(endpoint, {
+    headers: {
+      apikey: anonKey,
+      Authorization: `Bearer ${anonKey}`,
+      Accept: 'application/json'
+    }
+  });
+
+  if (!res.ok) {
+    const errText = await res.text().catch(() => '');
+    throw new Error(`Supabase geo_nodes error (${res.status}): ${errText || res.statusText}`);
+  }
+
+  const rows = await res.json();
+  return { source: 'supabase', rows };
+}
+
+function populateSelect(selectEl, rows, placeholder, selectedValue = '') {
+  if (!selectEl) return;
+  const options = [`<option value="">${placeholder}</option>`];
+  for (const r of rows) {
+    const label = r.pincode ? `${r.name_en} (${r.pincode})` : r.name_en;
+    const sel = String(r.id) === String(selectedValue) ? 'selected' : '';
+    options.push(`<option value="${r.id}" ${sel} data-name="${r.name_en}" data-pin="${r.pincode || ''}">${label}</option>`);
+  }
+  selectEl.innerHTML = options.join('');
+}
+
+function setGeoStatus(msg, isError = false) {
+  const el = document.getElementById('lgdSyncStatus');
+  if (!el) return;
+  el.style.color = isError ? '#991B1B' : '#0F2A44';
+  el.textContent = msg;
+}
+
+async function initBuyerGeoTree(forceRefresh = false) {
+  const cfg = getSupabaseConfig();
+  const urlInput = document.getElementById('sbUrlInput');
+  const keyInput = document.getElementById('sbKeyInput');
+  if (urlInput && !forceRefresh) urlInput.value = cfg.url;
+  if (keyInput && !forceRefresh) keyInput.value = cfg.anonKey;
+
+  const stateSel = document.getElementById('lgdStateSelect');
+  if (!stateSel) return;
+
+  try {
+    const { source, rows } = await queryGeoNodes({ parentId: null, nodeType: 'state' });
+    populateSelect(stateSel, rows, 'Select State / UT', state.locationFilter?.stateId || '');
+    setGeoStatus(
+      source === 'supabase'
+        ? `Connected to Supabase geo_nodes (${rows.length} states/UTs).`
+        : `Offline fallback active (${rows.length} states). Add Supabase URL & Anon Key below for Pan-India LGD.`
+    );
+  } catch (err) {
+    setGeoStatus(err.message, true);
+  }
+}
+
+window.saveGeoSupabaseConfig = async () => {
+  const url = document.getElementById('sbUrlInput')?.value || '';
+  const key = document.getElementById('sbKeyInput')?.value || '';
+  saveSupabaseConfig(url, key);
+  await initBuyerGeoTree(true);
+};
+
+window.onGeoStateChange = async () => {
+  const stateId = document.getElementById('lgdStateSelect')?.value || '';
+  const distSel = document.getElementById('lgdDistrictSelect');
+  const subSel = document.getElementById('lgdSubDistSelect');
+  const leafSel = document.getElementById('lgdLeafSelect');
+
+  populateSelect(distSel, [], 'Loading Districts...');
+  populateSelect(subSel, [], 'Mandal / Taluka / Tehsil');
+  populateSelect(leafSel, [], 'Village / City / Locality');
+
+  if (!stateId) {
+    populateSelect(distSel, [], 'Select District');
+    return;
+  }
+  const { source, rows } = await queryGeoNodes({ parentId: Number(stateId) });
+  populateSelect(distSel, rows, 'Select District');
+  setGeoStatus(`Loaded ${rows.length} districts (${source}).`);
+};
+
+window.onGeoDistrictChange = async () => {
+  const distId = document.getElementById('lgdDistrictSelect')?.value || '';
+  const subSel = document.getElementById('lgdSubDistSelect');
+  const leafSel = document.getElementById('lgdLeafSelect');
+
+  populateSelect(subSel, [], 'Loading Sub-Districts...');
+  populateSelect(leafSel, [], 'Village / City / Locality');
+
+  if (!distId) {
+    populateSelect(subSel, [], 'Mandal / Taluka / Tehsil');
+    return;
+  }
+  const { source, rows } = await queryGeoNodes({ parentId: Number(distId) });
+  populateSelect(subSel, rows, 'Select Mandal / Taluka / Tehsil');
+  setGeoStatus(`Loaded ${rows.length} sub-districts (${source}).`);
+};
+
+window.onGeoSubDistChange = async () => {
+  const subId = document.getElementById('lgdSubDistSelect')?.value || '';
+  const leafSel = document.getElementById('lgdLeafSelect');
+
+  populateSelect(leafSel, [], 'Loading Villages / Localities...');
+  if (!subId) {
+    populateSelect(leafSel, [], 'Village / City / Locality');
+    return;
+  }
+  const { source, rows } = await queryGeoNodes({ parentId: Number(subId) });
+  populateSelect(leafSel, rows, 'Select Village / City / Locality');
+  setGeoStatus(`Loaded ${rows.length} villages/localities (${source}).`);
+};
+
+window.searchGeoByPinOrName = async () => {
+  const q = (document.getElementById('lgdQuickSearch')?.value || '').trim();
+  if (!q) return initBuyerGeoTree(true);
+
+  const isPin = /^\d{6}$/.test(q);
+  try {
+    const { source, rows } = await queryGeoNodes(
+      isPin ? { pincode: q } : { search: q }
+    );
+    const box = document.getElementById('buyerLocResult');
+    if (!box) return;
+    if (!rows.length) {
+      box.innerHTML = `<strong>No match (${source}):</strong> "${q}" కోసం <code>geo_nodes</code> లో రికార్డులు లేవు.`;
+      return;
+    }
+    box.innerHTML =
+      `<strong>Matches (${source}):</strong> ${rows.slice(0, 10).map(r =>
+        `${r.name_en} <em>[${r.node_type}${r.pincode ? ' • ' + r.pincode : ''}]</em>`
+      ).join(' | ')}`;
+  } catch (err) {
+    setGeoStatus(err.message, true);
+  }
+};
+
+window.applyBuyerGeoSelection = () => {
+  const getText = (id) => document.getElementById(id)?.selectedOptions?.[0]?.dataset?.name || '';
+  const st = getText('lgdStateSelect') || 'All States';
+  const dt = getText('lgdDistrictSelect') || 'All Districts';
+  const sb = getText('lgdSubDistSelect') || 'All Mandals/Talukas';
+  const lf = document.getElementById('lgdLeafSelect')?.selectedOptions?.[0];
+  const leafName = lf?.dataset?.name || 'All Villages/Localities';
+  const pin = lf?.dataset?.pin || (document.getElementById('lgdQuickSearch')?.value || '');
+
+  state.locationFilter = {
+    stateId: document.getElementById('lgdStateSelect')?.value || '',
+    districtId: document.getElementById('lgdDistrictSelect')?.value || '',
+    subDistId: document.getElementById('lgdSubDistSelect')?.value || '',
+    leafId: document.getElementById('lgdLeafSelect')?.value || '',
+    state: st,
+    district: dt,
+    subDist: sb,
+    village: leafName,
+    pincode: pin
+  };
+  saveState();
+
+  const box = document.getElementById('buyerLocResult');
+  if (box) {
+    box.innerHTML =
+      `<strong>Selected LGD Path:</strong> ${st} → ${dt} → ${sb} → ${leafName}${pin ? ` (${pin})` : ''}<br>` +
+      `<strong>Layouts:</strong> Filter saved locally (ready to join with <code>projects.geo_node_id</code>).`;
+  }
+};
+
 function applyLanguage() {
   const dict = I18N[state.lang] || I18N.en;
   if (langSelect) langSelect.value = state.lang;
@@ -98,6 +356,7 @@ function applyLanguage() {
 }
 
 function renderNav() {
+  if (!nav) return;
   nav.innerHTML = PANELS.map(p =>
     `<button class="panel-btn ${p.id === state.currentPanel ? 'active' : ''}" onclick="switchPanel('${p.id}')">${p.label}</button>`
   ).join('');
@@ -144,32 +403,45 @@ function renderBuyerPanel() {
 
   return `
     <div class="grid">
+      <!-- 1. Supabase geo_nodes LGD Location Search -->
       <div class="card">
-        <h3>1. LGD Location Search <span class="badge badge-navy">Pan-India</span></h3>
+        <h3>1. LGD Location Search <span class="badge badge-navy">Supabase geo_nodes</span></h3>
         <div class="input-row">
-          <select id="buyerState">
-            <option value="AP" ${lf.state === 'AP' ? 'selected' : ''}>Andhra Pradesh (Mandal)</option>
-            <option value="TG" ${lf.state === 'TG' ? 'selected' : ''}>Telangana (Mandal)</option>
-            <option value="MH" ${lf.state === 'MH' ? 'selected' : ''}>Maharashtra (Taluka)</option>
-            <option value="KA" ${lf.state === 'KA' ? 'selected' : ''}>Karnataka (Taluk)</option>
-            <option value="TN" ${lf.state === 'TN' ? 'selected' : ''}>Tamil Nadu (Taluk)</option>
-            <option value="UP" ${lf.state === 'UP' ? 'selected' : ''}>Uttar Pradesh (Tehsil)</option>
+          <select id="lgdStateSelect" onchange="onGeoStateChange()">
+            <option value="">Select State / UT</option>
           </select>
-          <input id="buyerDistrict" type="text" value="${lf.district}" placeholder="District (e.g. Visakhapatnam)" />
+          <select id="lgdDistrictSelect" onchange="onGeoDistrictChange()">
+            <option value="">Select District</option>
+          </select>
         </div>
         <div class="input-row">
-          <input id="buyerSubDist" type="text" value="${lf.subDist}" placeholder="Mandal / Taluka / Tehsil" />
-          <input id="buyerVillage" type="text" value="${lf.village}" placeholder="Village / Locality / Pincode" />
+          <select id="lgdSubDistSelect" onchange="onGeoSubDistChange()">
+            <option value="">Mandal / Taluka / Tehsil</option>
+          </select>
+          <select id="lgdLeafSelect">
+            <option value="">Village / City / Locality</option>
+          </select>
         </div>
         <div class="input-row">
-          <button class="btn btn-navy" onclick="filterBuyerLocation()">🔍 Search Verified Layouts</button>
+          <input id="lgdQuickSearch" type="text" placeholder="Search Pincode (6-digit) or Village/City" />
+          <button class="btn btn-navy" onclick="searchGeoByPinOrName()">Search</button>
+          <button class="btn btn-primary" onclick="applyBuyerGeoSelection()">Apply</button>
         </div>
+        <div id="lgdSyncStatus" style="margin-top:8px;font-size:0.78rem;color:#64748B;">Initializing LGD Geo-Tree...</div>
         <div id="buyerLocResult" class="result-box">
-          <strong>Active Filter:</strong> ${lf.state} → ${lf.district} → ${lf.subDist} → ${lf.village}<br>
-          <strong>Status:</strong> 6 demo plots loaded from local cache (Connect Supabase for live LGD query).
+          <strong>Active Filter:</strong> ${lf.state} → ${lf.district} → ${lf.subDist} → ${lf.village}${lf.pincode ? ` (${lf.pincode})` : ''}
         </div>
+        <details style="margin-top:10px;font-size:0.82rem;">
+          <summary style="cursor:pointer;font-weight:600;color:#0F2A44;">Supabase Connection Settings</summary>
+          <div class="input-row">
+            <input id="sbUrlInput" type="url" placeholder="https://xxxx.supabase.co" />
+            <input id="sbKeyInput" type="password" placeholder="Supabase anon public key" />
+            <button class="btn btn-navy" onclick="saveGeoSupabaseConfig()">Connect</button>
+          </div>
+        </details>
       </div>
 
+      <!-- 2. Interactive Verified Layout Map -->
       <div class="card">
         <h3>2. Interactive Verified Layout Map <span class="badge badge-green">RERA & LGD Verified</span></h3>
         <p style="font-size:0.85rem;color:#64748B;">Tap any green plot to simulate a 24-hour atomic hold request.</p>
@@ -181,6 +453,7 @@ function renderBuyerPanel() {
         </div>
       </div>
 
+      <!-- 3. Universal Cost Sheet & Unit Converter -->
       <div class="card">
         <h3>3. Universal Cost Sheet & Unit Converter</h3>
         <div class="input-row">
@@ -209,6 +482,7 @@ function renderBuyerPanel() {
         <div id="calcResult" class="result-box">Click Calculate to see Base Price, GST, Stamp Duty (6% est.), and TDS 194-IA alert.</div>
       </div>
 
+      <!-- 4. EMI & 5-Yr ROI Estimator -->
       <div class="card">
         <h3>4. EMI & 5-Yr ROI Estimator <span class="badge badge-gold">Investor</span></h3>
         <div class="input-row">
@@ -223,6 +497,7 @@ function renderBuyerPanel() {
         <div id="emiResult" class="result-box">Monthly EMI మరియు 5-ఏళ్ల అంచనా విలువ కోసం Estimate క్లిక్ చేయండి.</div>
       </div>
 
+      <!-- 5. NRI Desk & Live Video Tour -->
       <div class="card">
         <h3>5. NRI Desk & Live Video Tour <span class="badge badge-navy">NRI / FEMA</span></h3>
         <ul style="font-size:0.86rem;line-height:1.7;padding-left:18px;margin-bottom:10px;color:#334155;">
@@ -238,6 +513,7 @@ function renderBuyerPanel() {
         </div>
       </div>
 
+      <!-- 6. Booking Milestone Tracker & Glossary -->
       <div class="card">
         <h3>6. Booking Milestone Tracker <span class="badge badge-green">Demo Flow</span></h3>
         <div style="font-size:0.86rem;line-height:1.8;color:#334155;">
@@ -257,8 +533,10 @@ function renderBuyerPanel() {
 }
 
 function renderPanel() {
+  if (!content) return;
   if (state.currentPanel === 'buyer') {
     content.innerHTML = renderBuyerPanel();
+    initBuyerGeoTree();
   } else if (state.currentPanel === 'academy') {
     content.innerHTML = `
       <div class="grid">
@@ -285,21 +563,6 @@ function renderPanel() {
       </div>`;
   }
 }
-
-window.filterBuyerLocation = () => {
-  const sel = document.getElementById('buyerState');
-  state.locationFilter = {
-    state: sel.value,
-    district: document.getElementById('buyerDistrict').value.trim() || 'All Districts',
-    subDist: document.getElementById('buyerSubDist').value.trim() || 'All Mandals/Talukas',
-    village: document.getElementById('buyerVillage').value.trim() || 'All Localities'
-  };
-  saveState();
-  const lf = state.locationFilter;
-  document.getElementById('buyerLocResult').innerHTML =
-    `<strong>Filter Applied:</strong> ${sel.selectedOptions[0].text} → ${lf.district} → ${lf.subDist} → ${lf.village}<br>` +
-    `<strong>Status:</strong> ${state.plots.length} demo plots loaded from local cache (Connect Supabase for live LGD query).`;
-};
 
 window.toggleHold = (id) => {
   const plot = state.plots.find(p => p.id === id);
@@ -376,16 +639,20 @@ if (langSelect) {
     state.lang = e.target.value;
     saveState();
     applyLanguage();
+    renderPanel();
   });
 }
 
-document.getElementById('geoDetectBtn').addEventListener('click', () => {
-  if (!navigator.geolocation) return alert('Geolocation not supported.');
-  navigator.geolocation.getCurrentPosition(
-    pos => alert(`GPS Detected: ${pos.coords.latitude.toFixed(4)}, ${pos.coords.longitude.toFixed(4)} — Ready to map to LGD State/District/Mandal/Village.`),
-    () => alert('Please allow location permission for Auto-Location Detection.')
-  );
-});
+const geoBtn = document.getElementById('geoDetectBtn');
+if (geoBtn) {
+  geoBtn.addEventListener('click', () => {
+    if (!navigator.geolocation) return alert('Geolocation not supported.');
+    navigator.geolocation.getCurrentPosition(
+      pos => alert(`GPS Detected: ${pos.coords.latitude.toFixed(4)}, ${pos.coords.longitude.toFixed(4)} — Ready to map to LGD State/District/Mandal/Village.`),
+      () => alert('Please allow location permission for Auto-Location Detection.')
+    );
+  });
+}
 
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('./sw.js').catch(() => {});
@@ -394,4 +661,4 @@ if ('serviceWorker' in navigator) {
 applyLanguage();
 renderNav();
 renderPanel();
-loadOptionalJson()
+loadOptionalJson();
