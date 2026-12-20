@@ -1,21 +1,19 @@
-const CACHE_NAME = 'bhuvetra-os-v2';
+const CACHE_NAME = 'bhuvetra-os-v4';
 const ASSETS = [
-  '/',
-  '/index.html',
-  '/manifest.json',
-  '/src/styles.css',
-  '/src/app.js',
-  '/src/data/glossary.json',
-  '/src/data/india_units_and_terms.json',
-  '/public/icons/icon-192.png',
-  '/public/icons/icon-512.png',
-  '/public/logo-horizontal.png',
-  '/public/logo-primary.png',
-  '/public/badge-verified.png'
+  './',
+  './index.html',
+  './manifest.json',
+  './src/styles.css',
+  './src/app.js',
+  './src/data/glossary.json',
+  './src/data/india_units_and_terms.json',
+  './public/icons/icon.svg'
 ];
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll(ASSETS)));
+  e.waitUntil(
+    caches.open(CACHE_NAME).then((c) => c.addAll(ASSETS)).catch(() => {})
+  );
   self.skipWaiting();
 });
 
@@ -30,6 +28,6 @@ self.addEventListener('activate', (e) => {
 
 self.addEventListener('fetch', (e) => {
   e.respondWith(
-    caches.match(e.request).then((cached) => cached || fetch(e.request).catch(() => caches.match('/index.html')))
+    caches.match(e.request).then((cached) => cached || fetch(e.request).catch(() => caches.match('./index.html')))
   );
 });
