@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bhuvetra-os-v4';
+const CACHE_NAME = 'bhuvetra-os-v11';
 const ASSETS = [
   './',
   './index.html',
@@ -7,13 +7,17 @@ const ASSETS = [
   './src/app.js',
   './src/data/glossary.json',
   './src/data/india_units_and_terms.json',
-  './public/icons/icon.svg'
+  './public/icons/favicon-32.png',
+  './public/icons/icon-192.png',
+  './public/icons/icon-512.png',
+  './public/icons/apple-touch-icon.png',
+  './public/logo-horizontal.png',
+  './public/logo-vertical.png',
+  './public/emblem-shield.png'
 ];
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(
-    caches.open(CACHE_NAME).then((c) => c.addAll(ASSETS)).catch(() => {})
-  );
+  e.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll(ASSETS)).catch(() => {}));
   self.skipWaiting();
 });
 
