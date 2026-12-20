@@ -1,0 +1,26 @@
+{
+  "name": "BhuVetra — India's Verified Real Estate Operating System",
+  "short_name": "BhuVetra",
+  "description": "Pan-India multilingual real estate PWA for lead generation, verified inventory, legal vault, LMS training academy, sales, and closing.",
+  "start_url": "/index.html",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#F8FAFC",
+  "theme_color": "#0F2A44",
+  "lang": "en-IN",
+  "dir": "ltr",
+  "icons": [
+    {
+      "src": "/public/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/public/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
