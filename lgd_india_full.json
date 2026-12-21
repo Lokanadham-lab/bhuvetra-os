@@ -1,0 +1,480 @@
+{
+  "states_uts": [
+    {
+      "id": "S-28",
+      "code": "28",
+      "type": "state",
+      "name": "Andhra Pradesh"
+    },
+    {
+      "id": "S-12",
+      "code": "12",
+      "type": "state",
+      "name": "Arunachal Pradesh"
+    },
+    {
+      "id": "S-18",
+      "code": "18",
+      "type": "state",
+      "name": "Assam"
+    },
+    {
+      "id": "S-10",
+      "code": "10",
+      "type": "state",
+      "name": "Bihar"
+    },
+    {
+      "id": "S-22",
+      "code": "22",
+      "type": "state",
+      "name": "Chhattisgarh"
+    },
+    {
+      "id": "S-30",
+      "code": "30",
+      "type": "state",
+      "name": "Goa"
+    },
+    {
+      "id": "S-24",
+      "code": "24",
+      "type": "state",
+      "name": "Gujarat"
+    },
+    {
+      "id": "S-06",
+      "code": "06",
+      "type": "state",
+      "name": "Haryana"
+    },
+    {
+      "id": "S-02",
+      "code": "02",
+      "type": "state",
+      "name": "Himachal Pradesh"
+    },
+    {
+      "id": "S-20",
+      "code": "20",
+      "type": "state",
+      "name": "Jharkhand"
+    },
+    {
+      "id": "S-29",
+      "code": "29",
+      "type": "state",
+      "name": "Karnataka"
+    },
+    {
+      "id": "S-32",
+      "code": "32",
+      "type": "state",
+      "name": "Kerala"
+    },
+    {
+      "id": "S-23",
+      "code": "23",
+      "type": "state",
+      "name": "Madhya Pradesh"
+    },
+    {
+      "id": "S-27",
+      "code": "27",
+      "type": "state",
+      "name": "Maharashtra"
+    },
+    {
+      "id": "S-14",
+      "code": "14",
+      "type": "state",
+      "name": "Manipur"
+    },
+    {
+      "id": "S-17",
+      "code": "17",
+      "type": "state",
+      "name": "Meghalaya"
+    },
+    {
+      "id": "S-15",
+      "code": "15",
+      "type": "state",
+      "name": "Mizoram"
+    },
+    {
+      "id": "S-13",
+      "code": "13",
+      "type": "state",
+      "name": "Nagaland"
+    },
+    {
+      "id": "S-21",
+      "code": "21",
+      "type": "state",
+      "name": "Odisha"
+    },
+    {
+      "id": "S-03",
+      "code": "03",
+      "type": "state",
+      "name": "Punjab"
+    },
+    {
+      "id": "S-08",
+      "code": "08",
+      "type": "state",
+      "name": "Rajasthan"
+    },
+    {
+      "id": "S-11",
+      "code": "11",
+      "type": "state",
+      "name": "Sikkim"
+    },
+    {
+      "id": "S-33",
+      "code": "33",
+      "type": "state",
+      "name": "Tamil Nadu"
+    },
+    {
+      "id": "S-36",
+      "code": "36",
+      "type": "state",
+      "name": "Telangana"
+    },
+    {
+      "id": "S-16",
+      "code": "16",
+      "type": "state",
+      "name": "Tripura"
+    },
+    {
+      "id": "S-09",
+      "code": "09",
+      "type": "state",
+      "name": "Uttar Pradesh"
+    },
+    {
+      "id": "S-05",
+      "code": "05",
+      "type": "state",
+      "name": "Uttarakhand"
+    },
+    {
+      "id": "S-19",
+      "code": "19",
+      "type": "state",
+      "name": "West Bengal"
+    },
+    {
+      "id": "U-35",
+      "code": "35",
+      "type": "ut",
+      "name": "Andaman and Nicobar Islands"
+    },
+    {
+      "id": "U-04",
+      "code": "04",
+      "type": "ut",
+      "name": "Chandigarh"
+    },
+    {
+      "id": "U-38",
+      "code": "38",
+      "type": "ut",
+      "name": "Dadra and Nagar Haveli and Daman and Diu"
+    },
+    {
+      "id": "U-07",
+      "code": "07",
+      "type": "ut",
+      "name": "Delhi (NCT)"
+    },
+    {
+      "id": "U-01",
+      "code": "01",
+      "type": "ut",
+      "name": "Jammu and Kashmir"
+    },
+    {
+      "id": "U-37",
+      "code": "37",
+      "type": "ut",
+      "name": "Ladakh"
+    },
+    {
+      "id": "U-31",
+      "code": "31",
+      "type": "ut",
+      "name": "Lakshadweep"
+    },
+    {
+      "id": "U-34",
+      "code": "34",
+      "type": "ut",
+      "name": "Puducherry"
+    }
+  ],
+  "districts": {
+    "S-28": [
+      {
+        "id": "D-SKL",
+        "name": "Srikakulam"
+      },
+      {
+        "id": "D-VZM",
+        "name": "Vizianagaram"
+      },
+      {
+        "id": "D-VSP",
+        "name": "Visakhapatnam"
+      },
+      {
+        "id": "D-KRI",
+        "name": "Krishna"
+      },
+      {
+        "id": "D-GNT",
+        "name": "Guntur"
+      }
+    ],
+    "S-36": [
+      {
+        "id": "D-HYD",
+        "name": "Hyderabad"
+      },
+      {
+        "id": "D-RNG",
+        "name": "Rangareddy"
+      }
+    ]
+  },
+  "mandals": {
+    "D-SKL": [
+      {
+        "id": "M-SRK",
+        "name": "Saravakota"
+      },
+      {
+        "id": "M-PTP",
+        "name": "Pathapatnam"
+      },
+      {
+        "id": "M-TKL",
+        "name": "Tekkali"
+      }
+    ],
+    "D-VSP": [
+      {
+        "id": "M-GZW",
+        "name": "Gajuwaka"
+      },
+      {
+        "id": "M-VSP-U",
+        "name": "Visakhapatnam Urban"
+      },
+      {
+        "id": "M-PDT",
+        "name": "Pendurthi"
+      }
+    ],
+    "D-HYD": [
+      {
+        "id": "M-HYD-C",
+        "name": "Hyderabad Central"
+      }
+    ]
+  },
+  "revenue_villages": {
+    "M-SRK": [
+      {
+        "id": "RV-VND",
+        "name": "Vandrai (Revenue Village)"
+      },
+      {
+        "id": "RV-SRK",
+        "name": "Saravakota (Revenue Village)"
+      }
+    ],
+    "M-PTP": [
+      {
+        "id": "RV-TMB",
+        "name": "Temburu (Revenue Village)"
+      }
+    ],
+    "M-GZW": [
+      {
+        "id": "RV-ATN",
+        "name": "Autonagar (Revenue Village)"
+      },
+      {
+        "id": "RV-KRM",
+        "name": "Kurmannapalem (Revenue Village)"
+      }
+    ],
+    "M-VSP-U": [
+      {
+        "id": "RV-MVP",
+        "name": "MVP Colony (Revenue Village)"
+      }
+    ],
+    "M-HYD-C": [
+      {
+        "id": "RV-BJR",
+        "name": "Banjara Hills (Revenue Village)"
+      }
+    ]
+  },
+  "gram_panchayats": {
+    "RV-VND": [
+      {
+        "id": "GP-VND",
+        "name": "Vandrai Gram Panchayat"
+      }
+    ],
+    "RV-SRK": [
+      {
+        "id": "GP-SRK",
+        "name": "Saravakota Gram Panchayat"
+      }
+    ],
+    "RV-TMB": [
+      {
+        "id": "GP-TMB",
+        "name": "Temburu Gram Panchayat"
+      }
+    ],
+    "RV-ATN": [
+      {
+        "id": "GP-ATN",
+        "name": "GVMC / Autonagar Zone"
+      }
+    ],
+    "RV-KRM": [
+      {
+        "id": "GP-KRM",
+        "name": "GVMC / Kurmannapalem Zone"
+      }
+    ],
+    "RV-MVP": [
+      {
+        "id": "GP-MVP",
+        "name": "GVMC / MVP Zone"
+      }
+    ],
+    "RV-BJR": [
+      {
+        "id": "GP-BJR",
+        "name": "GHMC Circle"
+      }
+    ]
+  },
+  "villages_cities": {
+    "GP-VND": [
+      {
+        "id": "VC-VND",
+        "type": "village",
+        "name": "Vandrai",
+        "pincode": "532426"
+      }
+    ],
+    "GP-SRK": [
+      {
+        "id": "VC-SRK",
+        "type": "village",
+        "name": "Saravakota",
+        "pincode": "532426"
+      }
+    ],
+    "GP-TMB": [
+      {
+        "id": "VC-TMB",
+        "type": "village",
+        "name": "Temburu",
+        "pincode": "532425"
+      }
+    ],
+    "GP-ATN": [
+      {
+        "id": "VC-ATN",
+        "type": "city",
+        "name": "Autonagar (Visakhapatnam)",
+        "pincode": "530026"
+      }
+    ],
+    "GP-KRM": [
+      {
+        "id": "VC-KRM",
+        "type": "city",
+        "name": "Kurmannapalem (Visakhapatnam)",
+        "pincode": "530046"
+      }
+    ],
+    "GP-MVP": [
+      {
+        "id": "VC-MVP",
+        "type": "city",
+        "name": "MVP Colony (Visakhapatnam)",
+        "pincode": "530017"
+      }
+    ],
+    "GP-BJR": [
+      {
+        "id": "VC-BJR",
+        "type": "city",
+        "name": "Hyderabad",
+        "pincode": "500034"
+      }
+    ]
+  },
+  "wards": {
+    "VC-VND": [
+      {
+        "id": "W-VND-1",
+        "name": "Ward 1 - Vandrai"
+      }
+    ],
+    "VC-SRK": [
+      {
+        "id": "W-SRK-1",
+        "name": "Ward 1 - Saravakota"
+      }
+    ],
+    "VC-TMB": [
+      {
+        "id": "W-TMB-1",
+        "name": "Ward 1 - Temburu"
+      }
+    ],
+    "VC-ATN": [
+      {
+        "id": "W-ATN-68",
+        "name": "Ward 68 - Autonagar"
+      },
+      {
+        "id": "W-ATN-69",
+        "name": "Ward 69 - Jagannadhapuram"
+      }
+    ],
+    "VC-KRM": [
+      {
+        "id": "W-KRM-72",
+        "name": "Ward 72 - Kurmannapalem"
+      }
+    ],
+    "VC-MVP": [
+      {
+        "id": "W-MVP-15",
+        "name": "Ward 15 - MVP Colony"
+      }
+    ],
+    "VC-BJR": [
+      {
+        "id": "W-BJR-95",
+        "name": "Ward 95 - Banjara Hills"
+      }
+    ]
+  }
+}

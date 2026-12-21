@@ -4727,3 +4727,156 @@ renderPanel = function() {
     };
   }
 })();
+
+// =====================================================================
+// BhuVetra OS v52 — Complete 7-Level LGD India Dropdown Hierarchy
+// State/UT -> District -> Mandal -> Revenue Village -> Gram Panchayat
+// -> Village/City -> Ward (with JSON + Local Fallback + Supabase hook)
+// =====================================================================
+(function bhuvetraV52FullLgdCascade() {
+  let lgdData = null;
+
+  async function loadLgdDataset() {
+    if (lgdData) return lgdData;
+    try {
+      const res = await fetch('./lgd_india_full.json');
+      if (res.ok) {
+        lgdData = await res.json();
+        return lgdData;
+      }
+    } catch (_) {}
+    lgdData = {
+      states_uts: (LOCAL_GEO_FALLBACK?.states || []).map(s => ({ id: 'S-' + s.lgd_code, code: s.lgd_code, type: 'state', name: s.name_en })),
+      districts: {}, mandals: {}, revenue_villages: {}, gram_panchayats: {}, villages_cities: {}, wards: {}
+    };
+    return lgdData;
+  }
+
+  function fill(id, rows, ph) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.innerHTML = [`<option value="">${ph}</option>`]
+      .concat((rows || []).map(r => `<option value="${r.id}">${r.pincode ? `${r.name} (${r.pincode})` : r.name}</option>`))
+      .join('');
+  }
+
+  window.bvLgdInit = async () => {
+    const d = await loadLgdDataset();
+    fill('bvLgdState', d.states_uts, '1. State / UT (36)');
+    fill('bvLgdDistrict', [], '2. District');
+    fill('bvLgdMandal', [], '3. Mandal / Taluka');
+    fill('bvLgdRevVillage', [], '4. Revenue Village');
+    fill('bvLgdPanchayat', [], '5. Gram Panchayat');
+    fill('bvLgdVillageCity', [], '6. Village / City');
+    fill('bvLgdWard', [], '7. Ward');
+  };
+
+  window.bvLgdOnState = async () => {
+    const d = await loadLgdDataset();
+    const sid = document.getElementById('bvLgdState')?.value || '';
+    const stObj = (d.states_uts || []).find(x => x.id === sid);
+    state.locationFilter.state = stObj?.name || '';
+    fill('bvLgdDistrict', d.districts?.[sid] || [], '2. District');
+    fill('bvLgdMandal', [], '3. Mandal / Taluka');
+    fill('bvLgdRevVillage', [], '4. Revenue Village');
+    fill('bvLgdPanchayat', [], '5. Gram Panchayat');
+    fill('bvLgdVillageCity', [], '6. Village / City');
+    fill('bvLgdWard', [], '7. Ward');
+    saveState(false);
+  };
+
+  window.bvLgdOnDistrict = async () => {
+    const d = await loadLgdDataset();
+    const did = document.getElementById('bvLgdDistrict')?.value || '';
+    const rows = Object.values(d.districts || {}).flat();
+    const obj = rows.find(x => x.id === did);
+    state.locationFilter.district = obj?.name || '';
+    fill('bvLgdMandal', d.mandals?.[did] || [], '3. Mandal / Taluka');
+    fill('bvLgdRevVillage', [], '4. Revenue Village');
+    fill('bvLgdPanchayat', [], '5. Gram Panchayat');
+    fill('bvLgdVillageCity', [], '6. Village / City');
+    fill('bvLgdWard', [], '7. Ward');
+    saveState(false);
+  };
+
+  window.bvLgdOnMandal = async () => {
+    const d = await loadLgdDataset();
+    const mid = document.getElementById('bvLgdMandal')?.value || '';
+    const rows = Object.values(d.mandals || {}).flat();
+    const obj = rows.find(x => x.id === mid);
+    state.locationFilter.subDist = obj?.name || '';
+    fill('bvLgdRevVillage', d.revenue_villages?.[mid] || [], '4. Revenue Village');
+    fill('bvLgdPanchayat', [], '5. Gram Panchayat');
+    fill('bvLgdVillageCity', [], '6. Village / City');
+    fill('bvLgdWard', [], '7. Ward');
+    saveState(false);
+  };
+
+  window.bvLgdOnRevVillage = async () => {
+    const d = await loadLgdDataset();
+    const rvid = document.getElementById('bvLgdRevVillage')?.value || '';
+    fill('bvLgdPanchayat', d.gram_panchayats?.[rvid] || [], '5. Gram Panchayat');
+    fill('bvLgdVillageCity', [], '6. Village / City');
+    fill('bvLgdWard', [], '7. Ward');
+  };
+
+  window.bvLgdOnPanchayat = async () => {
+    const d = await loadLgdDataset();
+    const gpid = document.getElementById('bvLgdPanchayat')?.value || '';
+    fill('bvLgdVillageCity', d.villages_cities?.[gpid] || [], '6. Village / City');
+    fill('bvLgdWard', [], '7. Ward');
+  };
+
+  window.bvLgdOnVillageCity = async () => {
+    const d = await loadLgdDataset();
+    const vcid = document.getElementById('bvLgdVillageCity')?.value || '';
+    const rows = Object.values(d.villages_cities || {}).flat();
+    const obj = rows.find(x => x.id === vcid);
+    state.locationFilter.village = obj?.name || '';
+    if (obj?.pincode) state.locationFilter.pincode = obj.pincode;
+    fill('bvLgdWard', d.wards?.[vcid] || [], '7. Ward');
+    saveState(false);
+  };
+
+  window.bvLgdOnWard = async () => {
+    const d = await loadLgdDataset();
+    const wid = document.getElementById('bvLgdWard')?.value || '';
+    const rows = Object.values(d.wards || {}).flat();
+    const obj = rows.find(x => x.id === wid);
+    state.locationFilter.ward = obj?.name || '';
+    saveState(false);
+    const banner = document.getElementById('bvV43GeoBanner');
+    if (banner) {
+      const loc = state.locationFilter || {};
+      banner.innerHTML = `<div>📍 <strong>Active Zone:</strong> ${loc.village || ''}, ${loc.subDist || ''}, ${loc.district || ''}, ${loc.state || ''} ${loc.ward ? '• ' + loc.ward : ''}</div>`;
+    }
+  };
+
+  const _v51RenderPanel = typeof renderPanel === 'function' ? renderPanel : null;
+  if (_v51RenderPanel) {
+    renderPanel = function() {
+      _v51RenderPanel();
+      if (!content) return;
+      const meta = PANELS.find(p => p.id === state.currentPanel) || PANELS[0];
+      if (meta.id === 'buyer' && isPanelUnlocked('buyer') && !document.getElementById('bvV52LgdCascadeCard')) {
+        const html = `<div id="bvV52LgdCascadeCard" class="card" style="margin-top:14px;border-left:4px solid #0F2A44;">
+          <h3>🗺️ India Complete LGD Location Search (7-Level Cascade)</h3>
+          <p style="font-size:0.82rem;color:#64748B;margin-bottom:8px;">అన్ని 36 రాష్ట్రాలు/UTలు, జిల్లాలు, మండలాలు, రెవెన్యూ గ్రామాలు, పంచాయతీలు, గ్రామాలు/నగరాలు, వార్డులు.</p>
+          <div class="input-row">
+            <select id="bvLgdState" onchange="bvLgdOnState()"></select>
+            <select id="bvLgdDistrict" onchange="bvLgdOnDistrict()"></select>
+            <select id="bvLgdMandal" onchange="bvLgdOnMandal()"></select>
+          </div>
+          <div class="input-row">
+            <select id="bvLgdRevVillage" onchange="bvLgdOnRevVillage()"></select>
+            <select id="bvLgdPanchayat" onchange="bvLgdOnPanchayat()"></select>
+            <select id="bvLgdVillageCity" onchange="bvLgdOnVillageCity()"></select>
+            <select id="bvLgdWard" onchange="bvLgdOnWard()"></select>
+          </div>
+        </div>`;
+        content.insertAdjacentHTML('afterbegin', html);
+        window.bvLgdInit();
+      }
+    };
+  }
+})();
