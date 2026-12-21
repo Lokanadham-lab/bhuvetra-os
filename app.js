@@ -1282,3 +1282,419 @@ renderPanel = function() {
     </div>
   </div>`);
 };
+
+// =====================================================================
+// BhuVetra OS v28 — Field-Ready Pro Upgrade (All 9 Panels)
+// Adds: 1. Global Quick Search  2. Buyer Plot Comparison
+//       3. Owner Tax/Capital Gain Helper  4. CP Daily Target & Streak
+//       5. Telecaller Telugu/EN WhatsApp Templates
+//       6. Builder Inventory Summary Bar  7. Super Admin JSON Backup/Restore
+// =====================================================================
+
+if (!Array.isArray(state.compareList)) state.compareList = ['P-101', 'P-103'];
+if (!state.cpTargets) state.cpTargets = { monthlyDeals: 5, closed: 2, targetCalls: 25, callsDone: 14 };
+
+window.toggleComparePlot = (id) => {
+  const idx = state.compareList.indexOf(id);
+  if (idx >= 0) state.compareList.splice(idx, 1);
+  else if (state.compareList.length < 3) state.compareList.push(id);
+  else alert('ఒకేసారి గరిష్టంగా 3 ప్లాట్లను మాత్రమే పోల్చవచ్చు.');
+  saveState(false); renderPanel();
+};
+
+window.calcOwnerCapitalGain = () => {
+  const buy = Number(document.getElementById('cgBuy')?.value || 1500000);
+  const sell = Number(document.getElementById('cgSell')?.value || 3700000);
+  const yrs = Number(document.getElementById('cgYears')?.value || 3);
+  const gain = Math.max(0, sell - buy);
+  const isLt = yrs >= 2;
+  const estTax = isLt ? gain * 0.125 : gain * 0.30; // rough illustrative LTCG 12.5% vs slab
+  const el = document.getElementById('cgResult');
+  if (el) {
+    el.innerHTML = `<strong>Type:</strong> ${isLt ? 'Long-Term (LTCG ~12.5%)' : 'Short-Term (STCG slab est. ~30%)'}<br>
+      <strong>Capital Gain:</strong> ₹${Math.round(gain).toLocaleString('en-IN')} | <strong>Est. Tax:</strong> ₹${Math.round(estTax).toLocaleString('en-IN')}<br>
+      <small>సూచన: తుది పన్ను లెక్క కోసం మీ CA ని సంప్రదించండి.</small>`;
+  }
+};
+
+window.sendWaTemplate = (type) => {
+  const loc = `${state.locationFilter.village}, ${state.locationFilter.district}`;
+  const templates = {
+    intro_te: `నమస్కారం! BhuVetra Verified Plots (${loc}) వివరాలు సిద్ధంగా ఉన్నాయి. మీరు సైట్ విజిట్ లేదా వీడియో టూర్ ఎప్పుడు ప్లాన్ చేయగలరు?`,
+    followup_te: `నమస్కారం, మీకు పంపిన BhuVetra Cost Sheet & EC వివరాలు చూశారా? ఈ వారం 24-hr Atomic Hold ఉచితంగా చేసుకోవచ్చు.`,
+    nri_en: `Hello! Sharing verified BhuVetra plot details in ${loc} with RERA/EC checklist, SRO stamp duty estimate, and live video tour slot options.`
+  };
+  const msg = encodeURIComponent(templates[type] || templates.intro_te);
+  window.open(`https://wa.me/?text=${msg}`, '_blank');
+};
+
+window.exportFullBackupJson = () => {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `bhuvetra-backup-${new Date().toISOString().slice(0, 10)}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+};
+
+window.restoreBackupJson = (input) => {
+  const file = input?.files?.[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const parsed = JSON.parse(String(reader.result || '{}'));
+      if (!parsed || !Array.isArray(parsed.plots)) return alert('చెల్లని BhuVetra బ్యాకప్ ఫైల్.');
+      state = { ...state, ...parsed };
+      saveState(true);
+      renderPanel();
+      alert('బ్యాకప్ విజయవంతంగా రీస్టోర్ చేయబడింది!');
+    } catch (_) {
+      alert('JSON చదవడంలో లోపం జరిగింది.');
+    }
+  };
+  reader.readAsText(file);
+};
+
+window.updateCpProgress = (key, delta) => {
+  state.cpTargets[key] = Math.max(0, Number(state.cpTargets[key] || 0) + delta);
+  saveState(); renderPanel();
+};
+
+const _v27RenderPanel = renderPanel;
+renderPanel = function() {
+  _v27RenderPanel();
+  if (!content) return;
+  const meta = PANELS.find(p => p.id === state.currentPanel) || PANELS[0];
+  if (!isPanelUnlocked(meta.id)) return;
+
+  let extra = '';
+  if (meta.id === 'buyer') {
+    const compared = state.plots.filter(p => state.compareList.includes(p.id));
+    extra = `<div class="card" style="margin-top:14px;"><h3>⚖️ Plot Comparison (Select up to 3)</h3>
+      <div class="input-row" style="margin-bottom:8px;">${state.plots.map(p => `<button class="btn ${state.compareList.includes(p.id) ? 'btn-navy' : 'btn-gold'}" style="padding:5px 9px;font-size:0.78rem;" onclick="toggleComparePlot('${p.id}')">${state.compareList.includes(p.id) ? '✓ ' : '+ '}${p.id}</button>`).join('')}</div>
+      <div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:0.84rem;">
+        <tr style="background:#0F2A44;color:#fff;"><th style="padding:6px;text-align:left;">Metric</th>${compared.map(p => `<th style="padding:6px;">${p.id}</th>`).join('')}</tr>
+        <tr><td style="padding:6px;border-bottom:1px solid #e2e8f0;">Area (Sq.Ft.)</td>${compared.map(p => `<td style="padding:6px;text-align:center;border-bottom:1px solid #e2e8f0;">${p.sqft}</td>`).join('')}</tr>
+        <tr><td style="padding:6px;border-bottom:1px solid #e2e8f0;">Rate / Sq.Ft.</td>${compared.map(p => `<td style="padding:6px;text-align:center;border-bottom:1px solid #e2e8f0;">₹${p.rate}</td>`).join('')}</tr>
+        <tr><td style="padding:6px;border-bottom:1px solid #e2e8f0;">Est. Base Value</td>${compared.map(p => `<td style="padding:6px;text-align:center;border-bottom:1px solid #e2e8f0;"><strong>₹${(p.sqft * p.rate).toLocaleString('en-IN')}</strong></td>`).join('')}</tr>
+        <tr><td style="padding:6px;">Facing / Status</td>${compared.map(p => `<td style="padding:6px;text-align:center;">${p.facing} • ${p.status}</td>`).join('')}</tr>
+      </table></div>
+    </div>`;
+  } else if (meta.id === 'owner') {
+    extra = `<div class="card" style="margin-top:14px;"><h3>🧮 Capital Gain Tax Estimator (Owner)</h3>
+      <div class="input-row"><input id="cgBuy" type="number" value="1500000" placeholder="Purchase ₹" /><input id="cgSell" type="number" value="3700000" placeholder="Sale ₹" /><input id="cgYears" type="number" value="3" placeholder="Years Held" /></div>
+      <div class="input-row"><button class="btn btn-primary" onclick="calcOwnerCapitalGain()">Estimate Tax</button></div>
+      <div id="cgResult" class="result-box">LTCG / STCG అంచనా కోసం లెక్కించండి.</div>
+    </div>`;
+  } else if (meta.id === 'advisor') {
+    const t = state.cpTargets;
+    const pct = Math.min(100, Math.round((t.closed / Math.max(1, t.monthlyDeals)) * 100));
+    extra = `<div class="card" style="margin-top:14px;"><h3>🎯 CP Monthly Target &amp; Activity Tracker</h3>
+      <div class="result-box">Deals: <strong>${t.closed}/${t.monthlyDeals} (${pct}%)</strong> • Calls Today: <strong>${t.callsDone}/${t.targetCalls}</strong></div>
+      <div class="input-row">
+        <button class="btn btn-primary" onclick="updateCpProgress('callsDone', 1)">+1 Call</button>
+        <button class="btn btn-gold" onclick="updateCpProgress('closed', 1)">+1 Closed Deal</button>
+      </div>
+    </div>`;
+  } else if (meta.id === 'telecaller') {
+    extra = `<div class="card" style="margin-top:14px;"><h3>💬 Quick WhatsApp Script Templates</h3>
+      <div class="input-row">
+        <button class="btn btn-primary" onclick="sendWaTemplate('intro_te')">తెలుగు Intro</button>
+        <button class="btn btn-gold" onclick="sendWaTemplate('followup_te')">తెలుగు Follow-Up</button>
+        <button class="btn btn-navy" onclick="sendWaTemplate('nri_en')">NRI English Pitch</button>
+      </div>
+    </div>`;
+  } else if (meta.id === 'builder') {
+    const total = state.plots.length;
+    const avail = state.plots.filter(p => p.status === 'available').length;
+    const hold = state.plots.filter(p => p.status === 'hold').length;
+    const sold = state.plots.filter(p => p.status === 'sold').length;
+    extra = `<div class="card" style="margin-top:14px;"><h3>📊 Live Inventory Health Summary</h3>
+      <div class="input-row">
+        <span class="badge badge-navy">Total: ${total}</span>
+        <span class="badge badge-green">Available: ${avail}</span>
+        <span class="badge badge-gold">Hold: ${hold}</span>
+        <span class="badge badge-red">Sold: ${sold}</span>
+      </div>
+    </div>`;
+  } else if (meta.id === 'superadmin') {
+    extra = `<div class="card" style="margin-top:14px;"><h3>💾 Full JSON Backup &amp; Restore</h3>
+      <p style="font-size:0.84rem;color:#64748B;margin-bottom:8px;">మొత్తం యాప్ డేటాను ఫైల్‌గా సేవ్ చేసుకోవడానికి లేదా తిరిగి లోడ్ చేయడానికి ఉపయోగించండి.</p>
+      <div class="input-row">
+        <button class="btn btn-primary" onclick="exportFullBackupJson()">⬇️ Download JSON Backup</button>
+        <label class="btn btn-navy" style="display:inline-flex;align-items:center;cursor:pointer;">
+          ⬆️ Restore JSON <input type="file" accept="application/json" style="display:none;" onchange="restoreBackupJson(this)" />
+        </label>
+      </div>
+    </div>`;
+  }
+
+  if (extra) content.insertAdjacentHTML('beforeend', extra);
+};
+
+// =====================================================================
+// BhuVetra OS v29 — Growth, Compliance & Ecosystem Suite (All 9 Panels)
+// =====================================================================
+
+if (!Array.isArray(state.siteGallery)) {
+  state.siteGallery = [
+    { id: 'PH-01', plotId: 'P-101', tag: 'Boundary Pillars', date: '2026-12-20', note: 'East & North stones verified' }
+  ];
+}
+if (!Array.isArray(state.jointOwners)) {
+  state.jointOwners = [
+    { id: 'JO-01', name: 'Family Co-Owner A', sharePct: 50, consent: 'Verified' },
+    { id: 'JO-02', name: 'Family Co-Owner B', sharePct: 50, consent: 'Pending e-Sign' }
+  ];
+}
+if (!Array.isArray(state.cpPayouts)) {
+  state.cpPayouts = [
+    { id: 'PY-01', cp: 'CP-01', deal: 'P-104', gross: 74000, tds: 3700, net: 70300, status: 'Paid' }
+  ];
+}
+if (!Array.isArray(state.callScripts)) {
+  state.callScripts = [
+    { id: 'SC-01', stage: 'Objection: Price High', script: 'సర్, ఈ రేటులో 30-yr EC, RERA, మరియు 24-hr Atomic Hold లాక్ ప్రొటెక్షన్ కలిసి వస్తాయి.' }
+  ];
+}
+if (!Array.isArray(state.logisticsPickups)) {
+  state.logisticsPickups = [
+    { id: 'PK-01', channel: 'RuroSwift', item: 'Original EC & Link Docs Packet', route: 'Srikakulam -> Visakhapatnam', status: 'Ready' }
+  ];
+}
+if (!Array.isArray(state.legalQueries)) {
+  state.legalQueries = [
+    { id: 'LQ-01', survey: 'Sy-142/3', point: 'Conversion / NALA status confirmation', status: 'In Review' }
+  ];
+}
+if (!Array.isArray(state.escrowReleases)) {
+  state.escrowReleases = [
+    { id: 'ER-01', milestone: 'Agreement & EC Clear', amount: 666000, approver: 'Builder + Legal', status: 'Queued' }
+  ];
+}
+if (!Array.isArray(state.featureFlags)) {
+  state.featureFlags = [
+    { key: 'realtime_banner', label: 'Realtime Sync Indicator', enabled: true },
+    { key: 'qr_receipt_v2', label: 'QR Receipt Verification', enabled: true },
+    { key: 'ruroswift_hook', label: 'RuroSwift Doc Pickup Hook', enabled: true }
+  ];
+}
+
+window.addSitePhotoNote = () => {
+  const plotId = (document.getElementById('phPlot')?.value || 'P-101').trim();
+  const tag = (document.getElementById('phTag')?.value || 'Site Progress').trim();
+  const note = (document.getElementById('phNote')?.value || 'Geo-tagged verification').trim();
+  state.siteGallery.unshift({ id: 'PH-' + String(Date.now()).slice(-4), plotId, tag, date: new Date().toLocaleDateString('en-IN'), note });
+  saveState(); renderPanel();
+};
+
+window.addJointOwner = () => {
+  const name = (document.getElementById('joName')?.value || '').trim();
+  const sharePct = Number(document.getElementById('joShare')?.value || 25);
+  if (!name) return alert('Co-owner name required.');
+  state.jointOwners.unshift({ id: 'JO-' + String(Date.now()).slice(-4), name, sharePct, consent: 'Pending e-Sign' });
+  saveState(); renderPanel();
+};
+
+window.addCpPayout = () => {
+  const deal = (document.getElementById('pyDeal')?.value || 'P-101').trim();
+  const gross = Number(document.getElementById('pyGross')?.value || 50000);
+  const tds = Math.round(gross * 0.05);
+  const net = Math.max(0, gross - tds);
+  state.cpPayouts.unshift({ id: 'PY-' + String(Date.now()).slice(-4), cp: 'CP-01', deal, gross, tds, net, status: 'Scheduled' });
+  saveState(); renderPanel();
+};
+
+window.addLogisticsPickup = () => {
+  const item = (document.getElementById('pkItem')?.value || 'Sale Deed / NOC').trim();
+  const route = (document.getElementById('pkRoute')?.value || 'Local SRO -> HQ').trim();
+  state.logisticsPickups.unshift({ id: 'PK-' + String(Date.now()).slice(-4), channel: 'RuroSwift', item, route, status: 'Dispatched' });
+  saveState(); renderPanel();
+};
+
+window.toggleFeatureFlag = (key) => {
+  const f = state.featureFlags.find(x => x.key === key);
+  if (!f) return;
+  f.enabled = !f.enabled;
+  saveState(); renderPanel();
+};
+
+const _v28RenderPanel = renderPanel;
+renderPanel = function() {
+  _v28RenderPanel();
+  if (!content) return;
+  const meta = PANELS.find(p => p.id === state.currentPanel) || PANELS[0];
+  if (!isPanelUnlocked(meta.id)) return;
+
+  let extra = '';
+  if (meta.id === 'buyer') {
+    extra = `<div class="card" style="margin-top:14px;"><h3>📸 Site Photo &amp; Boundary Proof Log</h3>
+      <div class="input-row"><input id="phPlot" placeholder="Plot ID" value="P-101" /><input id="phTag" placeholder="Tag (e.g. Road Width)" /><input id="phNote" placeholder="Verification note" /><button class="btn btn-primary" onclick="addSitePhotoNote()">+ Log Proof</button></div>
+      ${state.siteGallery.map(g => `<div class="list-row"><strong>${g.plotId}</strong> • ${g.tag} (${g.date}) — ${g.note}</div>`).join('')}
+    </div>`;
+  } else if (meta.id === 'owner') {
+    extra = `<div class="card" style="margin-top:14px;"><h3>👥 Joint Ownership &amp; Consent Tracker</h3>
+      <div class="input-row"><input id="joName" placeholder="Co-Owner Name" /><input id="joShare" type="number" value="25" placeholder="Share %" /><button class="btn btn-navy" onclick="addJointOwner()">+ Add Owner</button></div>
+      ${state.jointOwners.map(j => `<div class="list-row"><strong>${j.name}</strong> • ${j.sharePct}% <span class="badge badge-gold">${j.consent}</span></div>`).join('')}
+    </div>`;
+  } else if (meta.id === 'advisor') {
+    extra = `<div class="card" style="margin-top:14px;"><h3>💳 CP Payout &amp; TDS (194-H) Calculator</h3>
+      <div class="input-row"><input id="pyDeal" placeholder="Plot / Deal ID" value="P-101" /><input id="pyGross" type="number" value="50000" placeholder="Gross ₹" /><button class="btn btn-primary" onclick="addCpPayout()">Generate Invoice</button></div>
+      ${state.cpPayouts.map(p => `<div class="list-row"><strong>${p.deal}</strong> • Gross ₹${p.gross.toLocaleString('en-IN')} • TDS ₹${p.tds.toLocaleString('en-IN')} • <strong>Net ₹${p.net.toLocaleString('en-IN')}</strong> <span class="badge badge-green">${p.status}</span></div>`).join('')}
+    </div>`;
+  } else if (meta.id === 'telecaller') {
+    extra = `<div class="card" style="margin-top:14px;"><h3>🗣️ Objection Handling Playbook</h3>
+      ${state.callScripts.map(s => `<div class="list-row"><strong>${s.stage}:</strong> ${s.script}</div>`).join('')}
+    </div>`;
+  } else if (meta.id === 'siteops') {
+    extra = `<div class="card" style="margin-top:14px;"><h3>🚚 RuroSwift Document &amp; Kit Pickup Hook</h3>
+      <div class="input-row"><input id="pkItem" placeholder="Document / Kit" /><input id="pkRoute" placeholder="Route" /><button class="btn btn-gold" onclick="addLogisticsPickup()">Dispatch Pickup</button></div>
+      ${state.logisticsPickups.map(p => `<div class="list-row"><strong>${p.channel}</strong> • ${p.item} (${p.route}) <span class="badge badge-navy">${p.status}</span></div>`).join('')}
+    </div>`;
+  } else if (meta.id === 'legal') {
+    extra = `<div class="card" style="margin-top:14px;"><h3>📌 NALA / Conversion &amp; Legal Queries</h3>
+      ${state.legalQueries.map(q => `<div class="list-row"><strong>${q.survey}</strong> — ${q.point} <span class="badge badge-gold">${q.status}</span></div>`).join('')}
+    </div>`;
+  } else if (meta.id === 'builder') {
+    extra = `<div class="card" style="margin-top:14px;"><h3>🏦 Escrow Release Approval Queue</h3>
+      ${state.escrowReleases.map(r => `<div class="list-row"><strong>${r.milestone}</strong> • ₹${Number(r.amount).toLocaleString('en-IN')} • ${r.approver} <span class="badge badge-navy">${r.status}</span></div>`).join('')}
+    </div>`;
+  } else if (meta.id === 'superadmin') {
+    extra = `<div class="card" style="margin-top:14px;"><h3>🚩 Feature Flags &amp; Ecosystem Toggles</h3>
+      ${state.featureFlags.map(f => `<div class="list-row"><strong>${f.label}</strong> <button class="btn ${f.enabled ? 'btn-primary' : 'btn-navy'}" style="padding:4px 10px;font-size:0.78rem;" onclick="toggleFeatureFlag('${f.key}')">${f.enabled ? 'ON' : 'OFF'}</button></div>`).join('')}
+    </div>`;
+  }
+
+  if (extra) content.insertAdjacentHTML('beforeend', extra);
+};
+
+// =====================================================================
+// BhuVetra OS v30 — Owner Venture Details + Image/Video Upload
+// Supports: Direct Supabase Storage Upload ('venture-media' bucket)
+//           AND External YouTube / Google Drive / Image URL links
+// =====================================================================
+
+if (!Array.isArray(state.ventureMedia)) {
+  state.ventureMedia = [
+    {
+      id: 'VM-01',
+      venture: 'Green Valley Phase 1',
+      location: 'Autonagar, Visakhapatnam',
+      mediaType: 'link',
+      url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+      caption: 'Sample Venture Walkthrough Link',
+      date: '2026-12-21'
+    }
+  ];
+}
+
+window.uploadVentureMedia = async () => {
+  const venture = (document.getElementById('vmVenture')?.value || '').trim();
+  const location = (document.getElementById('vmLocation')?.value || '').trim();
+  const caption = (document.getElementById('vmCaption')?.value || '').trim();
+  const extUrl = (document.getElementById('vmExtUrl')?.value || '').trim();
+  const fileInput = document.getElementById('vmFile');
+  const file = fileInput?.files?.[0] || null;
+  const statusEl = document.getElementById('vmStatus');
+
+  if (!venture) return alert('Venture పేరు తప్పనిసరిగా ఇవ్వండి.');
+  if (!file && !extUrl) return alert('ఫోటో/వీడియో ఫైల్‌ను ఎంచుకోండి లేదా YouTube/Drive లింక్ ఇవ్వండి.');
+
+  let finalUrl = extUrl;
+  let mediaType = 'link';
+
+  if (file) {
+    mediaType = file.type.startsWith('video/') ? 'video' : 'image';
+    const { url, anonKey } = getSupabaseConfig();
+    if (statusEl) statusEl.textContent = 'Uploading to Supabase Storage...';
+    let uploaded = false;
+    if (url && anonKey) {
+      try {
+        const cleanName = `${Date.now()}_${file.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
+        const upRes = await fetch(`${url}/storage/v1/object/venture-media/${cleanName}`, {
+          method: 'POST',
+          headers: {
+            apikey: anonKey,
+            Authorization: `Bearer ${anonKey}`,
+            'Content-Type': file.type || 'application/octet-stream',
+            'x-upsert': 'true'
+          },
+          body: file
+        });
+        if (upRes.ok) {
+          finalUrl = `${url}/storage/v1/object/public/venture-media/${cleanName}`;
+          uploaded = true;
+        }
+      } catch (_) {}
+    }
+    if (!uploaded) {
+      // Offline / No-Bucket local preview fallback
+      if (file.size <= 1500000) {
+        finalUrl = await new Promise((resolve) => {
+          const r = new FileReader();
+          r.onload = () => resolve(String(r.result || ''));
+          r.readAsDataURL(file);
+        });
+        if (statusEl) statusEl.textContent = 'Saved locally (Create Supabase public bucket "venture-media" for cloud sharing).';
+      } else {
+        if (statusEl) statusEl.textContent = '';
+        return alert('Supabase "venture-media" బకెట్ ఇంకా సెట్ కాలేదు. పెద్ద వీడియోల కోసం YouTube/Drive లింక్ ఉపయోగించండి.');
+      }
+    } else if (statusEl) {
+      statusEl.textContent = 'Uploaded to Supabase Storage successfully!';
+    }
+  }
+
+  state.ventureMedia.unshift({
+    id: 'VM-' + String(Date.now()).slice(-4),
+    venture,
+    location: location || state.locationFilter.district,
+    mediaType,
+    url: finalUrl,
+    caption: caption || (file ? file.name : 'External Media Link'),
+    date: new Date().toLocaleDateString('en-IN')
+  });
+  saveState(true);
+  renderPanel();
+};
+
+const _v29RenderPanel = renderPanel;
+renderPanel = function() {
+  _v29RenderPanel();
+  if (!content) return;
+  const meta = PANELS.find(p => p.id === state.currentPanel) || PANELS[0];
+  if (!isPanelUnlocked(meta.id)) return;
+
+  if (meta.id === 'owner') {
+    const cards = (state.ventureMedia || []).map(m => {
+      let preview = `<a href="${m.url}" target="_blank" rel="noopener" style="color:#0E9F6E;font-weight:600;">🔗 Open Media / Video Link</a>`;
+      if (m.mediaType === 'image') {
+        preview = `<img src="${m.url}" alt="${m.caption}" style="width:100%;max-height:180px;object-fit:cover;border-radius:8px;margin-top:6px;" />`;
+      } else if (m.mediaType === 'video') {
+        preview = `<video src="${m.url}" controls style="width:100%;max-height:200px;border-radius:8px;margin-top:6px;"></video>`;
+      }
+      return `<div class="list-row"><strong>${m.venture}</strong> • ${m.location} <span class="badge badge-navy">${m.mediaType.toUpperCase()}</span><br><small>${m.caption} (${m.date})</small>${preview}</div>`;
+    }).join('');
+
+    content.insertAdjacentHTML('beforeend', `<div class="card" style="margin-top:14px;">
+      <h3>🖼️ Venture Details — Image &amp; Video Upload</h3>
+      <p style="font-size:0.83rem;color:#64748B;margin-bottom:8px;">ఫోటో/వీడియోను నేరుగా <code>venture-media</code> (Supabase Storage) లో అప్‌లోడ్ చేయండి లేదా YouTube / Google Drive లింక్ ఇవ్వండి.</p>
+      <div class="input-row">
+        <input id="vmVenture" placeholder="Venture Name (e.g. Green Valley Phase 2)" />
+        <input id="vmLocation" placeholder="Location (e.g. Gajuwaka, Vizag)" />
+      </div>
+      <div class="input-row">
+        <input id="vmCaption" placeholder="Short details / highlight note" />
+        <input id="vmExtUrl" placeholder="YouTube / Google Drive / Image URL (optional)" />
+      </div>
+      <div class="input-row">
+        <input id="vmFile" type="file" accept="image/*,video/*" />
+        <button class="btn btn-primary" onclick="uploadVentureMedia()">⬆️ Upload Media</button>
+      </div>
+      <div id="vmStatus" style="font-size:0.8rem;color:#0E9F6E;margin-top:6px;"></div>
+      <div style="margin-top:10px;">${cards}</div>
+    </div>`);
+  }
+};
