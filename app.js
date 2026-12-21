@@ -4007,3 +4007,723 @@ renderPanel = function() {
     };
   }
 })();
+
+// =====================================================================
+// BhuVetra OS v48 — Direct Relational Sync for kyc_profiles & properties
+// =====================================================================
+(function bhuvetraV48RelationalSync() {
+  const _origPushAll = window.pushAllRelational;
+  const _origPullAll = window.pullRelationalTables;
+
+  window.pushKycRelational = async () => {
+    const jobs = (state.kycProfiles || []).map(k => supaUpsertRow('kyc_profiles', {
+      org_id: 'ORG-01',
+      party_type: k.partyType || 'AGENT_CP',
+      full_name: k.name || '',
+      phone: k.phone || '',
+      rera_id: k.reraId || '',
+      kyc_status: k.status || 'PENDING',
+      pan_verified: String(k.status || '').toUpperCase() === 'VERIFIED'
+    }));
+    const res = await Promise.all(jobs);
+    return res.filter(Boolean).length;
+  };
+
+  window.pushPropertiesRelational = async () => {
+    const props = (state.universalProps || []).map(p => supaUpsertRow('properties', {
+      id: p.id,
+      org_id: 'ORG-01',
+      category: ['plots','apartments','villas','independent','commercial','farmlands','rentals'].includes(p.cat) ? p.cat : 'plots',
+      title: p.title || '',
+      state_name: state.locationFilter?.state || 'Andhra Pradesh',
+      district_name: (p.loc || state.locationFilter?.district || 'Visakhapatnam').split(',').pop().trim(),
+      area_label: p.area || '',
+      price_label: p.price || '',
+      status: String(p.status || 'verified').toLowerCase()
+    }));
+    const res = await Promise.all(props);
+    return res.filter(Boolean).length;
+  };
+
+  if (typeof _origPushAll === 'function') {
+    window.pushAllRelational = async (manual = false) => {
+      const okCore = await _origPushAll(false);
+      const [kycOk, propOk] = await Promise.all([
+        window.pushKycRelational(),
+        window.pushPropertiesRelational()
+      ]);
+      if (manual) {
+        alert(`v48 Relational Push Complete: Core=${okCore ? 'OK' : 'PARTIAL'}, KYC=${kycOk} synced, Properties=${propOk} synced.`);
+      }
+      return Boolean(okCore);
+    };
+  }
+
+  if (typeof _origPullAll === 'function') {
+    window.pullRelationalTables = async (manual = false) => {
+      await _origPullAll(false);
+      const [kycRows, propRows] = await Promise.all([
+        supaFetchTable('kyc_profiles', 100),
+        supaFetchTable('properties', 100)
+      ]);
+      if (Array.isArray(kycRows) && kycRows.length) {
+        state.kycProfiles = kycRows.map(r => ({
+          id: r.id,
+          partyType: r.party_type || 'AGENT_CP',
+          name: r.full_name || '',
+          phone: r.phone || '',
+          reraId: r.rera_id || '',
+          status: r.kyc_status || 'PENDING'
+        }));
+      }
+      if (Array.isArray(propRows) && propRows.length) {
+        state.universalProps = propRows.map(r => ({
+          id: r.id,
+          cat: r.category || 'plots',
+          title: r.title || '',
+          loc: [r.village_name, r.district_name].filter(Boolean).join(', ') || r.district_name || '',
+          area: r.area_label || '',
+          price: r.price_label || '',
+          tag: r.lp_rera_no || 'Verified Listing',
+          status: r.status || 'Verified'
+        }));
+      }
+      saveState(false);
+      renderPanel();
+      if (manual) alert('v48 Relational Pull Complete (including KYC & Properties).');
+    };
+  }
+
+  const _origAddKyc = window.bvAddKycProfile;
+  if (typeof _origAddKyc === 'function') {
+    window.bvAddKycProfile = async function() {
+      _origAddKyc();
+      await window.pushKycRelational().catch(() => {});
+    };
+  }
+})();
+
+// =====================================================================
+// BhuVetra OS v49 — Dynamic Multi-Tenant Org Isolation (org_id)
+// =====================================================================
+(function bhuvetraV49OrgIsolation() {
+  const ORG_KEY = 'bhuvetra_active_org_v49';
+  const getActiveOrgId = () => {
+    try {
+      const saved = localStorage.getItem(ORG_KEY);
+      if (saved) return saved;
+    } catch (_) {}
+    const fromTenant = state.tenants?.[0]?.id;
+    return fromTenant || 'ORG-01';
+  };
+  const setActiveOrgId = (orgId) => {
+    const clean = String(orgId || 'ORG-01').trim() || 'ORG-01';
+    try { localStorage.setItem(ORG_KEY, clean); } catch (_) {}
+    if (Array.isArray(state.tenants) && state.tenants[0]) {
+      state.tenants[0].id = clean;
+    }
+    saveState(false);
+    renderPanel();
+  };
+  window.bvGetActiveOrgId = getActiveOrgId;
+  window.bvSetActiveOrgId = setActiveOrgId;
+
+  const getSnapshotKey = () => {
+    const orgId = getActiveOrgId();
+    return orgId === 'ORG-01' ? 'bhuvetra_main' : `bhuvetra_org_${orgId}`;
+  };
+
+  window.pushStateToCloud = async (manual = false) => {
+    const { url, anonKey } = getSupabaseConfig();
+    if (!url || !anonKey) { if (manual) alert('Set Supabase URL & Anon Key in Panel 9.'); return false; }
+    const stateKey = getSnapshotKey();
+    const res = await fetch(`${url}/rest/v1/app_state_snapshot?on_conflict=state_key`, {
+      method: 'POST',
+      headers: window.getSupaAuthHeaders({
+        'Content-Type': 'application/json',
+        Prefer: 'resolution=merge-duplicates,return=minimal'
+      }),
+      body: JSON.stringify({ state_key: stateKey, payload: state, updated_at: new Date().toISOString() })
+    });
+    if (res.ok) {
+      state.lastCloudSync = new Date().toLocaleTimeString('en-IN');
+      saveState(false); updateCloudBadge();
+      if (manual) alert(`Synced to Supabase Cloud (${stateKey})!`);
+      return true;
+    }
+    return false;
+  };
+
+  window.pullStateFromCloud = async (manual = false) => {
+    const { url, anonKey } = getSupabaseConfig();
+    if (!url || !anonKey) { if (manual) alert('Set Supabase URL & Anon Key in Panel 9.'); return false; }
+    const stateKey = getSnapshotKey();
+    const res = await fetch(`${url}/rest/v1/app_state_snapshot?state_key=eq.${encodeURIComponent(stateKey)}&select=payload`, {
+      headers: window.getSupaAuthHeaders()
+    });
+    if (!res.ok) return false;
+    const rows = await res.json();
+    if (rows?.[0]?.payload) {
+      state = { ...state, ...rows[0].payload, lastCloudSync: new Date().toLocaleTimeString('en-IN') };
+      saveState(false); renderPanel(); updateCloudBadge();
+      if (manual) alert(`Cloud state restored (${stateKey})!`);
+      return true;
+    }
+    return false;
+  };
+
+  window.pushKycRelational = async () => {
+    const orgId = getActiveOrgId();
+    const jobs = (state.kycProfiles || []).map(k => supaUpsertRow('kyc_profiles', {
+      org_id: orgId,
+      party_type: k.partyType || 'AGENT_CP',
+      full_name: k.name || '',
+      phone: k.phone || '',
+      rera_id: k.reraId || '',
+      kyc_status: k.status || 'PENDING',
+      pan_verified: String(k.status || '').toUpperCase() === 'VERIFIED'
+    }));
+    const res = await Promise.all(jobs);
+    return res.filter(Boolean).length;
+  };
+
+  window.pushPropertiesRelational = async () => {
+    const orgId = getActiveOrgId();
+    const props = (state.universalProps || []).map(p => supaUpsertRow('properties', {
+      id: p.id,
+      org_id: orgId,
+      category: ['plots','apartments','villas','independent','commercial','farmlands','rentals'].includes(p.cat) ? p.cat : 'plots',
+      title: p.title || '',
+      state_name: state.locationFilter?.state || 'Andhra Pradesh',
+      district_name: (p.loc || state.locationFilter?.district || 'Visakhapatnam').split(',').pop().trim(),
+      area_label: p.area || '',
+      price_label: p.price || '',
+      status: String(p.status || 'verified').toLowerCase()
+    }));
+    const res = await Promise.all(props);
+    return res.filter(Boolean).length;
+  };
+
+  const _origPushAll = window.pushAllRelational;
+  if (typeof _origPushAll === 'function') {
+    window.pushAllRelational = async (manual = false) => {
+      const orgId = getActiveOrgId();
+      const jobs = [];
+      for (const l of (state.leads || [])) {
+        jobs.push(supaUpsertRow('leads', {
+          id: l.id, org_id: orgId, name: l.name, phone: l.phone, lang: l.lang || 'te',
+          status: l.status || 'Locked', cp_code: l.cp || 'CP-01',
+          lock_days: l.lockDays ?? 60, sla_minutes: l.slaMinutes ?? 10
+        }));
+      }
+      for (const d of (state.disputes || [])) {
+        jobs.push(supaUpsertRow('disputes', {
+          id: d.id, org_id: orgId, panel: d.panel || 'buyer', plot_id: d.plotId || '',
+          issue_type: d.type || 'General', severity: d.severity || 'High',
+          status: d.status || 'Open', resolution: d.resolution || ''
+        }));
+      }
+      for (const c of (state.commissions || [])) {
+        jobs.push(supaUpsertRow('commissions', {
+          id: c.id, org_id: orgId, cp_code: c.cp || 'CP-01', deal_plot_id: c.deal || '',
+          amount: Number(c.amount || 0), tds_194h: Number(c.tds194h || 0),
+          clawback: Number(c.clawback || 0), status: c.status || 'Approved'
+        }));
+      }
+      const [coreRes, kycOk, propOk] = await Promise.all([
+        Promise.all(jobs),
+        window.pushKycRelational(),
+        window.pushPropertiesRelational()
+      ]);
+      const coreOk = coreRes.filter(Boolean).length;
+      if (manual) {
+        alert(`v49 Org Push (${orgId}) Complete: Core=${coreOk}/${coreRes.length}, KYC=${kycOk}, Properties=${propOk}.`);
+      }
+      return coreOk === coreRes.length;
+    };
+  }
+
+  const _v48RenderPanel = typeof renderPanel === 'function' ? renderPanel : null;
+  if (_v48RenderPanel) {
+    renderPanel = function() {
+      _v48RenderPanel();
+      if (!content) return;
+      const meta = PANELS.find(p => p.id === state.currentPanel) || PANELS[0];
+      if (meta.id === 'superadmin' && isPanelUnlocked('superadmin') && !document.getElementById('bvV49OrgCard')) {
+        const orgId = getActiveOrgId();
+        const orgOpts = (state.tenants || []).map(t => `<option value="${t.id}" ${t.id===orgId?'selected':''}>${t.id} — ${t.name}</option>`).join('');
+        content.insertAdjacentHTML('beforeend', `<div id="bvV49OrgCard" class="card" style="margin-top:14px;border-left:4px solid #D4AF37;">
+          <h3>🏢 v49 Multi-Tenant Org Isolation (Active: <code>${orgId}</code>)</h3>
+          <div class="input-row">
+            <select id="bvOrgSelect">${orgOpts || '<option value="ORG-01">ORG-01</option>'}</select>
+            <input id="bvOrgCustom" placeholder="Or new Org ID (e.g. ORG-02)" />
+            <button class="btn btn-gold" onclick="bvSetActiveOrgId(document.getElementById('bvOrgCustom').value || document.getElementById('bvOrgSelect').value)">Switch Org</button>
+          </div>
+          <small style="color:#64748B;display:block;margin-top:6px;">Snapshot Key: <code>${getSnapshotKey()}</code> • All relational pushes use <code>org_id = ${orgId}</code>.</small>
+        </div>`);
+      }
+    };
+  }
+})();
+
+// =====================================================================
+// BhuVetra OS v50 — Org-Scoped Registration Forms, Printable ID Cards
+// (All 9 Positions incl. Channel Partner / Wealth Advisor),
+// Strict Org Isolation + Buyer/NRI Public Directory & Audit Sync
+// =====================================================================
+(function bhuvetraV50OrgStaffAndIdCards() {
+  const POSITIONS = [
+    { code: 'BUYER_NRI',       label: 'Buyer / NRI',            panel: 'buyer' },
+    { code: 'LAND_OWNER',      label: 'Owner / JV',             panel: 'owner' },
+    { code: 'CHANNEL_PARTNER', label: 'Channel Partner / Wealth Advisor', panel: 'advisor' },
+    { code: 'ACADEMY_LEARNER', label: 'Academy Learner (LMS)',  panel: 'academy' },
+    { code: 'TELECALLER_AI',   label: 'Telecaller & AI Desk',   panel: 'telecaller' },
+    { code: 'SITE_OPS',        label: 'Site Operations',        panel: 'siteops' },
+    { code: 'LEGAL_REGISTRY',  label: 'Legal & Registry Desk',  panel: 'legal' },
+    { code: 'BUILDER_ADMIN',   label: 'Builder Admin',          panel: 'builder' },
+    { code: 'SUPER_ADMIN',     label: 'Super Admin OS',         panel: 'superadmin' }
+  ];
+
+  const getOrgId = () => (typeof window.bvGetActiveOrgId === 'function' ? window.bvGetActiveOrgId() : 'ORG-01');
+  const getOrgName = () => {
+    const orgId = getOrgId();
+    const t = (state.tenants || []).find(x => x.id === orgId);
+    return t?.name || state.brandProfile?.orgName || 'Lokanadha Sarvabhouma Enterprises';
+  };
+
+  state.orgRegistrations = Array.isArray(state.orgRegistrations) && state.orgRegistrations.length
+    ? state.orgRegistrations
+    : [
+        {
+          id: 'BV-ID-ORG01-CP01',
+          orgId: 'ORG-01',
+          orgName: 'Aduri / BhuVetra Demo Org',
+          positionCode: 'CHANNEL_PARTNER',
+          positionLabel: 'Channel Partner / Wealth Advisor',
+          fullName: 'Lokanadham G',
+          phone: '+91 7013094050',
+          email: 'lokanadham505@gmail.com',
+          reraOrLicense: 'APRERA-CP-01',
+          zone: 'Visakhapatnam',
+          status: 'VERIFIED',
+          issuedAt: '2026-12-21'
+        }
+      ];
+
+  const getOrgStaff = (orgId = getOrgId()) =>
+    (state.orgRegistrations || []).filter(r => (r.orgId || 'ORG-01') === orgId);
+
+  window.bvRegisterOrgPosition = () => {
+    const orgId = getOrgId();
+    const orgName = getOrgName();
+    const posCode = document.getElementById('bvRegPos')?.value || 'CHANNEL_PARTNER';
+    const posObj = POSITIONS.find(p => p.code === posCode) || POSITIONS[2];
+    const fullName = (document.getElementById('bvRegName')?.value || '').trim();
+    const phone = (document.getElementById('bvRegPhone')?.value || '').trim();
+    const email = (document.getElementById('bvRegEmail')?.value || '').trim();
+    const reraOrLicense = (document.getElementById('bvRegLicense')?.value || '').trim();
+    const zone = (document.getElementById('bvRegZone')?.value || state.locationFilter?.district || 'Visakhapatnam').trim();
+
+    if (!fullName || !phone) {
+      return alert('పూర్తి పేరు మరియు ఫోన్ నంబర్ తప్పనిసరి.');
+    }
+
+    const shortOrg = orgId.replace(/[^A-Za-z0-9]/g, '').toUpperCase();
+    const shortPos = posCode.split('_').map(w => w[0]).join('');
+    const cardId = `BV-${shortOrg}-${shortPos}-${String(Date.now()).slice(-4)}`;
+
+    const rec = {
+      id: cardId,
+      orgId,
+      orgName,
+      positionCode: posCode,
+      positionLabel: posObj.label,
+      fullName,
+      phone,
+      email,
+      reraOrLicense: reraOrLicense || 'ORG-VERIFIED',
+      zone,
+      status: 'VERIFIED',
+      issuedAt: new Date().toISOString().slice(0, 10)
+    };
+
+    state.orgRegistrations.unshift(rec);
+
+    // Also mirror into kycProfiles for analytics & relational sync
+    state.kycProfiles = Array.isArray(state.kycProfiles) ? state.kycProfiles : [];
+    state.kycProfiles.unshift({
+      id: cardId,
+      orgId,
+      partyType: posCode === 'BUYER_NRI' ? 'BUYER' : posCode === 'LAND_OWNER' ? 'SELLER' : 'AGENT_CP',
+      name: `${fullName} (${posObj.label})`,
+      phone,
+      reraId: rec.reraOrLicense,
+      status: 'VERIFIED'
+    });
+
+    if (typeof window.bvRecordAudit === 'function') {
+      window.bvRecordAudit('org_registrations', cardId, 'POSITION_REGISTERED', { orgId, posCode, fullName });
+    }
+    if (typeof window.bvQueueWhatsAppNotify === 'function') {
+      window.bvQueueWhatsAppNotify('id_card_issued', '917013094050', { cardId, orgId, posCode, fullName });
+    }
+
+    saveState(true);
+    if (typeof window.pushKycRelational === 'function') {
+      window.pushKycRelational().catch(() => {});
+    }
+    renderPanel();
+    alert(`ID Card Issued: ${cardId} (${orgId})`);
+  };
+
+  window.bvPrintStaffIdCard = (cardId) => {
+    const rec = (state.orgRegistrations || []).find(r => r.id === cardId);
+    if (!rec) return alert('ID Card record not found.');
+    const qrText = encodeURIComponent(`BHUVETRA|${rec.orgId}|${rec.id}|${rec.positionCode}|${rec.fullName}|${rec.phone}`);
+    const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=140x140&data=${qrText}`;
+    const w = window.open('', '_blank', 'width=520,height=740');
+    w.document.write(`<!DOCTYPE html><html><head><title>ID Card - ${rec.id}</title>
+      <style>
+        body{font-family:'Plus Jakarta Sans',Arial,sans-serif;background:#F1F5F9;display:flex;justify-content:center;align-items:center;min-height:100vh;margin:0;}
+        .id-card{width:340px;background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 12px 30px rgba(15,42,68,0.18);border:2px solid #0F2A44;}
+        .top{background:linear-gradient(135deg,#0F2A44,#163d63);color:#fff;padding:18px;text-align:center;}
+        .pill{display:inline-block;background:#D4AF37;color:#0F2A44;font-weight:700;font-size:11px;padding:3px 10px;border-radius:999px;margin-top:6px;}
+        .body{padding:18px;text-align:center;}
+        .name{font-size:20px;font-weight:800;color:#0F2A44;margin:6px 0 2px;}
+        .role{font-size:13px;font-weight:700;color:#0E9F6E;margin-bottom:12px;}
+        .meta{text-align:left;font-size:12px;color:#334155;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;padding:10px;line-height:1.7;}
+        .qr{margin-top:12px;}
+        .foot{background:#0F2A44;color:#CBD5E1;font-size:10px;text-align:center;padding:8px;}
+      </style></head><body>
+      <div class="id-card">
+        <div class="top">
+          <div style="font-size:16px;font-weight:800;letter-spacing:0.5px;">BHUVETRA OS</div>
+          <div style="font-size:11px;opacity:0.9;">${rec.orgName} (${rec.orgId})</div>
+          <div class="pill">VERIFIED OFFICIAL ID CARD</div>
+        </div>
+        <div class="body">
+          <div class="name">${rec.fullName}</div>
+          <div class="role">${rec.positionLabel}</div>
+          <div class="meta">
+            <strong>Card ID:</strong> ${rec.id}<br/>
+            <strong>Org ID:</strong> ${rec.orgId}<br/>
+            <strong>Phone:</strong> ${rec.phone}<br/>
+            ${rec.email ? `<strong>Email:</strong> ${rec.email}<br/>` : ''}
+            <strong>License/RERA:</strong> ${rec.reraOrLicense}<br/>
+            <strong>Zone:</strong> ${rec.zone} • <strong>Issued:</strong> ${rec.issuedAt}
+          </div>
+          <div class="qr"><img src="${qrUrl}" alt="Verification QR" width="110" height="110" onerror="this.style.display='none'" /></div>
+        </div>
+        <div class="foot">Powered by Lokanadh Digital Services • Verify in BhuVetra OS</div>
+      </div></body></html>`);
+    w.document.close();
+    w.print();
+  };
+
+  window.bvRemoveOrgRegistration = (cardId) => {
+    if (!confirm(`ID Card ${cardId} తొలగించాలా?`)) return;
+    state.orgRegistrations = (state.orgRegistrations || []).filter(r => r.id !== cardId);
+    if (typeof window.bvRecordAudit === 'function') {
+      window.bvRecordAudit('org_registrations', cardId, 'POSITION_REMOVED', { orgId: getOrgId() });
+    }
+    saveState(true);
+    renderPanel();
+  };
+
+  window.bvRenderOrgRegistrationCardHtml = (compactForBuyer = false) => {
+    const orgId = getOrgId();
+    const orgName = getOrgName();
+    const list = getOrgStaff(orgId);
+
+    const rowsHtml = list.length
+      ? list.map(r => `<div class="list-row">
+          <strong>${r.fullName}</strong> <span class="badge badge-navy">${r.positionLabel}</span> <span class="badge badge-green">${r.status}</span><br/>
+          <small>ID: <code>${r.id}</code> • Org: <strong>${r.orgId}</strong> • 📞 ${r.phone} • Zone: ${r.zone} • Ref: ${r.reraOrLicense}</small>
+          ${!compactForBuyer ? `<div class="input-row" style="margin-top:6px;">
+            <button class="btn btn-gold" style="padding:4px 10px;font-size:0.78rem;" onclick="bvPrintStaffIdCard('${r.id}')">🪪 Print ID Card</button>
+            <button class="btn btn-navy" style="padding:4px 10px;font-size:0.78rem;" onclick="bvRemoveOrgRegistration('${r.id}')">🗑️ Remove</button>
+          </div>` : ''}
+        </div>`).join('')
+      : `<div class="list-row"><small>${orgId} లో ఇంకా రిజిస్టర్ అయిన సభ్యులు లేరు.</small></div>`;
+
+    if (compactForBuyer) {
+      return `<div id="bvBuyerOrgTeamCard" class="card" style="margin-top:14px;border-left:4px solid #0E9F6E;">
+        <h3>🪪 Verified Org Team &amp; Wealth Advisors (${orgName} • ${orgId})</h3>
+        <p style="font-size:0.83rem;color:#64748B;margin-bottom:8px;">ఈ కంపెనీకి చెందిన వెరిఫైడ్ Channel Partner / Wealth Advisor &amp; Desk సభ్యుల వివరాలు:</p>
+        ${rowsHtml}
+      </div>`;
+    }
+
+    return `<div id="bvV50RegCard" class="card" style="margin-top:14px;border-left:4px solid #0E9F6E;">
+      <h3>🪪 All-Position Registration &amp; ID Card Generator (${orgId})</h3>
+      <p style="font-size:0.83rem;color:#64748B;margin-bottom:8px;">Channel Partner / Wealth Advisor సహా అన్ని 9 పొజిషన్ల రిజిస్ట్రేషన్ &amp; QR ID Card. ఈ డేటా <code>${orgId}</code> కి మాత్రమే పరిమితం (Buyer/NRI లో రీడ్-ఓన్లీగా కనిపిస్తుంది).</p>
+      <div class="input-row">
+        <select id="bvRegPos">${POSITIONS.map(p => `<option value="${p.code}">${p.label}</option>`).join('')}</select>
+        <input id="bvRegName" placeholder="Full Name" />
+        <input id="bvRegPhone" placeholder="Mobile (+91...)" />
+      </div>
+      <div class="input-row">
+        <input id="bvRegEmail" placeholder="Email (optional)" />
+        <input id="bvRegLicense" placeholder="RERA / ARN / License No" />
+        <input id="bvRegZone" placeholder="City / Zone" value="${state.locationFilter?.district || 'Visakhapatnam'}" />
+        <button class="btn btn-primary" onclick="bvRegisterOrgPosition()">+ Register &amp; Issue ID</button>
+      </div>
+      <div style="margin-top:10px;">${rowsHtml}</div>
+    </div>`;
+  };
+
+  // Strict Org filter on Buyer/NRI Universal Properties & Verified Companies
+  const _origRenderUniversal = window.renderUniversalPropsHtml;
+  if (typeof _origRenderUniversal === 'function') {
+    window.renderUniversalPropsHtml = function(allowAdd = false) {
+      const orgId = getOrgId();
+      const backupProps = state.universalProps;
+      const orgScoped = (state.universalProps || []).filter(p => !p.orgId || p.orgId === orgId);
+      state.universalProps = orgScoped;
+      const html = _origRenderUniversal(allowAdd);
+      state.universalProps = backupProps;
+      return html;
+    };
+  }
+
+  const _origAddProp = window.addUniversalProperty;
+  if (typeof _origAddProp === 'function') {
+    window.addUniversalProperty = function() {
+      _origAddProp();
+      if (state.universalProps?.[0] && !state.universalProps[0].orgId) {
+        state.universalProps[0].orgId = getOrgId();
+        saveState(true);
+      }
+    };
+  }
+
+  const _v49RenderPanel = typeof renderPanel === 'function' ? renderPanel : null;
+  if (_v49RenderPanel) {
+    renderPanel = function() {
+      _v49RenderPanel();
+      if (!content) return;
+      const meta = PANELS.find(p => p.id === state.currentPanel) || PANELS[0];
+      if (!isPanelUnlocked(meta.id)) return;
+
+      if (meta.id === 'buyer' && !document.getElementById('bvBuyerOrgTeamCard')) {
+        content.insertAdjacentHTML('beforeend', window.bvRenderOrgRegistrationCardHtml(true));
+      }
+
+      if (['advisor','owner','academy','telecaller','siteops','legal','builder','superadmin'].includes(meta.id)) {
+        if (!document.getElementById('bvV50RegCard')) {
+          content.insertAdjacentHTML('beforeend', window.bvRenderOrgRegistrationCardHtml(false));
+        }
+      }
+    };
+  }
+})();
+
+// =====================================================================
+// BhuVetra OS v51 — Independent Org Autonomy, Edit/Update on ID Cards,
+// Individual Logins, Change/Forgot Password & Strict Panel Placement
+// =====================================================================
+(function bhuvetraV51EnterpriseAutonomy() {
+  const getOrgId = () => (typeof window.bvGetActiveOrgId === 'function' ? window.bvGetActiveOrgId() : 'ORG-01');
+  const getOrgName = () => {
+    const orgId = getOrgId();
+    const t = (state.tenants || []).find(x => x.id === orgId);
+    return t?.name || state.brandProfile?.orgName || 'Lokanadha Sarvabhouma Enterprises';
+  };
+
+  // Per-org independent credentials & recovery codes
+  state.orgAccounts = state.orgAccounts || {};
+  const ensureOrgAccountBucket = (orgId) => {
+    if (!state.orgAccounts[orgId]) {
+      state.orgAccounts[orgId] = {
+        adminEmail: orgId === 'ORG-01' ? 'lokanadham505@gmail.com' : `${orgId.toLowerCase().replace(/[^a-z0-9]/g,'')}@bhuvetra.local`,
+        recoveryCode: 'BV-' + orgId.replace(/[^A-Za-z0-9]/g,'').toUpperCase() + '-2026',
+        updatedAt: new Date().toISOString().slice(0, 10)
+      };
+    }
+    return state.orgAccounts[orgId];
+  };
+
+  // Edit / Update existing registration & ID card
+  window.bvEditOrgRegistration = (cardId) => {
+    const rec = (state.orgRegistrations || []).find(r => r.id === cardId);
+    if (!rec) return alert('Record not found.');
+    const fullName = prompt('Update Full Name:', rec.fullName);
+    if (fullName === null) return;
+    const phone = prompt('Update Mobile (+91...):', rec.phone);
+    if (phone === null) return;
+    const email = prompt('Update Email:', rec.email || '');
+    if (email === null) return;
+    const reraOrLicense = prompt('Update RERA / ARN / License No:', rec.reraOrLicense || '');
+    if (reraOrLicense === null) return;
+    const zone = prompt('Update City / Zone:', rec.zone || '');
+    if (zone === null) return;
+    const status = prompt('Update Status (VERIFIED / PENDING / SUSPENDED):', rec.status || 'VERIFIED');
+    if (status === null) return;
+
+    rec.fullName = fullName.trim() || rec.fullName;
+    rec.phone = phone.trim() || rec.phone;
+    rec.email = email.trim();
+    rec.reraOrLicense = reraOrLicense.trim() || rec.reraOrLicense;
+    rec.zone = zone.trim() || rec.zone;
+    rec.status = ['VERIFIED','PENDING','SUSPENDED'].includes(status.trim().toUpperCase()) ? status.trim().toUpperCase() : rec.status;
+    rec.updatedAt = new Date().toISOString().slice(0, 10);
+
+    if (typeof window.bvRecordAudit === 'function') {
+      window.bvRecordAudit('org_registrations', cardId, 'POSITION_UPDATED', { orgId: rec.orgId, status: rec.status });
+    }
+    saveState(true);
+    if (typeof window.pushKycRelational === 'function') window.pushKycRelational().catch(() => {});
+    renderPanel();
+  };
+
+  // Change Password / PIN for current role inside active Org
+  window.bvChangeRolePassword = (panelId) => {
+    const orgId = getOrgId();
+    const curPin = (document.getElementById(`chgCurPin_${panelId}`)?.value || '').trim();
+    const newUser = (document.getElementById(`chgNewUser_${panelId}`)?.value || '').trim();
+    const newPin = (document.getElementById(`chgNewPin_${panelId}`)?.value || '').trim();
+    const cred = authState.credentials[panelId];
+    if (!cred) return;
+    if (curPin !== cred.pin) return alert('Current PIN తప్పుగా ఉంది.');
+    if (newPin.length < 4) return alert('New PIN కనీసం 4 అంకెలు ఉండాలి.');
+    authState.credentials[panelId] = {
+      ...cred,
+      user: newUser || cred.user,
+      pin: newPin
+    };
+    saveAuthState();
+    logAuthAudit(panelId, authState.credentials[panelId].user, `PASSWORD_CHANGED_${orgId}`);
+    alert(`${panelId} login credentials updated for ${orgId}.`);
+    renderPanel();
+  };
+
+  // Forgot Password / Recovery Reset using Org Recovery Code + Supabase Auth reset email
+  window.bvForgotRolePassword = async (panelId) => {
+    const orgId = getOrgId();
+    const acct = ensureOrgAccountBucket(orgId);
+    const code = (prompt(`${orgId} Recovery Code enter చేయండి (Default: ${acct.recoveryCode}):`, '') || '').trim();
+    if (code !== acct.recoveryCode) {
+      return alert('Recovery Code సరిపోలేదు. Super Admin / Org Owner ని సంప్రదించండి.');
+    }
+    const newPin = (prompt('New 4+ digit PIN set చేయండి:', '') || '').trim();
+    if (newPin.length < 4) return alert('కనీసం 4 అంకెల PIN అవసరం.');
+    authState.credentials[panelId] = {
+      ...(authState.credentials[panelId] || {}),
+      pin: newPin
+    };
+    saveAuthState();
+    logAuthAudit(panelId, authState.credentials[panelId]?.user || panelId, `RECOVERY_RESET_${orgId}`);
+
+    // Optional Supabase Auth password recovery email trigger
+    const { url, anonKey } = getSupabaseConfig();
+    const email = (document.getElementById(`fpEmail_${panelId}`)?.value || acct.adminEmail || '').trim();
+    if (url && anonKey && email && email.includes('@') && !email.endsWith('.local')) {
+      fetch(`${url}/auth/v1/recover`, {
+        method: 'POST',
+        headers: { apikey: anonKey, Authorization: `Bearer ${anonKey}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email })
+      }).catch(() => {});
+    }
+    alert(`Password/PIN reset పూర్తయింది (${orgId}). కొత్త PIN తో లాగిన్ అవ్వండి.`);
+    renderPanel();
+  };
+
+  // Upgrade ID card table rows to include Edit / Update + Print + Remove
+  const _origRenderOrgReg = window.bvRenderOrgRegistrationCardHtml;
+  if (typeof _origRenderOrgReg === 'function') {
+    window.bvRenderOrgRegistrationCardHtml = function(compactForBuyer = false) {
+      const orgId = getOrgId();
+      const orgName = getOrgName();
+      const list = (state.orgRegistrations || []).filter(r => (r.orgId || 'ORG-01') === orgId);
+
+      if (compactForBuyer) {
+        const rowsHtml = list.length
+          ? list.map(r => `<div class="list-row">
+              <strong>${r.fullName}</strong> <span class="badge badge-navy">${r.positionLabel}</span> <span class="badge ${r.status==='VERIFIED'?'badge-green':'badge-gold'}">${r.status}</span><br/>
+              <small>ID: <code>${r.id}</code> • Org: <strong>${r.orgId}</strong> • 📞 ${r.phone} • Zone: ${r.zone} • Ref: ${r.reraOrLicense}</small>
+            </div>`).join('')
+          : `<div class="list-row"><small>${orgId} లో ఇంకా వెరిఫైడ్ సభ్యులు లేరు.</small></div>`;
+        return `<div id="bvBuyerOrgTeamCard" class="card" style="margin-top:14px;border-left:4px solid #0E9F6E;">
+          <h3>🪪 Verified Org Team &amp; Wealth Advisors (${orgName} • ${orgId})</h3>
+          <p style="font-size:0.83rem;color:#64748B;margin-bottom:8px;">ఈ కంపెనీకి చెందిన వెరిఫైడ్ Channel Partner / Wealth Advisor &amp; Desk సభ్యుల వివరాలు:</p>
+          ${rowsHtml}
+        </div>`;
+      }
+
+      const baseHtml = _origRenderOrgReg(false);
+      // Inject Edit/Update button alongside Print ID Card
+      return baseHtml.replace(
+        /onclick="bvPrintStaffIdCard\('([^']+)'\)">🪪 Print ID Card<\/button>/g,
+        (_m, id) => `onclick="bvPrintStaffIdCard('${id}')">🪪 Print ID Card</button> <button class="btn btn-primary" style="padding:4px 10px;font-size:0.78rem;" onclick="bvEditOrgRegistration('${id}')">✏️ Edit / Update</button>`
+      );
+    };
+  }
+
+  // Wrap renderPanel for strict placement:
+  // - Locked login card: Individual Login + Forgot Password
+  // - Unlocked non-admin panel: Change Password / Forgot Password card
+  // - Super Admin (9): Org Autonomy, Recovery Code, All-Org Overview & Governance
+  const _v50RenderPanel = typeof renderPanel === 'function' ? renderPanel : null;
+  if (_v50RenderPanel) {
+    renderPanel = function() {
+      _v50RenderPanel();
+      if (!content) return;
+      const meta = PANELS.find(p => p.id === state.currentPanel) || PANELS[0];
+      const orgId = getOrgId();
+      const acct = ensureOrgAccountBucket(orgId);
+
+      // 1. Add Forgot Password link on locked login screen
+      if (!isPanelUnlocked(meta.id)) {
+        const loginBtn = content.querySelector(`button[onclick="loginToPanel('${meta.id}')"]`);
+        if (loginBtn && !document.getElementById(`bvForgotWrap_${meta.id}`)) {
+          loginBtn.insertAdjacentHTML('afterend', `<div id="bvForgotWrap_${meta.id}" class="input-row" style="margin-top:6px;">
+            <input id="fpEmail_${meta.id}" placeholder="Email for reset (optional)" value="${acct.adminEmail}" />
+            <button class="btn btn-gold" onclick="bvForgotRolePassword('${meta.id}')">🔑 Forgot Password</button>
+          </div>`);
+        }
+        return;
+      }
+
+      // 2. Add Change / Forgot Password card inside unlocked role panels (1-8)
+      if (meta.id !== 'superadmin' && meta.id !== 'buyer' && !document.getElementById('bvV51PassCard')) {
+        const cred = authState.credentials[meta.id] || { user: meta.id, pin: '' };
+        content.insertAdjacentHTML('beforeend', `<div id="bvV51PassCard" class="card" style="margin-top:14px;">
+          <h3>🔑 Individual Account Security — Change / Forgot Password (${meta.label})</h3>
+          <div class="input-row">
+            <input id="chgCurPin_${meta.id}" type="password" placeholder="Current PIN" />
+            <input id="chgNewUser_${meta.id}" value="${cred.user}" placeholder="New User ID" />
+            <input id="chgNewPin_${meta.id}" type="password" placeholder="New PIN (4+ digits)" />
+          </div>
+          <div class="input-row">
+            <button class="btn btn-primary" onclick="bvChangeRolePassword('${meta.id}')">💾 Update Login</button>
+            <input id="fpEmail_${meta.id}" value="${acct.adminEmail}" placeholder="Recovery Email" />
+            <button class="btn btn-gold" onclick="bvForgotRolePassword('${meta.id}')">🆘 Forgot Password</button>
+          </div>
+        </div>`);
+      }
+
+      // 3. Super Admin (9) Governance & Org Autonomy Hub
+      if (meta.id === 'superadmin' && !document.getElementById('bvV51SuperGovernanceCard')) {
+        const orgIds = Array.from(new Set([
+          'ORG-01',
+          ...(state.tenants || []).map(t => t.id),
+          ...(state.orgRegistrations || []).map(r => r.orgId || 'ORG-01')
+        ]));
+        content.insertAdjacentHTML('beforeend', `<div id="bvV51SuperGovernanceCard" class="card" style="margin-top:14px;border-left:4px solid #0F2A44;">
+          <h3>🛡️ Super Admin Platform Governance &amp; Org Independence</h3>
+          <p style="font-size:0.83rem;color:#64748B;margin-bottom:8px;">ప్రతి కంపెనీ (Org) తన డేటా, రిజిస్ట్రేషన్లు, ID కార్డులు, మరియు లాగిన్‌లను స్వతంత్రంగా నిర్వహించుకుంటుంది. Super Admin అన్ని ఆర్గ్స్ స్థితిని పర్యవేక్షిస్తుంది.</p>
+          <div class="result-box">
+            <strong>Active Org:</strong> <code>${orgId}</code> • <strong>Recovery Code:</strong> <code>${acct.recoveryCode}</code> • <strong>Contact Email:</strong> ${acct.adminEmail}
+          </div>
+          <div class="list-row" style="margin-top:8px;">
+            <strong>Registered Orgs (${orgIds.length}):</strong> ${orgIds.map(id => `<span class="badge badge-navy">${id}</span>`).join(' ')}
+          </div>
+          <div class="input-row">
+            <button class="btn btn-gold" onclick="bvForgotRolePassword('superadmin')">🆘 Reset Super Admin PIN</button>
+            <button class="btn btn-primary" onclick="pushAllRelational(true)">⬆️ Sync All Org Tables</button>
+          </div>
+        </div>`);
+      }
+    };
+  }
+})();
