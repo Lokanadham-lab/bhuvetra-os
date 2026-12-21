@@ -475,6 +475,106 @@
         "id": "W-BJR-95",
         "name": "Ward 95 - Banjara Hills"
       }
+    ],
+    "C-VSP": [
+      {
+        "id": "W-ATN-68",
+        "name": "Ward 68 - Autonagar"
+      },
+      {
+        "id": "W-KRM-72",
+        "name": "Ward 72 - Kurmannapalem"
+      },
+      {
+        "id": "W-MVP-15",
+        "name": "Ward 15 - MVP Colony"
+      }
+    ],
+    "C-HYD": [
+      {
+        "id": "W-BJR-95",
+        "name": "Ward 95 - Banjara Hills"
+      }
+    ]
+  },
+  "cities": {
+    "default": [
+      {
+        "id": "VC-VND",
+        "type": "village",
+        "name": "Vandrai",
+        "pincode": "532426"
+      },
+      {
+        "id": "VC-SRK",
+        "type": "village",
+        "name": "Saravakota",
+        "pincode": "532426"
+      },
+      {
+        "id": "VC-TMB",
+        "type": "village",
+        "name": "Temburu",
+        "pincode": "532425"
+      },
+      {
+        "id": "VC-ATN",
+        "type": "city",
+        "name": "Autonagar (Visakhapatnam)",
+        "pincode": "530026"
+      },
+      {
+        "id": "VC-KRM",
+        "type": "city",
+        "name": "Kurmannapalem (Visakhapatnam)",
+        "pincode": "530046"
+      },
+      {
+        "id": "VC-MVP",
+        "type": "city",
+        "name": "MVP Colony (Visakhapatnam)",
+        "pincode": "530017"
+      },
+      {
+        "id": "VC-BJR",
+        "type": "city",
+        "name": "Hyderabad",
+        "pincode": "500034"
+      }
+    ],
+    "S-28": [
+      {
+        "id": "C-VSP",
+        "type": "city",
+        "name": "Visakhapatnam",
+        "pincode": "530026"
+      },
+      {
+        "id": "C-VJA",
+        "type": "city",
+        "name": "Vijayawada",
+        "pincode": "520001"
+      },
+      {
+        "id": "C-SKL",
+        "type": "city",
+        "name": "Srikakulam",
+        "pincode": "532001"
+      }
+    ],
+    "S-36": [
+      {
+        "id": "C-HYD",
+        "type": "city",
+        "name": "Hyderabad",
+        "pincode": "500001"
+      },
+      {
+        "id": "C-WGL",
+        "type": "city",
+        "name": "Warangal",
+        "pincode": "506002"
+      }
     ]
   }
 }
