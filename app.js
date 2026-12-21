@@ -3733,3 +3733,39 @@ renderPanel = function() {
 };
 
 setTimeout(ensureV45ProductionMaster, 300);
+
+// =====================================================================
+// BhuVetra OS v45.1 — Clean Cache/Session Reset & Brand Hygiene
+// =====================================================================
+window.bvHardResetLocalSession = async () => {
+  if (!confirm('పాత లోకల్ సెషన్, డెమో క్యాష్ మరియు Service Worker క్లియర్ చేసి v45 రీలోడ్ చేయాలా?')) return;
+  try {
+    localStorage.removeItem('bhuvetra_os_state_v20');
+    localStorage.removeItem('bhuvetra_role_auth_v20');
+    localStorage.removeItem('bhuvetra_supa_auth_v40');
+    if (typeof authState !== 'undefined') authState.activeRoleSession = null;
+    if ('caches' in window) {
+      const keys = await caches.keys();
+      await Promise.all(keys.map(k => caches.delete(k)));
+    }
+    if ('serviceWorker' in navigator) {
+      const regs = await navigator.serviceWorker.getRegistrations();
+      await Promise.all(regs.map(r => r.unregister()));
+    }
+  } catch (_) {}
+  location.reload();
+};
+
+const _v45RenderPanel = renderPanel;
+renderPanel = function() {
+  _v45RenderPanel();
+  if (!content) return;
+  const meta = PANELS.find(p => p.id === state.currentPanel) || PANELS[0];
+  if (meta.id === 'superadmin' && isPanelUnlocked('superadmin') && !document.getElementById('bvV45ResetCard')) {
+    content.insertAdjacentHTML('beforeend', `<div id="bvV45ResetCard" class="card" style="margin-top:14px;">
+      <h3>🧹 Cache &amp; Session Reset (v45.1)</h3>
+      <p style="font-size:0.83rem;color:#64748B;margin-bottom:8px;">పాత Service Worker క్యాష్ మరియు Role సెషన్ క్లియర్ చేయడానికి:</p>
+      <button class="btn btn-gold" onclick="bvHardResetLocalSession()">🔄 Clear Cache &amp; Reload v45</button>
+    </div>`);
+  }
+};
