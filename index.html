@@ -46,11 +46,44 @@
     <section id="panelContent"></section>
   </main>
 
-  <footer>
-    <img src="./icon-192.png" alt="BhuVetra App Icon"
-         style="width:22px;height:22px;vertical-align:middle;margin-right:6px;border-radius:6px;"
-         onerror="this.style.display='none'" />
-    <strong>BhuVetra v25</strong> — Offline-First Pan-India Real Estate OS • Powered by <strong>Lokanadh Digital Services</strong> • All Rights Reserved 2026
+  <footer class="bv-footer">
+    <div class="bv-footer-inner">
+      <div class="bv-footer-brand">
+        <div class="bv-footer-logo-row">
+          <img src="./icon-192.png" alt="BhuVetra App Icon" class="bv-footer-icon" onerror="this.style.display='none'" />
+          <div>
+            <div class="bv-footer-title">BhuVetra OS <span class="bv-version-pill">v26</span></div>
+            <div class="bv-footer-sub">India's Verified Real Estate Operating System</div>
+          </div>
+        </div>
+        <p class="bv-footer-desc">
+          9 Role-Isolated Panels • Atomic Holds • Pan-India SRO Matrix • Offline-First Cloud Sync
+        </p>
+      </div>
+
+      <div class="bv-footer-col">
+        <div class="bv-footer-heading">Core Modules</div>
+        <button type="button" class="bv-footer-link" onclick="switchPanel('buyer')">Buyer &amp; NRI Desk</button>
+        <button type="button" class="bv-footer-link" onclick="switchPanel('advisor')">Channel Partner OS</button>
+        <button type="button" class="bv-footer-link" onclick="switchPanel('legal')">Legal &amp; Registry</button>
+        <button type="button" class="bv-footer-link" onclick="switchPanel('builder')">Builder Admin</button>
+      </div>
+
+      <div class="bv-footer-col">
+        <div class="bv-footer-heading">Trust &amp; Status</div>
+        <div class="bv-status-chip"><span class="bv-dot"></span> Supabase Sync Ready</div>
+        <div class="bv-footer-meta">Powered by <strong>Lokanadh Digital Services</strong></div>
+        <div class="bv-footer-meta">Visakhapatnam • Pan-India</div>
+      </div>
+    </div>
+
+    <div class="bv-footer-bottom">
+      <span>© 2026 BhuVetra OS. All Rights Reserved.</span>
+      <div class="bv-footer-actions">
+        <button type="button" class="bv-mini-btn" onclick="switchPanel('superadmin')">☁️ Sync Console</button>
+        <button type="button" class="bv-mini-btn" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑ Top</button>
+      </div>
+    </div>
   </footer>
 
   <script src="./app.js"></script>
