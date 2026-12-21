@@ -232,12 +232,96 @@
         "name": "Visakhapatnam"
       },
       {
+        "id": "D-AKP",
+        "name": "Anakapalli"
+      },
+      {
+        "id": "D-ASR",
+        "name": "Alluri Sitarama Raju"
+      },
+      {
+        "id": "D-KKD",
+        "name": "Kakinada"
+      },
+      {
+        "id": "D-EG",
+        "name": "East Godavari"
+      },
+      {
+        "id": "D-WG",
+        "name": "West Godavari"
+      },
+      {
+        "id": "D-ELR",
+        "name": "Eluru"
+      },
+      {
         "id": "D-KRI",
         "name": "Krishna"
       },
       {
+        "id": "D-NTR",
+        "name": "NTR"
+      },
+      {
         "id": "D-GNT",
         "name": "Guntur"
+      },
+      {
+        "id": "D-BPT",
+        "name": "Bapatla"
+      },
+      {
+        "id": "D-PLR",
+        "name": "Palnadu"
+      },
+      {
+        "id": "D-PKS",
+        "name": "Prakasam"
+      },
+      {
+        "id": "D-NLR",
+        "name": "Sri Potti Sriramulu Nellore"
+      },
+      {
+        "id": "D-KNL",
+        "name": "Kurnool"
+      },
+      {
+        "id": "D-NDL",
+        "name": "Nandyal"
+      },
+      {
+        "id": "D-ATP",
+        "name": "Anantapuramu"
+      },
+      {
+        "id": "D-SSS",
+        "name": "Sri Sathya Sai"
+      },
+      {
+        "id": "D-KDP",
+        "name": "YSR Kadapa"
+      },
+      {
+        "id": "D-ANN",
+        "name": "Annamayya"
+      },
+      {
+        "id": "D-CTR",
+        "name": "Chittoor"
+      },
+      {
+        "id": "D-TPT",
+        "name": "Tirupati"
+      },
+      {
+        "id": "D-KNR",
+        "name": "Konaseema"
+      },
+      {
+        "id": "D-PVP",
+        "name": "Parvathipuram Manyam"
       }
     ],
     "S-36": [
@@ -248,6 +332,80 @@
       {
         "id": "D-RNG",
         "name": "Rangareddy"
+      },
+      {
+        "id": "D-MDL",
+        "name": "Medchal-Malkajgiri"
+      },
+      {
+        "id": "D-WGL",
+        "name": "Warangal"
+      },
+      {
+        "id": "D-HNK",
+        "name": "Hanumakonda"
+      },
+      {
+        "id": "D-KMM",
+        "name": "Khammam"
+      },
+      {
+        "id": "D-NLG",
+        "name": "Nalgonda"
+      },
+      {
+        "id": "D-KRM",
+        "name": "Karimnagar"
+      },
+      {
+        "id": "D-NZB",
+        "name": "Nizamabad"
+      },
+      {
+        "id": "D-MBN",
+        "name": "Mahabubnagar"
+      }
+    ],
+    "S-29": [
+      {
+        "id": "D-BLR-U",
+        "name": "Bengaluru Urban"
+      },
+      {
+        "id": "D-MYS",
+        "name": "Mysuru"
+      },
+      {
+        "id": "D-DK",
+        "name": "Dakshina Kannada"
+      }
+    ],
+    "S-33": [
+      {
+        "id": "D-CHN",
+        "name": "Chennai"
+      },
+      {
+        "id": "D-CBE",
+        "name": "Coimbatore"
+      },
+      {
+        "id": "D-MDU",
+        "name": "Madurai"
+      }
+    ],
+    "S-27": [
+      {
+        "id": "D-MUM",
+        "name": "Mumbai Suburban"
+      },
+      {
+        "id": "D-PUN",
+        "name": "Pune"
+      },
+      {
+        "id": "D-NGP",
+        "name": "Nagpur"
       }
     ]
   },
@@ -264,6 +422,14 @@
       {
         "id": "M-TKL",
         "name": "Tekkali"
+      },
+      {
+        "id": "M-NRS",
+        "name": "Narasannapeta"
+      },
+      {
+        "id": "M-AM",
+        "name": "Amadalavalasa"
       }
     ],
     "D-VSP": [
@@ -278,12 +444,30 @@
       {
         "id": "M-PDT",
         "name": "Pendurthi"
+      },
+      {
+        "id": "M-BML",
+        "name": "Bheemunipatnam"
       }
     ],
     "D-HYD": [
       {
         "id": "M-HYD-C",
         "name": "Hyderabad Central"
+      },
+      {
+        "id": "M-SEC",
+        "name": "Secunderabad"
+      }
+    ],
+    "D-AKP": [
+      {
+        "id": "M-AKP-M",
+        "name": "Anakapalli"
+      },
+      {
+        "id": "M-YLM",
+        "name": "Yelamanchili"
       }
     ]
   },
@@ -495,6 +679,46 @@
         "id": "W-BJR-95",
         "name": "Ward 95 - Banjara Hills"
       }
+    ],
+    "C-VJA": [
+      {
+        "id": "W-VJA-1",
+        "name": "Ward 1 - Vijayawada"
+      },
+      {
+        "id": "W-VJA-2",
+        "name": "Ward 2 - Benz Circle"
+      }
+    ],
+    "C-GNT": [
+      {
+        "id": "W-GNT-1",
+        "name": "Ward 1 - Arundalpet"
+      }
+    ],
+    "C-TPT": [
+      {
+        "id": "W-TPT-1",
+        "name": "Ward 1 - Tirupati"
+      }
+    ],
+    "C-BLR": [
+      {
+        "id": "W-BLR-1",
+        "name": "Ward 1 - Kempegowda"
+      }
+    ],
+    "C-CHN": [
+      {
+        "id": "W-CHN-1",
+        "name": "Ward 1 - Thiruvottiyur"
+      }
+    ],
+    "C-MUM": [
+      {
+        "id": "W-MUM-1",
+        "name": "Ward 1 - Colaba"
+      }
     ]
   },
   "cities": {
@@ -560,6 +784,24 @@
         "type": "city",
         "name": "Srikakulam",
         "pincode": "532001"
+      },
+      {
+        "id": "C-GNT",
+        "type": "city",
+        "name": "Guntur",
+        "pincode": "522002"
+      },
+      {
+        "id": "C-TPT",
+        "type": "city",
+        "name": "Tirupati",
+        "pincode": "517501"
+      },
+      {
+        "id": "C-KKD",
+        "type": "city",
+        "name": "Kakinada",
+        "pincode": "533001"
       }
     ],
     "S-36": [
@@ -574,6 +816,42 @@
         "type": "city",
         "name": "Warangal",
         "pincode": "506002"
+      },
+      {
+        "id": "C-NZB",
+        "type": "city",
+        "name": "Nizamabad",
+        "pincode": "503001"
+      }
+    ],
+    "S-29": [
+      {
+        "id": "C-BLR",
+        "type": "city",
+        "name": "Bengaluru",
+        "pincode": "560001"
+      }
+    ],
+    "S-33": [
+      {
+        "id": "C-CHN",
+        "type": "city",
+        "name": "Chennai",
+        "pincode": "600001"
+      }
+    ],
+    "S-27": [
+      {
+        "id": "C-MUM",
+        "type": "city",
+        "name": "Mumbai",
+        "pincode": "400001"
+      },
+      {
+        "id": "C-PUN",
+        "type": "city",
+        "name": "Pune",
+        "pincode": "411001"
       }
     ]
   }
