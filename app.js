@@ -144,11 +144,19 @@ function isPanelUnlocked(panelId) {
   return authState.activeRoleSession?.panelId === panelId;
 }
 
+const DEFAULT_SUPABASE_URL = 'https://qhiitbiwqnvrslvbvica.supabase.co';
+const DEFAULT_SUPABASE_ANON_KEY = 'sb_publishable_9wFgzpyshxEkaRa97irssA_lnWAMVkE';
+
 function getSupabaseConfig() {
   try {
     const s = JSON.parse(localStorage.getItem(SUPABASE_CONFIG_KEY) || '{}');
-    return { url: (s.url || '').replace(/\/+$/, ''), anonKey: s.anonKey || '' };
-  } catch (_) { return { url: '', anonKey: '' }; }
+    return {
+      url: (s.url || DEFAULT_SUPABASE_URL).replace(/\/+$/, ''),
+      anonKey: s.anonKey || DEFAULT_SUPABASE_ANON_KEY
+    };
+  } catch (_) {
+    return { url: DEFAULT_SUPABASE_URL, anonKey: DEFAULT_SUPABASE_ANON_KEY };
+  }
 }
 function saveSupabaseConfig(url, anonKey) {
   localStorage.setItem(SUPABASE_CONFIG_KEY, JSON.stringify({ url: (url || '').trim().replace(/\/+$/, ''), anonKey: (anonKey || '').trim() }));
@@ -482,3 +490,4 @@ window.saveCloud = async () => { saveSupabaseConfig(document.getElementById('saU
 if (langSelect) langSelect.addEventListener('change', (e) => { state.lang = e.target.value; saveState(false); applyLanguage(); renderPanel(); });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(()=>{});
 applyLanguage(); updateCloudBadge(); renderNav(); renderPanel();
+pullStateFromCloud(false).catch(()=>{});
