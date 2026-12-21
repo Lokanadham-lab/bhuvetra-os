@@ -1110,3 +1110,175 @@ renderPanel = function() {
 
   if (extra) content.insertAdjacentHTML('beforeend', extra);
 };
+
+// =====================================================================
+// BhuVetra OS v27 — Direct Normalized Supabase Table Sync
+// Syncs leads, disputes, commissions directly to public.* tables
+// =====================================================================
+
+async function supaUpsertRow(table, row) {
+  const { url, anonKey } = getSupabaseConfig();
+  if (!url || !anonKey) return false;
+  try {
+    const res = await fetch(`${url}/rest/v1/${table}?on_conflict=id`, {
+      method: 'POST',
+      headers: {
+        apikey: anonKey,
+        Authorization: `Bearer ${anonKey}`,
+        'Content-Type': 'application/json',
+        Prefer: 'resolution=merge-duplicates,return=minimal'
+      },
+      body: JSON.stringify(row)
+    });
+    return res.ok;
+  } catch (_) {
+    return false;
+  }
+}
+
+async function supaFetchTable(table, limit = 100) {
+  const { url, anonKey } = getSupabaseConfig();
+  if (!url || !anonKey) return null;
+  try {
+    const res = await fetch(`${url}/rest/v1/${table}?select=*&order=created_at.desc&limit=${limit}`, {
+      headers: { apikey: anonKey, Authorization: `Bearer ${anonKey}` }
+    });
+    if (!res.ok) return null;
+    return await res.json();
+  } catch (_) {
+    return null;
+  }
+}
+
+window.pullRelationalTables = async (manual = false) => {
+  const [leads, disputes, commissions] = await Promise.all([
+    supaFetchTable('leads'),
+    supaFetchTable('disputes'),
+    supaFetchTable('commissions')
+  ]);
+  let updated = 0;
+  if (Array.isArray(leads) && leads.length) {
+    state.leads = leads.map(l => ({
+      id: l.id, name: l.name, phone: l.phone, lang: l.lang || 'te',
+      status: l.status || 'Locked', cp: l.cp_code || 'CP-01',
+      lockDays: l.lock_days ?? 60, slaMinutes: l.sla_minutes ?? 10
+    }));
+    updated++;
+  }
+  if (Array.isArray(disputes) && disputes.length) {
+    state.disputes = disputes.map(d => ({
+      id: d.id, panel: d.panel, plotId: d.plot_id, type: d.issue_type,
+      severity: d.severity || 'High', status: d.status, resolution: d.resolution || ''
+    }));
+    updated++;
+  }
+  if (Array.isArray(commissions) && commissions.length) {
+    state.commissions = commissions.map(c => ({
+      id: c.id, cp: c.cp_code, deal: c.deal_plot_id, amount: Number(c.amount || 0),
+      tds194h: Number(c.tds_194h || 0), clawback: Number(c.clawback || 0), status: c.status
+    }));
+    updated++;
+  }
+  saveState(false);
+  renderPanel();
+  if (manual) alert(`Relational Sync Complete: ${updated} table(s) refreshed.`);
+};
+
+window.pushAllRelational = async (manual = false) => {
+  const jobs = [];
+  for (const l of (state.leads || [])) {
+    jobs.push(supaUpsertRow('leads', {
+      id: l.id, name: l.name, phone: l.phone, lang: l.lang || 'te',
+      status: l.status || 'Locked', cp_code: l.cp || 'CP-01',
+      lock_days: l.lockDays ?? 60, sla_minutes: l.slaMinutes ?? 10
+    }));
+  }
+  for (const d of (state.disputes || [])) {
+    jobs.push(supaUpsertRow('disputes', {
+      id: d.id, panel: d.panel || 'buyer', plot_id: d.plotId || '',
+      issue_type: d.type || 'General', severity: d.severity || 'High',
+      status: d.status || 'Open', resolution: d.resolution || ''
+    }));
+  }
+  for (const c of (state.commissions || [])) {
+    jobs.push(supaUpsertRow('commissions', {
+      id: c.id, cp_code: c.cp || 'CP-01', deal_plot_id: c.deal || '',
+      amount: Number(c.amount || 0), tds_194h: Number(c.tds194h || 0),
+      clawback: Number(c.clawback || 0), status: c.status || 'Approved'
+    }));
+  }
+  const results = await Promise.all(jobs);
+  const okCount = results.filter(Boolean).length;
+  if (manual) alert(`Relational Push Complete: ${okCount}/${results.length} rows synced.`);
+  return okCount === results.length;
+};
+
+// Wrap mutating actions to also write directly to relational tables
+const _origAddLead = window.addLead;
+window.addLead = () => {
+  const before = state.leads[0]?.id;
+  _origAddLead();
+  const l = state.leads[0];
+  if (l && l.id !== before) {
+    supaUpsertRow('leads', {
+      id: l.id, name: l.name, phone: l.phone, lang: l.lang || 'te',
+      status: l.status || 'Locked', cp_code: l.cp || 'CP-01',
+      lock_days: l.lockDays ?? 60, sla_minutes: l.slaMinutes ?? 10
+    });
+  }
+};
+
+const _origRaiseDispute = window.raiseDispute;
+window.raiseDispute = (panel = 'buyer') => {
+  const before = state.disputes[0]?.id;
+  _origRaiseDispute(panel);
+  const d = state.disputes[0];
+  if (d && d.id !== before) {
+    supaUpsertRow('disputes', {
+      id: d.id, panel: d.panel, plot_id: d.plotId, issue_type: d.type,
+      severity: d.severity || 'High', status: d.status, resolution: d.resolution || ''
+    });
+  }
+};
+
+const _origResolveDispute = window.resolveDispute;
+window.resolveDispute = (id) => {
+  _origResolveDispute(id);
+  const d = state.disputes.find(x => x.id === id);
+  if (d) {
+    supaUpsertRow('disputes', {
+      id: d.id, panel: d.panel, plot_id: d.plotId, issue_type: d.type,
+      severity: d.severity || 'High', status: d.status, resolution: d.resolution || ''
+    });
+  }
+};
+
+const _origCalcCancellation = window.calcCancellationRefund;
+window.calcCancellationRefund = () => {
+  const before = state.cancellations[0]?.id;
+  _origCalcCancellation();
+  const c = state.cancellations[0];
+  if (c && c.id !== before) {
+    supaUpsertRow('commissions', {
+      id: 'CM-' + c.id, cp_code: 'CP-01', deal_plot_id: c.plotId,
+      amount: 0, tds_194h: 0, clawback: Number(c.clawback || 0), status: 'Clawback Pending'
+    });
+  }
+};
+
+// Add Direct Relational Sync card to Super Admin panel
+const _v26RenderPanel = renderPanel;
+renderPanel = function() {
+  _v26RenderPanel();
+  if (!content) return;
+  const meta = PANELS.find(p => p.id === state.currentPanel) || PANELS[0];
+  if (meta.id !== 'superadmin' || !isPanelUnlocked('superadmin')) return;
+  content.insertAdjacentHTML('beforeend', `<div class="card" style="margin-top:14px;">
+    <h3>🗄️ Direct Relational Table Sync (v27)</h3>
+    <p style="font-size:0.84rem;color:#64748B;margin-bottom:8px;">Syncs directly with <code>public.leads</code>, <code>public.disputes</code>, and <code>public.commissions</code>.</p>
+    <div class="input-row">
+      <button class="btn btn-primary" onclick="pushAllRelational(true)">⬆️ Push All Tables</button>
+      <button class="btn btn-navy" onclick="pullRelationalTables(true)">⬇️ Pull All Tables</button>
+    </div>
+  </div>`);
+};
