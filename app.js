@@ -4980,3 +4980,151 @@ renderPanel = function() {
     };
   }
 })();
+
+// =====================================================================
+// BhuVetra OS v53.1 — Synchronous Zero-Fetch LGD 36 States/UTs Force
+// Populates BOTH #bvLgdState (7-level cascade) and #lgdState (legacy)
+// immediately and synchronously on load without waiting for any fetch().
+// =====================================================================
+(function bhuvetraV531SyncLgd() {
+  const SYNC_LGD = {"states_uts": [{"id": "S-28", "code": "28", "type": "state", "name": "Andhra Pradesh"}, {"id": "S-12", "code": "12", "type": "state", "name": "Arunachal Pradesh"}, {"id": "S-18", "code": "18", "type": "state", "name": "Assam"}, {"id": "S-10", "code": "10", "type": "state", "name": "Bihar"}, {"id": "S-22", "code": "22", "type": "state", "name": "Chhattisgarh"}, {"id": "S-30", "code": "30", "type": "state", "name": "Goa"}, {"id": "S-24", "code": "24", "type": "state", "name": "Gujarat"}, {"id": "S-06", "code": "06", "type": "state", "name": "Haryana"}, {"id": "S-02", "code": "02", "type": "state", "name": "Himachal Pradesh"}, {"id": "S-20", "code": "20", "type": "state", "name": "Jharkhand"}, {"id": "S-29", "code": "29", "type": "state", "name": "Karnataka"}, {"id": "S-32", "code": "32", "type": "state", "name": "Kerala"}, {"id": "S-23", "code": "23", "type": "state", "name": "Madhya Pradesh"}, {"id": "S-27", "code": "27", "type": "state", "name": "Maharashtra"}, {"id": "S-14", "code": "14", "type": "state", "name": "Manipur"}, {"id": "S-17", "code": "17", "type": "state", "name": "Meghalaya"}, {"id": "S-15", "code": "15", "type": "state", "name": "Mizoram"}, {"id": "S-13", "code": "13", "type": "state", "name": "Nagaland"}, {"id": "S-21", "code": "21", "type": "state", "name": "Odisha"}, {"id": "S-03", "code": "03", "type": "state", "name": "Punjab"}, {"id": "S-08", "code": "08", "type": "state", "name": "Rajasthan"}, {"id": "S-11", "code": "11", "type": "state", "name": "Sikkim"}, {"id": "S-33", "code": "33", "type": "state", "name": "Tamil Nadu"}, {"id": "S-36", "code": "36", "type": "state", "name": "Telangana"}, {"id": "S-16", "code": "16", "type": "state", "name": "Tripura"}, {"id": "S-09", "code": "09", "type": "state", "name": "Uttar Pradesh"}, {"id": "S-05", "code": "05", "type": "state", "name": "Uttarakhand"}, {"id": "S-19", "code": "19", "type": "state", "name": "West Bengal"}, {"id": "U-35", "code": "35", "type": "ut", "name": "Andaman and Nicobar Islands"}, {"id": "U-04", "code": "04", "type": "ut", "name": "Chandigarh"}, {"id": "U-38", "code": "38", "type": "ut", "name": "Dadra and Nagar Haveli and Daman and Diu"}, {"id": "U-07", "code": "07", "type": "ut", "name": "Delhi (NCT)"}, {"id": "U-01", "code": "01", "type": "ut", "name": "Jammu and Kashmir"}, {"id": "U-37", "code": "37", "type": "ut", "name": "Ladakh"}, {"id": "U-31", "code": "31", "type": "ut", "name": "Lakshadweep"}, {"id": "U-34", "code": "34", "type": "ut", "name": "Puducherry"}], "districts": {"S-28": [{"id": "D-SKL", "name": "Srikakulam"}, {"id": "D-VZM", "name": "Vizianagaram"}, {"id": "D-VSP", "name": "Visakhapatnam"}, {"id": "D-KRI", "name": "Krishna"}, {"id": "D-GNT", "name": "Guntur"}], "S-36": [{"id": "D-HYD", "name": "Hyderabad"}, {"id": "D-RNG", "name": "Rangareddy"}]}, "mandals": {"D-SKL": [{"id": "M-SRK", "name": "Saravakota"}, {"id": "M-PTP", "name": "Pathapatnam"}, {"id": "M-TKL", "name": "Tekkali"}], "D-VSP": [{"id": "M-GZW", "name": "Gajuwaka"}, {"id": "M-VSP-U", "name": "Visakhapatnam Urban"}, {"id": "M-PDT", "name": "Pendurthi"}], "D-HYD": [{"id": "M-HYD-C", "name": "Hyderabad Central"}]}, "revenue_villages": {"M-SRK": [{"id": "RV-VND", "name": "Vandrai (Revenue Village)"}, {"id": "RV-SRK", "name": "Saravakota (Revenue Village)"}], "M-PTP": [{"id": "RV-TMB", "name": "Temburu (Revenue Village)"}], "M-GZW": [{"id": "RV-ATN", "name": "Autonagar (Revenue Village)"}, {"id": "RV-KRM", "name": "Kurmannapalem (Revenue Village)"}], "M-VSP-U": [{"id": "RV-MVP", "name": "MVP Colony (Revenue Village)"}], "M-HYD-C": [{"id": "RV-BJR", "name": "Banjara Hills (Revenue Village)"}]}, "gram_panchayats": {"RV-VND": [{"id": "GP-VND", "name": "Vandrai Gram Panchayat"}], "RV-SRK": [{"id": "GP-SRK", "name": "Saravakota Gram Panchayat"}], "RV-TMB": [{"id": "GP-TMB", "name": "Temburu Gram Panchayat"}], "RV-ATN": [{"id": "GP-ATN", "name": "GVMC / Autonagar Zone"}], "RV-KRM": [{"id": "GP-KRM", "name": "GVMC / Kurmannapalem Zone"}], "RV-MVP": [{"id": "GP-MVP", "name": "GVMC / MVP Zone"}], "RV-BJR": [{"id": "GP-BJR", "name": "GHMC Circle"}]}, "villages_cities": {"GP-VND": [{"id": "VC-VND", "type": "village", "name": "Vandrai", "pincode": "532426"}], "GP-SRK": [{"id": "VC-SRK", "type": "village", "name": "Saravakota", "pincode": "532426"}], "GP-TMB": [{"id": "VC-TMB", "type": "village", "name": "Temburu", "pincode": "532425"}], "GP-ATN": [{"id": "VC-ATN", "type": "city", "name": "Autonagar (Visakhapatnam)", "pincode": "530026"}], "GP-KRM": [{"id": "VC-KRM", "type": "city", "name": "Kurmannapalem (Visakhapatnam)", "pincode": "530046"}], "GP-MVP": [{"id": "VC-MVP", "type": "city", "name": "MVP Colony (Visakhapatnam)", "pincode": "530017"}], "GP-BJR": [{"id": "VC-BJR", "type": "city", "name": "Hyderabad", "pincode": "500034"}]}, "wards": {"VC-VND": [{"id": "W-VND-1", "name": "Ward 1 - Vandrai"}], "VC-SRK": [{"id": "W-SRK-1", "name": "Ward 1 - Saravakota"}], "VC-TMB": [{"id": "W-TMB-1", "name": "Ward 1 - Temburu"}], "VC-ATN": [{"id": "W-ATN-68", "name": "Ward 68 - Autonagar"}, {"id": "W-ATN-69", "name": "Ward 69 - Jagannadhapuram"}], "VC-KRM": [{"id": "W-KRM-72", "name": "Ward 72 - Kurmannapalem"}], "VC-MVP": [{"id": "W-MVP-15", "name": "Ward 15 - MVP Colony"}], "VC-BJR": [{"id": "W-BJR-95", "name": "Ward 95 - Banjara Hills"}]}};
+
+  function fillSync(id, rows, ph) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.innerHTML = [`<option value="">${ph}</option>`]
+      .concat((rows || []).map(r => `<option value="${r.id}">${r.pincode ? `${r.name} (${r.pincode})` : r.name}</option>`))
+      .join('');
+  }
+
+  function populateLegacyLgdSync() {
+    const stEl = document.getElementById('lgdState');
+    if (stEl) {
+      const rows = (SYNC_LGD.states_uts || []).map((s, idx) => ({
+        id: s.id,
+        name: s.name
+      }));
+      fillSync('lgdState', rows, 'Select State / UT (36)');
+    }
+  }
+
+  window.bvLgdInit = () => {
+    fillSync('bvLgdState', SYNC_LGD.states_uts, '1. State / UT (36)');
+    fillSync('bvLgdDistrict', [], '2. District');
+    fillSync('bvLgdMandal', [], '3. Mandal / Taluka');
+    fillSync('bvLgdRevVillage', [], '4. Revenue Village');
+    fillSync('bvLgdPanchayat', [], '5. Gram Panchayat');
+    fillSync('bvLgdVillageCity', [], '6. Village / City');
+    fillSync('bvLgdWard', [], '7. Ward');
+    populateLegacyLgdSync();
+    const st = document.getElementById('bvLgdDebugStatus');
+    if (st) st.textContent = `Loaded ${SYNC_LGD.states_uts.length} States/UTs synchronously (v53.1 ready)`;
+  };
+
+  window.bvLgdOnState = () => {
+    const sid = document.getElementById('bvLgdState')?.value || '';
+    const stObj = (SYNC_LGD.states_uts || []).find(x => x.id === sid);
+    state.locationFilter.state = stObj?.name || '';
+    const dists = SYNC_LGD.districts?.[sid] || [];
+    fillSync('bvLgdDistrict', dists, '2. District');
+    fillSync('bvLgdMandal', [], '3. Mandal / Taluka');
+    fillSync('bvLgdRevVillage', [], '4. Revenue Village');
+    fillSync('bvLgdPanchayat', [], '5. Gram Panchayat');
+    fillSync('bvLgdVillageCity', [], '6. Village / City');
+    fillSync('bvLgdWard', [], '7. Ward');
+    const st = document.getElementById('bvLgdDebugStatus');
+    if (st) st.textContent = `State: ${stObj?.name || '-'} • Districts: ${dists.length}`;
+    saveState(false);
+  };
+
+  window.bvLgdOnDistrict = () => {
+    const did = document.getElementById('bvLgdDistrict')?.value || '';
+    const obj = Object.values(SYNC_LGD.districts || {}).flat().find(x => x.id === did);
+    state.locationFilter.district = obj?.name || '';
+    fillSync('bvLgdMandal', SYNC_LGD.mandals?.[did] || [], '3. Mandal / Taluka');
+    fillSync('bvLgdRevVillage', [], '4. Revenue Village');
+    fillSync('bvLgdPanchayat', [], '5. Gram Panchayat');
+    fillSync('bvLgdVillageCity', [], '6. Village / City');
+    fillSync('bvLgdWard', [], '7. Ward');
+    saveState(false);
+  };
+
+  window.bvLgdOnMandal = () => {
+    const mid = document.getElementById('bvLgdMandal')?.value || '';
+    const obj = Object.values(SYNC_LGD.mandals || {}).flat().find(x => x.id === mid);
+    state.locationFilter.subDist = obj?.name || '';
+    fillSync('bvLgdRevVillage', SYNC_LGD.revenue_villages?.[mid] || [], '4. Revenue Village');
+    fillSync('bvLgdPanchayat', [], '5. Gram Panchayat');
+    fillSync('bvLgdVillageCity', [], '6. Village / City');
+    fillSync('bvLgdWard', [], '7. Ward');
+    saveState(false);
+  };
+
+  window.bvLgdOnRevVillage = () => {
+    const rvid = document.getElementById('bvLgdRevVillage')?.value || '';
+    fillSync('bvLgdPanchayat', SYNC_LGD.gram_panchayats?.[rvid] || [], '5. Gram Panchayat');
+    fillSync('bvLgdVillageCity', [], '6. Village / City');
+    fillSync('bvLgdWard', [], '7. Ward');
+  };
+
+  window.bvLgdOnPanchayat = () => {
+    const gpid = document.getElementById('bvLgdPanchayat')?.value || '';
+    fillSync('bvLgdVillageCity', SYNC_LGD.villages_cities?.[gpid] || [], '6. Village / City');
+    fillSync('bvLgdWard', [], '7. Ward');
+  };
+
+  window.bvLgdOnVillageCity = () => {
+    const vcid = document.getElementById('bvLgdVillageCity')?.value || '';
+    const obj = Object.values(SYNC_LGD.villages_cities || {}).flat().find(x => x.id === vcid);
+    state.locationFilter.village = obj?.name || '';
+    if (obj?.pincode) state.locationFilter.pincode = obj.pincode;
+    fillSync('bvLgdWard', SYNC_LGD.wards?.[vcid] || [], '7. Ward');
+    saveState(false);
+  };
+
+  window.bvLgdOnWard = () => {
+    const wid = document.getElementById('bvLgdWard')?.value || '';
+    const obj = Object.values(SYNC_LGD.wards || {}).flat().find(x => x.id === wid);
+    state.locationFilter.ward = obj?.name || '';
+    saveState(false);
+    const banner = document.getElementById('bvV43GeoBanner');
+    if (banner) {
+      const loc = state.locationFilter || {};
+      banner.innerHTML = `<div>📍 <strong>Active Zone:</strong> ${loc.village || ''}, ${loc.subDist || ''}, ${loc.district || ''}, ${loc.state || ''} ${loc.ward ? '• ' + loc.ward : ''}</div>`;
+    }
+  };
+
+  // Synchronous override for legacy #lgdState cascade too
+  window.onGeoState = () => {
+    const sid = document.getElementById('lgdState')?.value || '';
+    fillSync('lgdDist', SYNC_LGD.districts?.[sid] || [], 'Select District');
+    fillSync('lgdSub', [], 'Select Mandal / Taluka');
+    fillSync('lgdLeaf', [], 'Select Village / Locality');
+  };
+  window.onGeoDist = () => {
+    const did = document.getElementById('lgdDist')?.value || '';
+    fillSync('lgdSub', SYNC_LGD.mandals?.[did] || [], 'Select Mandal / Taluka');
+    fillSync('lgdLeaf', [], 'Select Village / Locality');
+  };
+  window.onGeoSub = () => {
+    const mid = document.getElementById('lgdSub')?.value || '';
+    fillSync('lgdLeaf', SYNC_LGD.revenue_villages?.[mid] || [], 'Select Village / Locality');
+  };
+
+  const _v53RenderPanel = typeof renderPanel === 'function' ? renderPanel : null;
+  if (_v53RenderPanel) {
+    renderPanel = function() {
+      _v53RenderPanel();
+      if (!content) return;
+      const meta = PANELS.find(p => p.id === state.currentPanel) || PANELS[0];
+      if (meta.id === 'buyer' && isPanelUnlocked('buyer')) {
+        window.bvLgdInit();
+      }
+    };
+  }
+
+  // Run immediately if Buyer panel is already rendered
+  window.bvLgdInit();
+  setTimeout(window.bvLgdInit, 50);
+  setTimeout(window.bvLgdInit, 250);
+})();
