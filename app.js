@@ -1766,3 +1766,1343 @@ renderPanel = function() {
 
 // Also run once after initial load & on hash/click safety
 setTimeout(ensureOwnerMediaCard, 120);
+
+// =====================================================================
+// BhuVetra OS v32 — Read-Only Venture Media Gallery in Buyer / NRI App
+// Displays Owner-uploaded images, videos, and links inside Panel 1
+// =====================================================================
+
+window.renderBuyerVentureMediaHtml = () => {
+  const list = Array.isArray(state.ventureMedia) && state.ventureMedia.length
+    ? state.ventureMedia
+    : [{
+        id: 'VM-01',
+        venture: 'Green Valley Phase 1',
+        location: 'Autonagar, Visakhapatnam',
+        mediaType: 'link',
+        url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+        caption: 'Sample Venture Walkthrough Link',
+        date: '2026-12-21'
+      }];
+
+  const cards = list.map(m => {
+    let preview = `<a href="${m.url}" target="_blank" rel="noopener" style="color:#0E9F6E;font-weight:600;display:inline-block;margin-top:6px;">🔗 Open Video / Media Link</a>`;
+    if (m.mediaType === 'image') {
+      preview = `<img src="${m.url}" alt="${m.caption || m.venture}" style="width:100%;max-height:200px;object-fit:cover;border-radius:8px;margin-top:6px;" />`;
+    } else if (m.mediaType === 'video') {
+      preview = `<video src="${m.url}" controls style="width:100%;max-height:220px;border-radius:8px;margin-top:6px;"></video>`;
+    }
+    return `<div class="list-row">
+      <strong>${m.venture}</strong> • ${m.location || ''} <span class="badge badge-navy">${String(m.mediaType || 'link').toUpperCase()}</span><br>
+      <small>${m.caption || ''} (${m.date || ''})</small><br>${preview}
+    </div>`;
+  }).join('');
+
+  return `<div id="bvBuyerMediaCard" class="card" style="margin-top:14px;">
+    <h3>🎬 Verified Venture Media Gallery (Read-Only)</h3>
+    <p style="font-size:0.83rem;color:#64748B;margin-bottom:8px;">ఓనర్లు అప్‌లోడ్ చేసిన లేఅవుట్ ఫోటోలు, సైట్ వీడియోలు మరియు YouTube/Drive లింకులను ఇక్కడ నేరుగా చూడవచ్చు.</p>
+    ${cards}
+  </div>`;
+};
+
+function ensureBuyerMediaCard() {
+  if (!content) return;
+  const meta = PANELS.find(p => p.id === state.currentPanel) || PANELS[0];
+  if (meta.id !== 'buyer' || !isPanelUnlocked('buyer')) return;
+  if (!document.getElementById('bvBuyerMediaCard')) {
+    content.insertAdjacentHTML('beforeend', window.renderBuyerVentureMediaHtml());
+  }
+}
+
+const _v31RenderPanel = renderPanel;
+renderPanel = function() {
+  _v31RenderPanel();
+  ensureBuyerMediaCard();
+};
+
+setTimeout(ensureBuyerMediaCard, 150);
+
+// =====================================================================
+// BhuVetra OS v33 — Customer Marketplace Hub:
+// Verified Companies Directory + About Us + Contact Us & Callback Desk
+// + Shortlist/Favorites + FAQ + Terms/Privacy Policy Modal
+// =====================================================================
+
+if (!Array.isArray(state.companyDirectory)) {
+  state.companyDirectory = [
+    {
+      id: 'CMP-01',
+      name: 'BhuVetra Verified Realty',
+      category: 'Verified Aggregator & OS',
+      rera: 'APRERA-P0324001',
+      city: 'Visakhapatnam & Pan-India',
+      phone: '+91 90000 00000',
+      email: 'support@bhuvetra.in',
+      projects: 12,
+      verified: true
+    },
+    {
+      id: 'CMP-02',
+      name: 'Aduri Infra & Developers',
+      category: 'Builder / Developer',
+      rera: 'RERA-REG-AP-2026',
+      city: 'Visakhapatnam / Vijayawada / Hyderabad',
+      phone: '+91 90000 00001',
+      email: 'info@aduri-demo.in',
+      projects: 6,
+      verified: true
+    },
+    {
+      id: 'CMP-03',
+      name: 'Lokanadha Sarvabhouma Estates',
+      category: 'Channel Partner & Facilitation',
+      rera: 'MSME-UDYAM-VERIFIED',
+      city: 'Visakhapatnam / Srikakulam',
+      phone: '+91 90000 00002',
+      email: 'lokanadhasarvabhouma@bhuvetra.in',
+      projects: 4,
+      verified: true
+    }
+  ];
+}
+
+if (!Array.isArray(state.callbackRequests)) {
+  state.callbackRequests = [];
+}
+if (!Array.isArray(state.savedPlots)) {
+  state.savedPlots = [];
+}
+
+window.toggleSavePlot = (id) => {
+  const idx = state.savedPlots.indexOf(id);
+  if (idx >= 0) state.savedPlots.splice(idx, 1);
+  else state.savedPlots.push(id);
+  saveState(false);
+  renderPanel();
+};
+
+window.submitCallbackRequest = () => {
+  const name = (document.getElementById('cuName')?.value || '').trim();
+  const phone = (document.getElementById('cuPhone')?.value || '').trim();
+  const topic = (document.getElementById('cuTopic')?.value || 'Plot Inquiry').trim();
+  const msg = (document.getElementById('cuMsg')?.value || '').trim();
+  if (!name || !phone) return alert('పేరు మరియు ఫోన్ నంబర్ తప్పనిసరి.');
+  state.callbackRequests.unshift({
+    id: 'CB-' + String(Date.now()).slice(-4),
+    name, phone, topic, msg,
+    status: 'Requested',
+    time: new Date().toLocaleString('en-IN')
+  });
+  // Also sync as a lead in main leads queue
+  state.leads.unshift({
+    id: 'LD-' + String(Date.now()).slice(-4),
+    name, phone, lang: state.lang, status: 'Callback (' + topic + ')',
+    cp: 'DIRECT_WEB', lockDays: 30, slaMinutes: 10
+  });
+  saveState(true);
+  renderPanel();
+  alert('మీ కాల్‌బ్యాక్ రిక్వెస్ట్ నమోదు చేయబడింది! మా టీమ్ 10 నిమిషాల్లో సంప్రదిస్తుంది.');
+};
+
+window.showBhuvetraPolicy = (type) => {
+  const title = type === 'privacy' ? 'Privacy Policy — BhuVetra OS' : 'Terms & RERA Disclaimer';
+  const body = type === 'privacy'
+    ? 'మీ ఫోన్ నంబర్ మరియు ప్రాపర్టీ విచారణ వివరాలు సురక్షితంగా భద్రపరచబడతాయి. అనుమతి లేకుండా మూడవ పక్షాలకు షేర్ చేయబడవు. ఏ సమయంలోనైనా మీ డేటా తొలగింపును కోరవచ్చు.'
+    : 'BhuVetra OS అనేది రియల్ ఎస్టేట్ వెరిఫికేషన్ మరియు డీల్ మేనేజ్‌మెంట్ ప్లాట్‌ఫామ్. తుది కొనుగోలుకు ముందు ఒరిజినల్ లింక్ డాక్యుమెంట్లు, EC మరియు RERA రికార్డులను మీ న్యాయవాదితో నిర్ధారించుకోండి.';
+  alert(`${title}
+
+${body}`);
+};
+
+window.renderBuyerMarketplaceExtrasHtml = () => {
+  const companies = (state.companyDirectory || []).map(c => `
+    <div class="list-row">
+      <strong>${c.name}</strong> ${c.verified ? '<span class="badge badge-green">✓ Verified</span>' : ''}<br>
+      <small>${c.category} • ${c.city} • RERA/ID: <strong>${c.rera}</strong></small><br>
+      <small>Projects: ${c.projects} • 📞 ${c.phone} • ✉️ ${c.email}</small>
+      <div class="input-row" style="margin-top:6px;">
+        <a class="btn btn-navy" style="text-decoration:none;font-size:0.78rem;padding:5px 10px;" href="tel:${c.phone.replace(/\s+/g,'')}">📞 Call</a>
+        <a class="btn btn-primary" style="text-decoration:none;font-size:0.78rem;padding:5px 10px;" href="mailto:${c.email}">✉️ Email</a>
+      </div>
+    </div>`).join('');
+
+  const favBadges = (state.plots || []).map(p => {
+    const saved = (state.savedPlots || []).includes(p.id);
+    return `<button class="btn ${saved ? 'btn-gold' : 'btn-navy'}" style="padding:5px 9px;font-size:0.78rem;" onclick="toggleSavePlot('${p.id}')">${saved ? '★ Saved ' : '☆ Save '}${p.id}</button>`;
+  }).join('');
+
+  return `
+  <div id="bvBuyerMarketplaceHub" style="margin-top:14px;">
+    <div class="grid">
+      <div class="card">
+        <h3>🏢 Verified Companies &amp; Partners (${(state.companyDirectory || []).length})</h3>
+        <p style="font-size:0.83rem;color:#64748B;margin-bottom:8px;">BhuVetra తో అనుసంధానమైన వెరిఫైడ్ బిల్డర్లు, డెవలపర్లు మరియు ఛానల్ పార్ట్‌నర్లు.</p>
+        ${companies}
+      </div>
+
+      <div class="card">
+        <h3>⭐ My Shortlist / Saved Plots (${(state.savedPlots || []).length})</h3>
+        <p style="font-size:0.83rem;color:#64748B;margin-bottom:8px;">మీకు నచ్చిన ప్లాట్లను బుక్‌మార్క్ చేసి, తర్వాత సులభంగా పోల్చుకోండి.</p>
+        <div class="input-row">${favBadges}</div>
+        <div class="result-box" style="margin-top:10px;">
+          Saved: <strong>${(state.savedPlots || []).length ? state.savedPlots.join(', ') : 'None yet'}</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid" style="margin-top:14px;">
+      <div class="card">
+        <h3>ℹ️ About BhuVetra OS</h3>
+        <p style="font-size:0.85rem;line-height:1.6;color:#334155;">
+          <strong>BhuVetra</strong> అనేది భారతదేశపు రియల్ ఎస్టేట్ లావాదేవీలను పారదర్శకంగా, సురక్షితంగా మార్చే
+          <strong>9 రోల్-ఐసోలేటెడ్ ఆపరేటింగ్ సిస్టమ్</strong>. 30-Yr EC, RERA చెక్‌లిస్ట్, 24-గంటల ఆటోమిక్ హోల్డ్,
+          36 రాష్ట్రాల/UTల SRO స్టాంప్ డ్యూటీ మ్యాట్రిక్స్ మరియు NRI వీడియో టూర్ వంటి ఫీచర్లు ఒకేచోట అందుబాటులో ఉంటాయి.
+        </p>
+        <div class="result-box">
+          <strong>Powered by:</strong> Lokanadh Digital Services • Visakhapatnam, Andhra Pradesh • Pan-India
+        </div>
+        <div class="input-row">
+          <button class="btn btn-navy" onclick="showBhuvetraPolicy('privacy')">🔒 Privacy Policy</button>
+          <button class="btn btn-gold" onclick="showBhuvetraPolicy('terms')">📄 Terms &amp; RERA Disclaimer</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>📞 Contact Us &amp; Instant Callback</h3>
+        <div class="input-row">
+          <input id="cuName" placeholder="మీ పేరు (Your Name)" />
+          <input id="cuPhone" placeholder="ఫోన్ నంబర్ (Mobile)" />
+        </div>
+        <div class="input-row">
+          <select id="cuTopic">
+            <option>Plot / Venture Inquiry</option>
+            <option>Site Visit / Video Tour</option>
+            <option>Legal / EC / Loan Help</option>
+            <option>Builder / CP Partnership</option>
+          </select>
+          <input id="cuMsg" placeholder="మీ సందేశం (Optional)" />
+        </div>
+        <div class="input-row">
+          <button class="btn btn-primary" onclick="submitCallbackRequest()">📩 Request Callback</button>
+          <a class="btn btn-gold" style="text-decoration:none;display:inline-flex;align-items:center;" href="https://wa.me/?text=Hello%20BhuVetra%20Team%2C%20I%20would%20like%20details%20on%20verified%20plots." target="_blank" rel="noopener">💬 WhatsApp Support</a>
+        </div>
+        <div class="list-row" style="margin-top:8px;border:none;">
+          <small>Recent Callback Requests: <strong>${(state.callbackRequests || []).length}</strong></small>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:14px;">
+      <h3>❓ Frequently Asked Questions (FAQ)</h3>
+      <div class="list-row"><strong>1. 24-Hr Atomic Hold అంటే ఏమిటి?</strong><br><small>మీరు ఎంచుకున్న ప్లాట్ 24 గంటల పాటు మీ పేరుపై లాక్ చేయబడుతుంది — ఆ సమయంలో వేరొకరు బుక్ చేయలేరు.</small></div>
+      <div class="list-row"><strong>2. NRI లు ఆన్‌లైన్ నుండి ఎలా చూడగలరు?</strong><br><small>Live Video Tour బుక్ చేసి, Verified Venture Media Gallery లో ఫోటోలు/వీడియోలు చూసి, NRI PoA &amp; TDS చెక్‌లిస్ట్ పొందవచ్చు.</small></div>
+      <div class="list-row" style="border:none;"><strong>3. ఏజెంట్ / బిల్డర్ వెరిఫికేషన్ ఎలా జరుగుతుంది?</strong><br><small>ప్రతి కంపెనీ/ఛానల్ పార్ట్‌నర్ యొక్క RERA లేదా MSME/ID వివరాలు Verified Companies జాబితాలో ప్రదర్శించబడతాయి.</small></div>
+    </div>
+  </div>`;
+};
+
+function ensureBuyerMarketplaceHub() {
+  if (!content) return;
+  const meta = PANELS.find(p => p.id === state.currentPanel) || PANELS[0];
+  if (meta.id !== 'buyer' || !isPanelUnlocked('buyer')) return;
+  if (!document.getElementById('bvBuyerMarketplaceHub')) {
+    content.insertAdjacentHTML('beforeend', window.renderBuyerMarketplaceExtrasHtml());
+  }
+}
+
+const _v32RenderPanel = renderPanel;
+renderPanel = function() {
+  _v32RenderPanel();
+  ensureBuyerMarketplaceHub();
+};
+
+setTimeout(ensureBuyerMarketplaceHub, 180);
+
+// =====================================================================
+// BhuVetra OS v34 — Universal Property Types Marketplace
+// Categories: Open Plots, Flats/Apartments, Villas, Independent Houses,
+//             Commercial Properties, Farm Lands, Rental Properties
+// =====================================================================
+
+const PROP_CATEGORIES = [
+  { id: 'all',         label: 'All Properties' },
+  { id: 'plots',       label: 'Open Plots' },
+  { id: 'apartments',  label: 'Flats / Apartments' },
+  { id: 'villas',      label: 'Villas' },
+  { id: 'independent', label: 'Independent Houses' },
+  { id: 'commercial',  label: 'Commercial' },
+  { id: 'farmlands',   label: 'Farm Lands' },
+  { id: 'rentals',     label: 'Rental Properties' }
+];
+
+if (!Array.isArray(state.universalProps)) {
+  state.universalProps = [
+    { id: 'PR-101', cat: 'plots',       title: '200 Sq.Yd HMDA/VMRDA Open Plot', loc: 'Autonagar, Visakhapatnam', area: '200 Sq.Yd', price: '₹37,00,000', tag: 'East • Atomic Hold', status: 'Verified' },
+    { id: 'PR-102', cat: 'apartments',  title: '3BHK Gated Community Flat',      loc: 'Madhurawada, Visakhapatnam', area: '1,650 Sq.Ft', price: '₹72,00,000', tag: 'RERA • Bank APF', status: 'Verified' },
+    { id: 'PR-103', cat: 'villas',      title: '4BHK Triplex Luxury Villa',      loc: 'Anandapuram, Visakhapatnam', area: '3,200 Sq.Ft', price: '₹1.85 Cr', tag: 'Gated • Clubhouse', status: 'Verified' },
+    { id: 'PR-104', cat: 'independent', title: '2BHK Independent House (100 Sq.Yd)', loc: 'Gajuwaka, Visakhapatnam', area: '1,100 Sq.Ft', price: '₹48,00,000', tag: 'Ready to Move', status: 'Verified' },
+    { id: 'PR-105', cat: 'commercial',  title: 'Main Road Retail Shop / Office', loc: 'MVP Colony, Visakhapatnam', area: '850 Sq.Ft', price: '₹95,00,000', tag: 'High Yield ~6.5%', status: 'Verified' },
+    { id: 'PR-106', cat: 'farmlands',   title: '2 Acres Mango Orchard & Farm Land', loc: 'Saravakota, Srikakulam', area: '2 Acres', price: '₹54,00,000', tag: 'Clear Title • Drip', status: 'Verified' },
+    { id: 'PR-107', cat: 'rentals',     title: '2BHK Semi-Furnished Flat (Rent)', loc: 'Kurmannapalem, Visakhapatnam', area: '1,050 Sq.Ft', price: '₹14,000 / mo', tag: 'Family • Immediate', status: 'Available' }
+  ];
+}
+if (!state.propCatFilter) state.propCatFilter = 'all';
+
+window.setPropCatFilter = (catId) => {
+  state.propCatFilter = catId;
+  saveState(false);
+  renderPanel();
+};
+
+window.addUniversalProperty = () => {
+  const cat = document.getElementById('upCat')?.value || 'plots';
+  const title = (document.getElementById('upTitle')?.value || '').trim();
+  const loc = (document.getElementById('upLoc')?.value || '').trim();
+  const area = (document.getElementById('upArea')?.value || '').trim();
+  const price = (document.getElementById('upPrice')?.value || '').trim();
+  const tag = (document.getElementById('upTag')?.value || 'Verified Listing').trim();
+  if (!title || !price) return alert('ప్రాపర్టీ టైటిల్ మరియు ధర తప్పనిసరి.');
+  state.universalProps.unshift({
+    id: 'PR-' + String(Date.now()).slice(-4),
+    cat, title,
+    loc: loc || state.locationFilter.district,
+    area: area || 'Custom',
+    price, tag, status: 'Verified'
+  });
+  saveState(true);
+  renderPanel();
+};
+
+window.renderUniversalPropsHtml = (allowAdd = false) => {
+  const activeCat = state.propCatFilter || 'all';
+  const filtered = activeCat === 'all'
+    ? (state.universalProps || [])
+    : (state.universalProps || []).filter(x => x.cat === activeCat);
+
+  const pills = PROP_CATEGORIES.map(c =>
+    `<button class="btn ${activeCat === c.id ? 'btn-navy' : 'btn-gold'}" style="padding:5px 10px;font-size:0.78rem;" onclick="setPropCatFilter('${c.id}')">${c.label}</button>`
+  ).join('');
+
+  const rows = filtered.length
+    ? filtered.map(p => {
+        const catObj = PROP_CATEGORIES.find(c => c.id === p.cat) || { label: p.cat };
+        return `<div class="list-row">
+          <strong>${p.title}</strong> <span class="badge badge-navy">${catObj.label}</span> <span class="badge badge-green">${p.status}</span><br>
+          <small>📍 ${p.loc} • 📐 ${p.area} • 💰 <strong>${p.price}</strong> • ${p.tag}</small>
+        </div>`;
+      }).join('')
+    : '<div class="list-row"><small>ఈ క్యాటగిరీలో ఇంకా ప్రాపర్టీలు లేవు.</small></div>';
+
+  const addForm = allowAdd ? `
+    <div style="border-top:1px solid #E2E8F0;padding-top:10px;margin-top:10px;">
+      <strong style="font-size:0.86rem;color:#0F2A44;">+ Add Any Property Type</strong>
+      <div class="input-row">
+        <select id="upCat">${PROP_CATEGORIES.filter(c => c.id !== 'all').map(c => `<option value="${c.id}">${c.label}</option>`).join('')}</select>
+        <input id="upTitle" placeholder="Property Title (e.g. 3BHK Flat / Shop / Farm Land)" />
+      </div>
+      <div class="input-row">
+        <input id="upLoc" placeholder="Location" />
+        <input id="upArea" placeholder="Area (Sq.Ft / Sq.Yd / Acres)" />
+      </div>
+      <div class="input-row">
+        <input id="upPrice" placeholder="Price or Monthly Rent (e.g. ₹65L or ₹15k/mo)" />
+        <input id="upTag" placeholder="Highlight (e.g. RERA, Ready, Corner)" />
+        <button class="btn btn-primary" onclick="addUniversalProperty()">+ Add</button>
+      </div>
+    </div>` : '';
+
+  return `<div id="bvUniversalPropsCard" class="card" style="margin-top:14px;">
+    <h3>🏘️ Universal Property Marketplace (Plots • Flats • Villas • Houses • Commercial • Farm • Rentals)</h3>
+    <div class="input-row" style="margin-bottom:8px;">${pills}</div>
+    ${rows}
+    ${addForm}
+  </div>`;
+};
+
+function ensureUniversalPropsCard() {
+  if (!content) return;
+  const meta = PANELS.find(p => p.id === state.currentPanel) || PANELS[0];
+  if (!isPanelUnlocked(meta.id)) return;
+  if (meta.id === 'buyer' || meta.id === 'owner' || meta.id === 'builder') {
+    if (!document.getElementById('bvUniversalPropsCard')) {
+      const allowAdd = (meta.id === 'owner' || meta.id === 'builder');
+      content.insertAdjacentHTML('beforeend', window.renderUniversalPropsHtml(allowAdd));
+    }
+  }
+}
+
+const _v33RenderPanel = renderPanel;
+renderPanel = function() {
+  _v33RenderPanel();
+  ensureUniversalPropsCard();
+};
+
+setTimeout(ensureUniversalPropsCard, 200);
+
+// =====================================================================
+// BhuVetra OS v35 — Per-Property Enquiry Button & Instant Lead Capture
+// Adds "📩 Enquiry" and "💬 WhatsApp" buttons to every Universal Property
+// =====================================================================
+
+window.enquireUniversalProperty = (propId) => {
+  const p = (state.universalProps || []).find(x => x.id === propId);
+  if (!p) return;
+  const buyerName = (prompt(`${p.title} గురించి విచారణ — మీ పేరు:`, '') || '').trim();
+  if (!buyerName) return;
+  const buyerPhone = (prompt('మీ ఫోన్ నంబర్ (Mobile):', '') || '').trim();
+  if (!buyerPhone) return alert('ఫోన్ నంబర్ తప్పనిసరి.');
+
+  const lead = {
+    id: 'LD-' + String(Date.now()).slice(-4),
+    name: buyerName,
+    phone: buyerPhone,
+    lang: state.lang || 'te',
+    status: `Enquiry: ${p.id} (${p.cat})`,
+    cp: 'DIRECT_PROP',
+    lockDays: 30,
+    slaMinutes: 10
+  };
+  state.leads.unshift(lead);
+  state.callbackRequests = Array.isArray(state.callbackRequests) ? state.callbackRequests : [];
+  state.callbackRequests.unshift({
+    id: 'CB-' + String(Date.now()).slice(-4),
+    name: buyerName,
+    phone: buyerPhone,
+    topic: `Property Enquiry (${p.title})`,
+    msg: `${p.loc} • ${p.area} • ${p.price}`,
+    status: 'Requested',
+    time: new Date().toLocaleString('en-IN')
+  });
+  saveState(true);
+  if (typeof supaUpsertRow === 'function') {
+    supaUpsertRow('leads', {
+      id: lead.id, name: lead.name, phone: lead.phone, lang: lead.lang,
+      status: lead.status, cp_code: lead.cp, lock_days: lead.lockDays, sla_minutes: lead.slaMinutes
+    });
+  }
+  alert(`మీ విచారణ నమోదైంది! (${p.title})
+మా టీమ్ త్వరలో ${buyerPhone} కు సంప్రదిస్తుంది.`);
+  renderPanel();
+};
+
+window.renderUniversalPropsHtml = (allowAdd = false) => {
+  const activeCat = state.propCatFilter || 'all';
+  const filtered = activeCat === 'all'
+    ? (state.universalProps || [])
+    : (state.universalProps || []).filter(x => x.cat === activeCat);
+
+  const pills = PROP_CATEGORIES.map(c =>
+    `<button class="btn ${activeCat === c.id ? 'btn-navy' : 'btn-gold'}" style="padding:5px 10px;font-size:0.78rem;" onclick="setPropCatFilter('${c.id}')">${c.label}</button>`
+  ).join('');
+
+  const rows = filtered.length
+    ? filtered.map(p => {
+        const catObj = PROP_CATEGORIES.find(c => c.id === p.cat) || { label: p.cat };
+        const waText = encodeURIComponent(`నమస్కారం! BhuVetra లోని ఈ ప్రాపర్టీ వివరాలు కావాలి: ${p.title} (${p.loc}, ${p.area}, ${p.price}) [ID: ${p.id}]`);
+        return `<div class="list-row">
+          <strong>${p.title}</strong> <span class="badge badge-navy">${catObj.label}</span> <span class="badge badge-green">${p.status}</span><br>
+          <small>📍 ${p.loc} • 📐 ${p.area} • 💰 <strong>${p.price}</strong> • ${p.tag}</small>
+          <div class="input-row" style="margin-top:6px;">
+            <button class="btn btn-primary" style="padding:5px 10px;font-size:0.78rem;" onclick="enquireUniversalProperty('${p.id}')">📩 Enquiry</button>
+            <a class="btn btn-gold" style="text-decoration:none;padding:5px 10px;font-size:0.78rem;display:inline-flex;align-items:center;" href="https://wa.me/?text=${waText}" target="_blank" rel="noopener">💬 WhatsApp</a>
+          </div>
+        </div>`;
+      }).join('')
+    : '<div class="list-row"><small>ఈ క్యాటగిరీలో ఇంకా ప్రాపర్టీలు లేవు.</small></div>';
+
+  const addForm = allowAdd ? `
+    <div style="border-top:1px solid #E2E8F0;padding-top:10px;margin-top:10px;">
+      <strong style="font-size:0.86rem;color:#0F2A44;">+ Add Any Property Type</strong>
+      <div class="input-row">
+        <select id="upCat">${PROP_CATEGORIES.filter(c => c.id !== 'all').map(c => `<option value="${c.id}">${c.label}</option>`).join('')}</select>
+        <input id="upTitle" placeholder="Property Title (e.g. 3BHK Flat / Shop / Farm Land)" />
+      </div>
+      <div class="input-row">
+        <input id="upLoc" placeholder="Location" />
+        <input id="upArea" placeholder="Area (Sq.Ft / Sq.Yd / Acres)" />
+      </div>
+      <div class="input-row">
+        <input id="upPrice" placeholder="Price or Monthly Rent (e.g. ₹65L or ₹15k/mo)" />
+        <input id="upTag" placeholder="Highlight (e.g. RERA, Ready, Corner)" />
+        <button class="btn btn-primary" onclick="addUniversalProperty()">+ Add</button>
+      </div>
+    </div>` : '';
+
+  return `<div id="bvUniversalPropsCard" class="card" style="margin-top:14px;">
+    <h3>🏘️ Universal Property Marketplace (Plots • Flats • Villas • Houses • Commercial • Farm • Rentals)</h3>
+    <div class="input-row" style="margin-bottom:8px;">${pills}</div>
+    ${rows}
+    ${addForm}
+  </div>`;
+};
+
+// =====================================================================
+// BhuVetra OS v36 — Complete Real Estate Problem-Solver Suite
+// Adds:
+// 1. Official Govt Portal Verification Hub (AP/TS/Pan-India EC, MeeBhoomi, RERA, VMRDA/DTCP)
+// 2. Site Due-Diligence Checklist (Buyer / Legal / Site Ops)
+// 3. Rental & Lease Agreement Estimator (Deposit, Escalation, Stamp Duty)
+// 4. Global Instant Search across Universal Properties
+// 5. Complete Commission & Brokerage Rule Reference (Direct vs Resale vs Rental)
+// =====================================================================
+
+if (!state.dueDiligence) {
+  state.dueDiligence = {
+    ec30yr: false,
+    linkDocs30yr: false,
+    adangal1B: false,
+    lpReraMatch: false,
+    fmbBoundary: false,
+    roadWidthMatch: false,
+    mortgageNoc: false,
+    nalaConversion: false
+  };
+}
+
+if (typeof state.propSearchQuery !== 'string') state.propSearchQuery = '';
+
+window.toggleDueDiligence = (key) => {
+  state.dueDiligence[key] = !state.dueDiligence[key];
+  saveState(false);
+  renderPanel();
+};
+
+window.setPropSearchQuery = (val) => {
+  state.propSearchQuery = String(val || '').trim();
+  saveState(false);
+  renderPanel();
+};
+
+window.calcRentalEstimate = () => {
+  const rent = Number(document.getElementById('rentMonthly')?.value || 15000);
+  const depMonths = Number(document.getElementById('rentDepMonths')?.value || 2);
+  const escPct = Number(document.getElementById('rentEscPct')?.value || 5);
+  const yrs = Number(document.getElementById('rentYears')?.value || 3);
+  const deposit = rent * depMonths;
+  let totalRent = 0;
+  let cur = rent;
+  for (let i = 1; i <= yrs; i++) {
+    totalRent += cur * 12;
+    cur = Math.round(cur * (1 + escPct / 100));
+  }
+  const el = document.getElementById('rentResult');
+  if (el) {
+    el.innerHTML = `<strong>Security Deposit:</strong> ₹${deposit.toLocaleString('en-IN')} (${depMonths} months)<br>
+      <strong>Est. ${yrs}-Year Total Rent (with ${escPct}% annual escalation):</strong> ₹${totalRent.toLocaleString('en-IN')}<br>
+      <strong>Year ${yrs} Monthly Rent:</strong> ₹${Math.round(rent * Math.pow(1 + escPct / 100, yrs - 1)).toLocaleString('en-IN')}/mo`;
+  }
+};
+
+window.renderCompleteRealEstateSuiteHtml = () => {
+  const dd = state.dueDiligence || {};
+  const items = [
+    ['ec30yr', '30-Year Encumbrance Certificate (EC) verified on IGRS'],
+    ['linkDocs30yr', '30-Year Link Documents chain (no missing transfers)'],
+    ['adangal1B', 'Adangal / Pahani / 1B Record matches seller name (MeeBhoomi)'],
+    ['lpReraMatch', 'VMRDA / DTCP / HMDA LP Number & RERA Registration verified'],
+    ['fmbBoundary', 'FMB / Survey Sketch & physical boundary pillars match'],
+    ['roadWidthMatch', 'Approach road width matches layout master plan'],
+    ['mortgageNoc', 'Bank Mortgage / APF Release NOC checked (if applicable)'],
+    ['nalaConversion', 'NALA / Land-Use Conversion checked (no FTL / Govt Assigned land)']
+  ];
+  const doneCount = items.filter(([k]) => dd[k]).length;
+  const pct = Math.round((doneCount / items.length) * 100);
+
+  return `<div id="bvV36Suite" style="margin-top:14px;">
+    <div class="grid">
+      <div class="card">
+        <h3>🏛️ Official Govt Verification Portals (Quick Links)</h3>
+        <p style="font-size:0.83rem;color:#64748B;margin-bottom:8px;">కొనుగోలుకు ముందు నేరుగా అధికారిక ప్రభుత్వ పోర్టల్స్‌లో తనిఖీ చేసుకోండి:</p>
+        <div class="list-row"><strong>AP IGRS (EC &amp; Market Value):</strong> <a href="https://registration.ap.gov.in/" target="_blank" rel="noopener" style="color:#0E9F6E;font-weight:600;">registration.ap.gov.in</a></div>
+        <div class="list-row"><strong>AP MeeBhoomi (Adangal / 1B / FMB):</strong> <a href="https://meebhoomi.ap.gov.in/" target="_blank" rel="noopener" style="color:#0E9F6E;font-weight:600;">meebhoomi.ap.gov.in</a></div>
+        <div class="list-row"><strong>AP RERA (Project Verification):</strong> <a href="https://rera.ap.gov.in/" target="_blank" rel="noopener" style="color:#0E9F6E;font-weight:600;">rera.ap.gov.in</a></div>
+        <div class="list-row"><strong>TS Dharani / IGRS:</strong> <a href="https://registration.telangana.gov.in/" target="_blank" rel="noopener" style="color:#0E9F6E;font-weight:600;">registration.telangana.gov.in</a></div>
+        <div class="list-row" style="border:none;"><strong>TS RERA:</strong> <a href="https://rera.telangana.gov.in/" target="_blank" rel="noopener" style="color:#0E9F6E;font-weight:600;">rera.telangana.gov.in</a></div>
+      </div>
+
+      <div class="card">
+        <h3>✅ Buyer Legal Due-Diligence Checklist (${doneCount}/${items.length} • ${pct}%)</h3>
+        <p style="font-size:0.83rem;color:#64748B;margin-bottom:8px;">ప్రతి డాక్యుమెంట్ తనిఖీ పూర్తయ్యాక టిక్ చేయండి:</p>
+        ${items.map(([k, label]) => `
+          <div class="list-row" style="padding:5px 0;">
+            <label style="cursor:pointer;display:flex;align-items:center;gap:8px;">
+              <input type="checkbox" ${dd[k] ? 'checked' : ''} onchange="toggleDueDiligence('${k}')" />
+              <span style="font-size:0.83rem;">${label}</span>
+            </label>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+
+    <div class="grid" style="margin-top:14px;">
+      <div class="card">
+        <h3>🏠 Rental &amp; Lease Agreement Estimator</h3>
+        <div class="input-row">
+          <input id="rentMonthly" type="number" value="15000" placeholder="Monthly Rent ₹" />
+          <input id="rentDepMonths" type="number" value="2" placeholder="Deposit Months" />
+        </div>
+        <div class="input-row">
+          <input id="rentEscPct" type="number" value="5" placeholder="Annual Hike %" />
+          <input id="rentYears" type="number" value="3" placeholder="Years" />
+          <button class="btn btn-primary" onclick="calcRentalEstimate()">Calculate</button>
+        </div>
+        <div id="rentResult" class="result-box">అద్దె, సెక్యూరిటీ డిపాజిట్ మరియు వార్షిక పెంపు అంచనా.</div>
+      </div>
+
+      <div class="card">
+        <h3>💼 Standard Brokerage Reference</h3>
+        <div class="list-row"><strong>Direct Primary Sales (Plots/Flats/Villas):</strong> 2% – 5% (typically paid by Builder/Developer)</div>
+        <div class="list-row"><strong>Resale Properties:</strong> 1% – 2% (buyer/seller side as agreed)</div>
+        <div class="list-row" style="border:none;"><strong>Rental / Lease Deals:</strong> Typically 1 month rent (or agreed fee)</div>
+      </div>
+    </div>
+  </div>`;
+};
+
+function ensureV36Suite() {
+  if (!content) return;
+  const meta = PANELS.find(p => p.id === state.currentPanel) || PANELS[0];
+  if (!isPanelUnlocked(meta.id)) return;
+  if (meta.id === 'buyer' || meta.id === 'legal') {
+    if (!document.getElementById('bvV36Suite')) {
+      content.insertAdjacentHTML('beforeend', window.renderCompleteRealEstateSuiteHtml());
+    }
+  }
+}
+
+const _v35RenderPanel = renderPanel;
+renderPanel = function() {
+  _v35RenderPanel();
+  ensureV36Suite();
+};
+
+setTimeout(ensureV36Suite, 220);
+
+// =====================================================================
+// BhuVetra OS v37 — Complete Real Estate Knowledge Base + Buyer Need
+// Analysis & Match Engine + Revenue/Monetization Model + All-Panel Ops
+// =====================================================================
+
+const BV_KNOWLEDGE_BASE = [
+  {
+    code: 'KB-01',
+    category: 'Legal & Title',
+    title: '30-Yr EC, Link Chain & Mother Deed',
+    summary: 'ఎప్పుడూ కనీసం 13–30 ఏళ్ల Encumbrance Certificate, అసలు Sale/Gift/Partition లింక్ డాక్యుమెంట్లు, మరియు కుటుంబ వారసత్వ పత్రాలను తనిఖీ చేయాలి.'
+  },
+  {
+    code: 'KB-02',
+    category: 'Land Records',
+    title: 'Adangal / 1B / Pahani / FMB',
+    summary: 'గ్రామీణ/మెట్టు భూముల కోసం MeeBhoomi/IGRS రికార్డులలో సర్వే నంబర్, విస్తీర్ణం (ఎకరాలు/సెంట్లు), మరియు హద్దుల FMB స్కెచ్ సరిపోలుతున్నాయా చూడాలి.'
+  },
+  {
+    code: 'KB-03',
+    category: 'Approvals',
+    title: 'RERA, VMRDA / DTCP / HMDA & NALA',
+    summary: 'LP నంబర్, RERA రిజిస్ట్రేషన్, మరియు వ్యవసాయ భూమిని వ్యవసాయేతర అవసరాలకు మార్చే NALA కన్వర్షన్ ఆర్డర్ తప్పనిసరిగా ఉండాలి.'
+  },
+  {
+    code: 'KB-04',
+    category: 'Taxation',
+    title: 'Stamp Duty, Registration, TDS 194-IA & 194-H',
+    summary: 'రాష్ట్ర SRO స్టాంప్ డ్యూటీ/రిజిస్ట్రేషన్ ఛార్జీలు, ₹50 లక్షలకు మించిన ఆస్తులపై 1% TDS (194-IA), మరియు CP కమీషన్లపై TDS (194-H) లెక్కించాలి.'
+  },
+  {
+    code: 'KB-05',
+    category: 'NRI Desk',
+    title: 'FEMA, NRE/NRO Escrow & Apostille PoA',
+    summary: 'NRI కొనుగోలుదారులు NRE/NRO ఖాతాల ద్వారా చెల్లింపులు చేయాలి; రిజిస్ట్రేషన్ కోసం Apostille/Consularized Power of Attorney అవసరం.'
+  },
+  {
+    code: 'KB-06',
+    category: 'Financing',
+    title: 'Bank APF, LTV, CIBIL & EMI Planning',
+    summary: 'సాధారణంగా నెలవారీ EMI ఆదాయంలో 40%–50% మించకుండా ఉంచుకోవాలి; SBI/HDFC/ICICI APF ఉన్న ప్రాజెక్టులలో లోన్ వేగంగా క్లియర్ అవుతుంది.'
+  },
+  {
+    code: 'KB-07',
+    category: 'Commercial & Rental',
+    title: 'Cap Rate, Gross Yield & Lease Lock-In',
+    summary: 'కమర్షియల్ ఆస్తులలో Rental Yield & Lock-in Period ముఖ్యం; రెంటల్ అగ్రిమెంట్లలో 5%–10% వార్షిక పెంపు, సెక్యూరిటీ డిపాజిట్ నిబంధనలు స్పష్టంగా ఉండాలి.'
+  },
+  {
+    code: 'KB-08',
+    category: 'Risk & Fraud',
+    title: 'Atomic Hold, Duplicate Lock & Clawback',
+    summary: 'ఒకే ప్లాట్‌పై డబుల్ బుకింగ్ రాకుండా Atomic Hold, CP లీడ్ రక్షణ కోసం Lock Guard, మరియు క్యాన్సిలేషన్లలో Clawback నియమాలు పాటించాలి.'
+  }
+];
+
+const BV_REVENUE_STREAMS = [
+  { stream: '1. Builder SaaS / Project License', model: 'నెలవారీ లేదా ప్రాజెక్ట్-వారీ ఫీజు', target: 'Builders & Developers' },
+  { stream: '2. Transaction / Facilitation Fee', model: 'క్లోజ్ అయిన డీల్‌పై 0.5% – 2% (లేదా ఫ్లాట్ ఫీ)', target: 'Primary / Resale / JV' },
+  { stream: '3. CP OS Seat & Lead Lock Plan', model: 'ఛానల్ పార్ట్‌నర్ టీమ్‌లకు నెలవారీ/వార్షిక ప్లాన్', target: 'CPs & Broker Networks' },
+  { stream: '4. Featured Venture / Media Boost', model: 'Buyer Gallery లో టాప్ ప్లేస్‌మెంట్ & వీడియో షోకేస్', target: 'Owners & Builders' },
+  { stream: '5. Legal / Verification Desk Pack', model: 'EC, Title Checklist, Video Tour & Documentation', target: 'Buyers & NRIs' },
+  { stream: '6. Rental Listing & Tenant Match', model: 'నెలవారీ అద్దెలో ఫెసిలిటేషన్ ఫీజు', target: 'Owners & Tenants' }
+];
+
+if (!state.buyerNeedProfile) {
+  state.buyerNeedProfile = {
+    goal: 'investment',
+    budgetLakh: 60,
+    preferredCat: 'plots',
+    horizonYrs: 5,
+    needLoan: true,
+    isNri: false
+  };
+}
+if (typeof state.kbSearch !== 'string') state.kbSearch = '';
+
+window.updateBuyerNeed = (field, value) => {
+  if (field === 'budgetLakh' || field === 'horizonYrs') {
+    state.buyerNeedProfile[field] = Number(value || 0);
+  } else if (field === 'needLoan' || field === 'isNri') {
+    state.buyerNeedProfile[field] = Boolean(value);
+  } else {
+    state.buyerNeedProfile[field] = value;
+  }
+  saveState(false);
+  renderPanel();
+};
+
+function parsePriceToLakhs(priceStr) {
+  const s = String(priceStr || '').toLowerCase().replace(/,/g, '');
+  const crMatch = s.match(/([\d.]+)\s*cr/);
+  if (crMatch) return parseFloat(crMatch[1]) * 100;
+  const kMatch = s.match(/([\d.]+)\s*k/);
+  if (kMatch) return (parseFloat(kMatch[1]) * 1000) / 100000;
+  const numMatch = s.match(/([\d.]+)/);
+  if (numMatch) {
+    const v = parseFloat(numMatch[1]);
+    return v > 10000 ? v / 100000 : v;
+  }
+  return 50;
+}
+
+window.renderBuyerNeedMatchHtml = () => {
+  const n = state.buyerNeedProfile;
+  const props = Array.isArray(state.universalProps) ? state.universalProps : [];
+  const scored = props.map(p => {
+    let score = 50;
+    const reasons = [];
+    if (n.preferredCat === 'all' || p.cat === n.preferredCat) {
+      score += 25;
+      reasons.push('Category Match');
+    }
+    const priceL = parsePriceToLakhs(p.price);
+    if (p.cat === 'rentals') {
+      if (n.goal === 'rental') { score += 20; reasons.push('Rental Goal'); }
+    } else {
+      const diffPct = Math.abs(priceL - n.budgetLakh) / Math.max(1, n.budgetLakh);
+      if (priceL <= n.budgetLakh * 1.15) { score += 15; reasons.push('Within Budget'); }
+      else if (diffPct < 0.5) { score += 5; reasons.push('Near Budget'); }
+    }
+    if (n.isNri && (p.cat === 'plots' || p.cat === 'villas' || p.cat === 'apartments')) {
+      score += 5;
+      reasons.push('NRI Friendly');
+    }
+    return { ...p, score: Math.min(99, score), reasons };
+  }).sort((a, b) => b.score - a.score).slice(0, 3);
+
+  const emiEst = n.needLoan ? Math.round((n.budgetLakh * 0.75 * 100000) * 0.0095) : 0;
+
+  return `<div id="bvBuyerNeedEngine" class="card" style="margin-top:14px;">
+    <h3>🎯 Smart Buyer Need Analysis &amp; Property Match Engine</h3>
+    <p style="font-size:0.83rem;color:#64748B;margin-bottom:8px;">కొనుగోలుదారుడి లక్ష్యం, బడ్జెట్, మరియు అవసరాన్ని బట్టి సరిపోయే ప్రాపర్టీలను ఆటోమేటిక్‌గా సిఫార్సు చేస్తుంది.</p>
+    <div class="input-row">
+      <select onchange="updateBuyerNeed('goal', this.value)">
+        <option value="investment" ${n.goal==='investment'?'selected':''}>Goal: Appreciation / Investment</option>
+        <option value="self_use" ${n.goal==='self_use'?'selected':''}>Goal: Self Use / Family Home</option>
+        <option value="rental" ${n.goal==='rental'?'selected':''}>Goal: Rental Income</option>
+      </select>
+      <select onchange="updateBuyerNeed('preferredCat', this.value)">
+        <option value="all" ${n.preferredCat==='all'?'selected':''}>Any Category</option>
+        <option value="plots" ${n.preferredCat==='plots'?'selected':''}>Open Plots</option>
+        <option value="apartments" ${n.preferredCat==='apartments'?'selected':''}>Flats / Apartments</option>
+        <option value="villas" ${n.preferredCat==='villas'?'selected':''}>Villas</option>
+        <option value="independent" ${n.preferredCat==='independent'?'selected':''}>Independent Houses</option>
+        <option value="commercial" ${n.preferredCat==='commercial'?'selected':''}>Commercial</option>
+        <option value="farmlands" ${n.preferredCat==='farmlands'?'selected':''}>Farm Lands</option>
+        <option value="rentals" ${n.preferredCat==='rentals'?'selected':''}>Rental Properties</option>
+      </select>
+      <input type="number" value="${n.budgetLakh}" placeholder="Budget (₹ Lakhs)" onchange="updateBuyerNeed('budgetLakh', this.value)" />
+    </div>
+    <div class="input-row" style="font-size:0.83rem;align-items:center;">
+      <label><input type="checkbox" ${n.needLoan?'checked':''} onchange="updateBuyerNeed('needLoan', this.checked)" /> Home Loan Needed</label>
+      <label><input type="checkbox" ${n.isNri?'checked':''} onchange="updateBuyerNeed('isNri', this.checked)" /> NRI Buyer</label>
+      ${n.needLoan ? `<span class="badge badge-navy">Est. EMI (75% LTV): ~₹${emiEst.toLocaleString('en-IN')}/mo</span>` : ''}
+    </div>
+    <div style="margin-top:10px;">
+      ${scored.map(s => `<div class="list-row">
+        <strong>${s.title}</strong> <span class="badge badge-green">${s.score}% Match</span><br>
+        <small>📍 ${s.loc} • 💰 <strong>${s.price}</strong> • Reasons: ${s.reasons.join(', ') || 'General'}</small>
+        <div class="input-row" style="margin-top:5px;">
+          <button class="btn btn-primary" style="padding:4px 10px;font-size:0.78rem;" onclick="enquireUniversalProperty('${s.id}')">📩 Enquiry</button>
+        </div>
+      </div>`).join('')}
+    </div>
+  </div>`;
+};
+
+window.renderKnowledgeAndRevenueHtml = () => {
+  const q = (state.kbSearch || '').toLowerCase();
+  const kbList = BV_KNOWLEDGE_BASE.filter(k =>
+    !q || k.title.toLowerCase().includes(q) || k.summary.toLowerCase().includes(q) || k.category.toLowerCase().includes(q)
+  );
+  return `<div id="bvKnowledgeRevenueHub" style="margin-top:14px;">
+    <div class="grid">
+      <div class="card">
+        <h3>📚 BhuVetra Real Estate Knowledge Base</h3>
+        <div class="input-row" style="margin-bottom:8px;">
+          <input value="${state.kbSearch || ''}" placeholder="Search EC, RERA, NRI, Loan, NALA..." oninput="state.kbSearch=this.value;renderPanel();" />
+        </div>
+        ${kbList.map(k => `<div class="list-row"><strong>${k.code} • ${k.title}</strong> <span class="badge badge-navy">${k.category}</span><br><small>${k.summary}</small></div>`).join('')}
+      </div>
+      <div class="card">
+        <h3>💰 Platform Revenue &amp; Income Streams</h3>
+        <p style="font-size:0.83rem;color:#64748B;margin-bottom:8px;">BhuVetra OS నుండి మీకు ఆదాయం వచ్చే 6 ప్రధాన మార్గాలు:</p>
+        ${BV_REVENUE_STREAMS.map(r => `<div class="list-row"><strong>${r.stream}</strong><br><small>${r.model} • Target: <strong>${r.target}</strong></small></div>`).join('')}
+      </div>
+    </div>
+  </div>`;
+};
+
+function ensureV37Suite() {
+  if (!content) return;
+  const meta = PANELS.find(p => p.id === state.currentPanel) || PANELS[0];
+  if (!isPanelUnlocked(meta.id)) return;
+  if (meta.id === 'buyer' && !document.getElementById('bvBuyerNeedEngine')) {
+    content.insertAdjacentHTML('beforeend', window.renderBuyerNeedMatchHtml());
+  }
+  if ((meta.id === 'buyer' || meta.id === 'advisor' || meta.id === 'builder' || meta.id === 'superadmin') && !document.getElementById('bvKnowledgeRevenueHub')) {
+    content.insertAdjacentHTML('beforeend', window.renderKnowledgeAndRevenueHtml());
+  }
+}
+
+const _v36RenderPanel = renderPanel;
+renderPanel = function() {
+  _v36RenderPanel();
+  ensureV37Suite();
+};
+
+setTimeout(ensureV37Suite, 240);
+
+// =====================================================================
+// BhuVetra OS v38 — Enterprise Security, Realtime, Loan/APF,
+// Hold Expiry Alerts, Escrow Reconciliation & Ecosystem Hooks
+// =====================================================================
+
+if (!Array.isArray(state.bankLoanApf)) {
+  state.bankLoanApf = [
+    { id: 'APF-01', bank: 'SBI', project: 'Green Valley Phase 1', apfCode: 'SBI-APF-09', ltvPct: 75, status: 'Approved' },
+    { id: 'APF-02', bank: 'HDFC', project: 'Madhurawada Heights', apfCode: 'HDFC-APF-41', ltvPct: 80, status: 'In Review' }
+  ];
+}
+if (!Array.isArray(state.escrowLedger)) {
+  state.escrowLedger = [
+    { id: 'ESC-01', deal: 'P-101', milestone: 'Token / Hold', amount: 166500, cpShare: 8325, clawback: 0, status: 'Verified' }
+  ];
+}
+if (!state.authPolicy) {
+  state.authPolicy = { sessionTimeoutMins: 120, requireOtpNote: 'Supabase Auth (Email/OTP) recommended for multi-org prod' };
+}
+if (!Array.isArray(state.realtimeEvents)) {
+  state.realtimeEvents = [];
+}
+
+window.addBankApfRecord = () => {
+  const bank = (document.getElementById('apfBank')?.value || 'SBI').trim();
+  const project = (document.getElementById('apfProject')?.value || 'Venture').trim();
+  const apfCode = (document.getElementById('apfCode')?.value || 'APF-NEW').trim();
+  const ltvPct = Number(document.getElementById('apfLtv')?.value || 75);
+  state.bankLoanApf.unshift({ id: 'APF-' + String(Date.now()).slice(-4), bank, project, apfCode, ltvPct, status: 'Submitted' });
+  saveState(true); renderPanel();
+};
+
+window.addEscrowEntry = () => {
+  const deal = (document.getElementById('escDeal')?.value || 'P-101').trim();
+  const milestone = (document.getElementById('escMilestone')?.value || 'Agreement').trim();
+  const amount = Number(document.getElementById('escAmount')?.value || 500000);
+  const cpShare = Math.round(amount * 0.02);
+  state.escrowLedger.unshift({ id: 'ESC-' + String(Date.now()).slice(-4), deal, milestone, amount, cpShare, clawback: 0, status: 'Held in Escrow' });
+  saveState(true); renderPanel();
+};
+
+window.generateHoldExpiryDigest = () => {
+  const now = Date.now();
+  const soon = (state.plots || []).filter(p => p.status === 'hold' && p.holdUntil && (p.holdUntil - now) <= 6 * 3600 * 1000);
+  const msg = soon.length
+    ? `⚠️ Hold Expiry Alert (<=6h): ${soon.map(p => p.id).join(', ')} — WhatsApp/Call follow-up పంపండి.`
+    : '✅ ప్రస్తుతం 6 గంటల్లోపు ఎక్స్‌పైర్ అయ్యే Hold ప్లాట్లు లేవు.';
+  state.realtimeEvents.unshift({ time: new Date().toLocaleTimeString('en-IN'), msg });
+  state.realtimeEvents = state.realtimeEvents.slice(0, 15);
+  saveState(false);
+  alert(msg);
+  renderPanel();
+};
+
+window.copyEcosystemHook = (appName) => {
+  const hooks = {
+    stamprivo: 'https://stamprivo-app.vercel.app/?ref=bhuvetra_commercial',
+    hynorq: 'https://lokanadham-lab.github.io/bhuvetra-os/?addon=hynorq_pos',
+    ruroswift: 'https://lokanadham-lab.github.io/bhuvetra-os/?addon=ruroswift_docs'
+  };
+  const link = hooks[appName] || hooks.ruroswift;
+  try { navigator.clipboard?.writeText(link); } catch (_) {}
+  alert(`${appName.toUpperCase()} Connect Link:
+${link}`);
+};
+
+window.exportHardenedSqlPack = () => {
+  const sql = `-- BhuVetra OS v38 — Hardened RLS & Storage Bucket Template
+INSERT INTO storage.buckets (id, name, public)
+VALUES ('venture-media', 'venture-media', true)
+ON CONFLICT (id) DO NOTHING;
+
+-- Replace anon-wide policies with authenticated/org-scoped rules before full public launch
+-- Example:
+-- ALTER TABLE leads ENABLE ROW LEVEL SECURITY;
+-- CREATE POLICY "Auth read leads" ON leads FOR SELECT TO authenticated USING (true);
+`;
+  const blob = new Blob([sql], { type: 'text/sql;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'bhuvetra-v38-security-storage.sql';
+  a.click();
+  URL.revokeObjectURL(url);
+};
+
+const _v37RenderPanel = renderPanel;
+renderPanel = function() {
+  _v37RenderPanel();
+  if (!content) return;
+  const meta = PANELS.find(p => p.id === state.currentPanel) || PANELS[0];
+  if (!isPanelUnlocked(meta.id)) return;
+
+  if (meta.id === 'buyer' || meta.id === 'legal') {
+    if (!document.getElementById('bvBankApfCard')) {
+      content.insertAdjacentHTML('beforeend', `<div id="bvBankApfCard" class="card" style="margin-top:14px;">
+        <h3>🏦 Bank Loan &amp; APF Approval Tracker</h3>
+        <div class="input-row">
+          <input id="apfBank" placeholder="Bank (SBI/HDFC/ICICI)" />
+          <input id="apfProject" placeholder="Project Name" />
+          <input id="apfCode" placeholder="APF Ref Code" />
+          <input id="apfLtv" type="number" value="75" placeholder="LTV %" />
+          <button class="btn btn-primary" onclick="addBankApfRecord()">+ Add APF</button>
+        </div>
+        ${(state.bankLoanApf || []).map(a => `<div class="list-row"><strong>${a.bank}</strong> • ${a.project} (${a.apfCode}) • LTV ${a.ltvPct}% <span class="badge badge-green">${a.status}</span></div>`).join('')}
+      </div>`);
+    }
+  }
+
+  if (meta.id === 'builder' || meta.id === 'advisor') {
+    if (!document.getElementById('bvEscrowCard')) {
+      content.insertAdjacentHTML('beforeend', `<div id="bvEscrowCard" class="card" style="margin-top:14px;">
+        <h3>🧾 Escrow &amp; Payout Reconciliation</h3>
+        <div class="input-row">
+          <input id="escDeal" placeholder="Plot / Deal ID" />
+          <input id="escMilestone" placeholder="Milestone" />
+          <input id="escAmount" type="number" value="500000" placeholder="Amount ₹" />
+          <button class="btn btn-navy" onclick="addEscrowEntry()">+ Record</button>
+        </div>
+        ${(state.escrowLedger || []).map(e => `<div class="list-row"><strong>${e.deal}</strong> • ${e.milestone} • ₹${Number(e.amount).toLocaleString('en-IN')} • Est. CP Share: ₹${Number(e.cpShare).toLocaleString('en-IN')} <span class="badge badge-gold">${e.status}</span></div>`).join('')}
+      </div>`);
+    }
+  }
+
+  if (meta.id === 'telecaller' || meta.id === 'superadmin') {
+    if (!document.getElementById('bvOpsAlertsCard')) {
+      content.insertAdjacentHTML('beforeend', `<div id="bvOpsAlertsCard" class="card" style="margin-top:14px;">
+        <h3>⚡ Hold Expiry Alerts, Security Pack &amp; Ecosystem Connect</h3>
+        <div class="input-row">
+          <button class="btn btn-gold" onclick="generateHoldExpiryDigest()">⏰ Check Hold Expiry Alerts</button>
+          <button class="btn btn-navy" onclick="exportHardenedSqlPack()">🛡️ Download RLS/Storage SQL</button>
+        </div>
+        <div class="input-row">
+          <button class="btn btn-primary" onclick="copyEcosystemHook('stamprivo')">🔗 Stamprivo Connect</button>
+          <button class="btn btn-primary" onclick="copyEcosystemHook('hynorq')">🔗 Hynorq POS Connect</button>
+          <button class="btn btn-primary" onclick="copyEcosystemHook('ruroswift')">🔗 RuroSwift Docs Connect</button>
+        </div>
+        ${(state.realtimeEvents || []).map(ev => `<div class="list-row"><small>${ev.time} — ${ev.msg}</small></div>`).join('')}
+      </div>`);
+    }
+  }
+};
+
+// =====================================================================
+// BhuVetra OS v39 — Universal Edit / Delete Manager Across All 9 Panels
+// Adds inline "✏️ Edit" and "🗑️ Delete" controls for every key record:
+//   - Plots (rate, sqft, facing, status)
+//   - Universal Properties (title, location, area, price, tag, status)
+//   - Owner Listings & Venture Media (title, price, jvShare, caption)
+//   - Leads (name, phone, status, lockDays)
+//   - Legal Docs (ref, type, status)
+//   - Verified Companies Directory (name, phone, email, rera, city)
+//   - Bank APF & Escrow Ledger
+// =====================================================================
+
+window.bvEditPlot = (id) => {
+  const p = (state.plots || []).find(x => x.id === id);
+  if (!p) return;
+  const sqft = prompt(`Edit Area (Sq.Ft.) for ${id}:`, p.sqft);
+  if (sqft === null) return;
+  const rate = prompt(`Edit Rate/Sq.Ft. (₹) for ${id}:`, p.rate);
+  if (rate === null) return;
+  const facing = prompt(`Edit Facing (East/West/North/South/Corner):`, p.facing || 'East');
+  if (facing === null) return;
+  const status = prompt(`Edit Status (available / hold / sold / mortgage_locked):`, p.status);
+  if (status === null) return;
+  p.sqft = Number(sqft) || p.sqft;
+  p.rate = Number(rate) || p.rate;
+  p.facing = (facing || p.facing).trim();
+  p.status = ['available','hold','sold','mortgage_locked'].includes(status.trim()) ? status.trim() : p.status;
+  saveState(true); renderPanel();
+};
+
+window.bvEditUniversalProp = (id) => {
+  const p = (state.universalProps || []).find(x => x.id === id);
+  if (!p) return;
+  const title = prompt('Edit Title:', p.title);
+  if (title === null) return;
+  const loc = prompt('Edit Location:', p.loc);
+  if (loc === null) return;
+  const area = prompt('Edit Area:', p.area);
+  if (area === null) return;
+  const price = prompt('Edit Price / Rent:', p.price);
+  if (price === null) return;
+  const tag = prompt('Edit Highlight Tag:', p.tag);
+  if (tag === null) return;
+  p.title = title.trim() || p.title;
+  p.loc = loc.trim() || p.loc;
+  p.area = area.trim() || p.area;
+  p.price = price.trim() || p.price;
+  p.tag = tag.trim() || p.tag;
+  saveState(true); renderPanel();
+};
+
+window.bvDeleteUniversalProp = (id) => {
+  if (!confirm(`ప్రాపర్టీ ${id} ను తొలగించాలా?`)) return;
+  state.universalProps = (state.universalProps || []).filter(x => x.id !== id);
+  saveState(true); renderPanel();
+};
+
+window.bvEditOwnerListing = (id) => {
+  const o = (state.ownerListings || []).find(x => x.id === id);
+  if (!o) return;
+  const title = prompt('Edit Title:', o.title);
+  if (title === null) return;
+  const price = prompt('Edit Expected Price:', o.price);
+  if (price === null) return;
+  const jvShare = prompt('Edit JV Ratio (e.g. 60:40):', o.jvShare || '60:40');
+  if (jvShare === null) return;
+  o.title = title.trim() || o.title;
+  o.price = price.trim() || o.price;
+  o.jvShare = jvShare.trim() || o.jvShare;
+  saveState(true); renderPanel();
+};
+
+window.bvDeleteOwnerListing = (id) => {
+  if (!confirm('ఈ లిస్టింగ్‌ను తొలగించాలా?')) return;
+  state.ownerListings = (state.ownerListings || []).filter(x => x.id !== id);
+  saveState(true); renderPanel();
+};
+
+window.bvEditVentureMedia = (id) => {
+  const m = (state.ventureMedia || []).find(x => x.id === id);
+  if (!m) return;
+  const venture = prompt('Edit Venture Name:', m.venture);
+  if (venture === null) return;
+  const location = prompt('Edit Location:', m.location);
+  if (location === null) return;
+  const caption = prompt('Edit Caption / Details:', m.caption);
+  if (caption === null) return;
+  const url = prompt('Edit Media / YouTube / Drive URL:', m.url);
+  if (url === null) return;
+  m.venture = venture.trim() || m.venture;
+  m.location = location.trim() || m.location;
+  m.caption = caption.trim() || m.caption;
+  m.url = url.trim() || m.url;
+  saveState(true); renderPanel();
+};
+
+window.bvDeleteVentureMedia = (id) => {
+  if (!confirm('ఈ మీడియా ఎంట్రీని తొలగించాలా?')) return;
+  state.ventureMedia = (state.ventureMedia || []).filter(x => x.id !== id);
+  saveState(true); renderPanel();
+};
+
+window.bvEditLead = (id) => {
+  const l = (state.leads || []).find(x => x.id === id);
+  if (!l) return;
+  const name = prompt('Edit Lead Name:', l.name);
+  if (name === null) return;
+  const phone = prompt('Edit Phone:', l.phone);
+  if (phone === null) return;
+  const status = prompt('Edit Status (Hot/Warm/Cold/Locked/Closed):', l.status);
+  if (status === null) return;
+  l.name = name.trim() || l.name;
+  l.phone = phone.trim() || l.phone;
+  l.status = status.trim() || l.status;
+  saveState(true); renderPanel();
+};
+
+window.bvDeleteLead = (id) => {
+  if (!confirm('ఈ లీడ్‌ను తొలగించాలా?')) return;
+  state.leads = (state.leads || []).filter(x => x.id !== id);
+  saveState(true); renderPanel();
+};
+
+window.bvEditLegalDoc = (id) => {
+  const d = (state.legalDocs || []).find(x => x.id === id);
+  if (!d) return;
+  const ref = prompt('Edit Reference No:', d.ref);
+  if (ref === null) return;
+  const status = prompt('Edit Status (Verified/Pending/Expired):', d.status);
+  if (status === null) return;
+  d.ref = ref.trim() || d.ref;
+  d.status = status.trim() || d.status;
+  saveState(true); renderPanel();
+};
+
+window.bvEditCompany = (id) => {
+  const c = (state.companyDirectory || []).find(x => x.id === id);
+  if (!c) return;
+  const name = prompt('Edit Company Name:', c.name);
+  if (name === null) return;
+  const phone = prompt('Edit Phone:', c.phone);
+  if (phone === null) return;
+  const email = prompt('Edit Email:', c.email);
+  if (email === null) return;
+  const rera = prompt('Edit RERA / MSME ID:', c.rera);
+  if (rera === null) return;
+  c.name = name.trim() || c.name;
+  c.phone = phone.trim() || c.phone;
+  c.email = email.trim() || c.email;
+  c.rera = rera.trim() || c.rera;
+  saveState(true); renderPanel();
+};
+
+window.bvRenderQuickEditToolbarHtml = (panelId) => {
+  const items = [];
+  if (panelId === 'owner') {
+    items.push(`<div class="card" style="margin-top:14px;"><h3>✏️ Quick Edit — Listings &amp; Venture Media</h3>
+      ${(state.ownerListings || []).map(o => `<div class="list-row"><strong>${o.title}</strong> (${o.price})
+        <button class="btn btn-gold" style="padding:3px 8px;font-size:0.75rem;" onclick="bvEditOwnerListing('${o.id}')">✏️ Edit</button>
+        <button class="btn btn-navy" style="padding:3px 8px;font-size:0.75rem;" onclick="bvDeleteOwnerListing('${o.id}')">🗑️</button></div>`).join('')}
+      ${(state.ventureMedia || []).map(m => `<div class="list-row"><strong>${m.venture}</strong> (${m.mediaType})
+        <button class="btn btn-gold" style="padding:3px 8px;font-size:0.75rem;" onclick="bvEditVentureMedia('${m.id}')">✏️ Edit</button>
+        <button class="btn btn-navy" style="padding:3px 8px;font-size:0.75rem;" onclick="bvDeleteVentureMedia('${m.id}')">🗑️</button></div>`).join('')}
+    </div>`);
+  }
+  if (panelId === 'advisor' || panelId === 'telecaller') {
+    items.push(`<div class="card" style="margin-top:14px;"><h3>✏️ Quick Edit — Leads (${(state.leads || []).length})</h3>
+      ${(state.leads || []).map(l => `<div class="list-row"><strong>${l.name}</strong> (${l.phone}) • <span class="badge badge-gold">${l.status}</span>
+        <button class="btn btn-gold" style="padding:3px 8px;font-size:0.75rem;" onclick="bvEditLead('${l.id}')">✏️ Edit</button>
+        <button class="btn btn-navy" style="padding:3px 8px;font-size:0.75rem;" onclick="bvDeleteLead('${l.id}')">🗑️</button></div>`).join('')}
+    </div>`);
+  }
+  if (panelId === 'legal') {
+    items.push(`<div class="card" style="margin-top:14px;"><h3>✏️ Quick Edit — Legal Documents</h3>
+      ${(state.legalDocs || []).map(d => `<div class="list-row"><strong>${d.type}</strong>: ${d.ref} <span class="badge badge-green">${d.status}</span>
+        <button class="btn btn-gold" style="padding:3px 8px;font-size:0.75rem;" onclick="bvEditLegalDoc('${d.id}')">✏️ Edit</button></div>`).join('')}
+    </div>`);
+  }
+  if (panelId === 'builder' || panelId === 'superadmin') {
+    items.push(`<div class="card" style="margin-top:14px;"><h3>✏️ Quick Edit — Plots &amp; Universal Properties</h3>
+      <div style="margin-bottom:8px;"><strong>Plots:</strong> ${(state.plots || []).map(p => `<button class="btn btn-gold" style="padding:3px 8px;font-size:0.75rem;margin:2px;" onclick="bvEditPlot('${p.id}')">✏️ ${p.id}</button>`).join('')}</div>
+      <div><strong>Universal Properties:</strong></div>
+      ${(state.universalProps || []).map(p => `<div class="list-row"><strong>${p.title}</strong> (${p.price})
+        <button class="btn btn-gold" style="padding:3px 8px;font-size:0.75rem;" onclick="bvEditUniversalProp('${p.id}')">✏️ Edit</button>
+        <button class="btn btn-navy" style="padding:3px 8px;font-size:0.75rem;" onclick="bvDeleteUniversalProp('${p.id}')">🗑️</button></div>`).join('')}
+    </div>`);
+  }
+  if (panelId === 'superadmin') {
+    items.push(`<div class="card" style="margin-top:14px;"><h3>🏢 Quick Edit — Verified Companies Directory</h3>
+      ${(state.companyDirectory || []).map(c => `<div class="list-row"><strong>${c.name}</strong> • ${c.phone} • ${c.rera}
+        <button class="btn btn-gold" style="padding:3px 8px;font-size:0.75rem;" onclick="bvEditCompany('${c.id}')">✏️ Edit</button></div>`).join('')}
+    </div>`);
+  }
+  return items.join('');
+};
+
+function ensureV39EditPanel() {
+  if (!content) return;
+  const meta = PANELS.find(p => p.id === state.currentPanel) || PANELS[0];
+  if (!isPanelUnlocked(meta.id)) return;
+  if (!document.getElementById('bvV39EditHost')) {
+    const html = window.bvRenderQuickEditToolbarHtml(meta.id);
+    if (html) content.insertAdjacentHTML('beforeend', `<div id="bvV39EditHost">${html}</div>`);
+  }
+}
+
+const _v38RenderPanel = renderPanel;
+renderPanel = function() {
+  _v38RenderPanel();
+  ensureV39EditPanel();
+};
+
+setTimeout(ensureV39EditPanel, 260);
+
+// =====================================================================
+// BhuVetra OS v40 — Supabase Auth Session UI, Webhook Queue,
+// Ecosystem Cross-App Sync & Official Brand Profile Editor
+// =====================================================================
+
+const AUTH_SESSION_KEY = 'bhuvetra_supa_auth_v40';
+
+if (!state.brandProfile) {
+  state.brandProfile = {
+    orgName: 'Lokanadha Sarvabhouma Enterprises',
+    poweredBy: 'Lokanadh Digital Services',
+    phone: '+91 90000 00000',
+    email: 'support@bhuvetra.in',
+    city: 'Visakhapatnam, Andhra Pradesh • Pan-India',
+    reraNote: 'Verify AP RERA / TS RERA, 30-Yr EC & Link Docs before final registration.'
+  };
+}
+
+if (!Array.isArray(state.webhookQueue)) {
+  state.webhookQueue = [];
+}
+
+function loadSupaAuthSession() {
+  try {
+    return JSON.parse(localStorage.getItem(AUTH_SESSION_KEY) || 'null');
+  } catch (_) {
+    return null;
+  }
+}
+
+let supaAuthSession = loadSupaAuthSession();
+
+window.signInSupabaseEmail = async () => {
+  const email = (document.getElementById('bvAuthEmail')?.value || '').trim();
+  const password = (document.getElementById('bvAuthPass')?.value || '').trim();
+  const statusEl = document.getElementById('bvAuthStatus');
+  const { url, anonKey } = getSupabaseConfig();
+  if (!email || !password) return alert('Email మరియు Password ఇవ్వండి.');
+  if (!url || !anonKey) return alert('Supabase URL/Key కాన్ఫిగర్ చేయండి.');
+  if (statusEl) statusEl.textContent = 'Signing in with Supabase Auth...';
+  try {
+    const res = await fetch(`${url}/auth/v1/token?grant_type=password`, {
+      method: 'POST',
+      headers: { apikey: anonKey, Authorization: `Bearer ${anonKey}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password })
+    });
+    const data = await res.json();
+    if (!res.ok || !data.access_token) {
+      if (statusEl) statusEl.textContent = 'Auth login failed: ' + (data.msg || data.error_description || res.status);
+      return;
+    }
+    supaAuthSession = {
+      access_token: data.access_token,
+      user_id: data.user?.id || '',
+      email: data.user?.email || email,
+      loginAt: Date.now()
+    };
+    localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(supaAuthSession));
+    logAuthAudit('superadmin', email, 'SUPABASE_AUTH_OK');
+    if (statusEl) statusEl.textContent = `Signed in as ${supaAuthSession.email}`;
+    renderPanel();
+  } catch (err) {
+    if (statusEl) statusEl.textContent = 'Auth error: ' + err.message;
+  }
+};
+
+window.signOutSupabaseEmail = () => {
+  supaAuthSession = null;
+  localStorage.removeItem(AUTH_SESSION_KEY);
+  renderPanel();
+};
+
+window.queueWebhookAlert = (eventType, refId, targetChannel = 'whatsapp') => {
+  state.webhookQueue.unshift({
+    id: 'WH-' + String(Date.now()).slice(-4),
+    eventType,
+    refId,
+    targetChannel,
+    status: 'Queued for Edge Function',
+    time: new Date().toLocaleString('en-IN')
+  });
+  state.webhookQueue = state.webhookQueue.slice(0, 30);
+  saveState(false);
+  alert(`${eventType} webhook queued (${targetChannel}).`);
+  renderPanel();
+};
+
+window.editBrandProfile = () => {
+  const b = state.brandProfile;
+  const orgName = prompt('Organization Name:', b.orgName);
+  if (orgName === null) return;
+  const phone = prompt('Official Phone:', b.phone);
+  if (phone === null) return;
+  const email = prompt('Official Email:', b.email);
+  if (email === null) return;
+  const city = prompt('Office City / Coverage:', b.city);
+  if (city === null) return;
+  b.orgName = orgName.trim() || b.orgName;
+  b.phone = phone.trim() || b.phone;
+  b.email = email.trim() || b.email;
+  b.city = city.trim() || b.city;
+  if (Array.isArray(state.companyDirectory) && state.companyDirectory[0]) {
+    state.companyDirectory[0].phone = b.phone;
+    state.companyDirectory[0].email = b.email;
+    state.companyDirectory[0].city = b.city;
+  }
+  saveState(true);
+  renderPanel();
+};
+
+window.emitEcosystemEvent = (targetApp) => {
+  const payload = {
+    event_type: targetApp === 'ruroswift' ? 'doc_pickup_requested' : 'commercial_tenant_onboarded',
+    source_app: 'bhuvetra_os_v40',
+    org_id: 'ORG-01',
+    ref_id: state.leads?.[0]?.id || 'BV-REF',
+    timestamp: new Date().toISOString()
+  };
+  queueWebhookAlert(payload.event_type, payload.ref_id, targetApp);
+};
+
+const _v39RenderPanel = renderPanel;
+renderPanel = function() {
+  _v39RenderPanel();
+  if (!content) return;
+  const meta = PANELS.find(p => p.id === state.currentPanel) || PANELS[0];
+  if (!isPanelUnlocked(meta.id)) return;
+
+  if (meta.id === 'superadmin') {
+    if (!document.getElementById('bvV40AuthCard')) {
+      const sessInfo = supaAuthSession
+        ? `Authenticated: <strong>${supaAuthSession.email}</strong> (UID: <code>${supaAuthSession.user_id || 'N/A'}</code>)`
+        : 'Currently using PIN/Snapshot mode (Optional until RLS is switched to authenticated).';
+      content.insertAdjacentHTML('beforeend', `<div id="bvV40AuthCard" class="card" style="margin-top:14px;">
+        <h3>🔐 v40 Supabase Auth (Email/Password) &amp; Official Brand Profile</h3>
+        <div class="result-box">${sessInfo}</div>
+        <div class="input-row">
+          <input id="bvAuthEmail" placeholder="Admin Email" value="${supaAuthSession?.email || ''}" />
+          <input id="bvAuthPass" type="password" placeholder="Password" />
+          <button class="btn btn-primary" onclick="signInSupabaseEmail()">Sign In</button>
+          ${supaAuthSession ? `<button class="btn btn-navy" onclick="signOutSupabaseEmail()">Sign Out</button>` : ''}
+        </div>
+        <div id="bvAuthStatus" style="font-size:0.8rem;color:#0E9F6E;margin-top:6px;"></div>
+        <div class="result-box" style="margin-top:10px;">
+          <strong>${state.brandProfile.orgName}</strong> • 📞 ${state.brandProfile.phone} • ✉️ ${state.brandProfile.email}<br>
+          <small>${state.brandProfile.city}</small>
+        </div>
+        <div class="input-row">
+          <button class="btn btn-gold" onclick="editBrandProfile()">✏️ Edit Official Contact &amp; Brand</button>
+          <button class="btn btn-navy" onclick="emitEcosystemEvent('ruroswift')">🚚 RuroSwift Event</button>
+          <button class="btn btn-navy" onclick="emitEcosystemEvent('stamprivo')">🏪 Stamprivo Event</button>
+        </div>
+        <div style="margin-top:10px;">
+          <strong>Webhook / Automation Queue (${(state.webhookQueue || []).length}):</strong>
+          ${(state.webhookQueue || []).slice(0, 6).map(w => `<div class="list-row"><strong>${w.eventType}</strong> • ${w.refId} • ${w.targetChannel} <span class="badge badge-navy">${w.status}</span></div>`).join('')}
+        </div>
+      </div>`);
+    }
+  }
+};
