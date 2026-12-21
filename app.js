@@ -3106,3 +3106,303 @@ renderPanel = function() {
     }
   }
 };
+
+// =====================================================================
+// BhuVetra OS v41 — Working Header Auto-Locate (GPS + Reverse Geocode)
+// Wires #geoDetectBtn with navigator.geolocation, saves coordinates in
+// state.locationFilter, updates header button text & UI badge.
+// =====================================================================
+
+window.runAutoLocate = () => {
+  const btn = document.getElementById('geoDetectBtn');
+  if (!navigator.geolocation) {
+    return alert('ఈ బ్రౌజర్‌లో GPS Auto-Locate అందుబాటులో లేదు.');
+  }
+  if (btn) btn.textContent = '⏳ Locating...';
+  navigator.geolocation.getCurrentPosition(
+    async (pos) => {
+      const lat = Number(pos.coords.latitude.toFixed(5));
+      const lng = Number(pos.coords.longitude.toFixed(5));
+      state.locationFilter = state.locationFilter || {};
+      state.locationFilter.lat = lat;
+      state.locationFilter.lng = lng;
+      state.locationFilter.detectedAt = new Date().toLocaleTimeString('en-IN');
+
+      // Optional best-effort reverse geocode via OpenStreetMap Nominatim
+      try {
+        const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}`);
+        if (res.ok) {
+          const geo = await res.json();
+          const addr = geo.address || {};
+          if (addr.state) state.locationFilter.state = addr.state;
+          if (addr.state_district || addr.county || addr.city) {
+            state.locationFilter.district = addr.state_district || addr.county || addr.city;
+          }
+          if (addr.suburb || addr.town || addr.village) {
+            state.locationFilter.village = addr.suburb || addr.town || addr.village;
+          }
+          if (addr.postcode) state.locationFilter.pincode = addr.postcode;
+        }
+      } catch (_) {}
+
+      saveState(false);
+      if (btn) {
+        const shortLoc = state.locationFilter.village || state.locationFilter.district || `${lat}, ${lng}`;
+        btn.textContent = `📍 ${shortLoc}`;
+        btn.title = `GPS: ${lat}, ${lng} (${state.locationFilter.detectedAt})`;
+      }
+      renderPanel();
+      alert(`Auto-Locate పూర్తయింది!\nLocation: ${state.locationFilter.village || ''}, ${state.locationFilter.district || ''}, ${state.locationFilter.state || ''}\nGPS: ${lat}, ${lng}`);
+    },
+    (err) => {
+      if (btn) btn.textContent = '📍 Auto-Locate';
+      let msg = 'లొకేషన్ పొందలేకపోయాం.';
+      if (err && err.code === 1) {
+        msg = 'Location permission బ్లాక్ అయి ఉంది. Chrome Site settings → Location → Allow చేసి మళ్లీ ప్రయత్నించండి.';
+      } else if (err && err.code === 2) {
+        msg = 'GPS సిగ్నల్ అందుబాటులో లేదు. మొబైల్ Location (GPS) ఆన్ చేయండి.';
+      } else if (err && err.code === 3) {
+        msg = 'లొకేషన్ టైమ్‌అవుట్ అయింది. మళ్లీ ప్రయత్నించండి.';
+      }
+      alert(msg);
+    },
+    { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
+  );
+};
+
+function wireGeoDetectBtn() {
+  const btn = document.getElementById('geoDetectBtn');
+  if (!btn || btn.dataset.v41Wired === '1') return;
+  btn.dataset.v41Wired = '1';
+  btn.addEventListener('click', window.runAutoLocate);
+  if (state.locationFilter && state.locationFilter.lat && state.locationFilter.lng) {
+    const shortLoc = state.locationFilter.village || state.locationFilter.district || 'Located';
+    btn.textContent = `📍 ${shortLoc}`;
+    btn.title = `GPS: ${state.locationFilter.lat}, ${state.locationFilter.lng}`;
+  }
+}
+
+wireGeoDetectBtn();
+document.addEventListener('DOMContentLoaded', wireGeoDetectBtn);
+
+const _v40RenderPanel = renderPanel;
+renderPanel = function() {
+  _v40RenderPanel();
+  wireGeoDetectBtn();
+};
+
+// =====================================================================
+// BhuVetra OS v42 — Launch Pro Pack:
+// 1. Instant Search Bar for Universal Properties
+// 2. One-Click Printable Property Brochure PDF
+// 3. Official Contact Pre-Wired (+91 7013094050)
+// 4. Quick Share Link for Any Property
+// =====================================================================
+
+if (state.brandProfile && (!state.brandProfile.phone || state.brandProfile.phone.includes('90000'))) {
+  state.brandProfile.phone = '+91 7013094050';
+}
+if (Array.isArray(state.companyDirectory)) {
+  state.companyDirectory.forEach(c => {
+    if (!c.phone || c.phone.includes('90000')) c.phone = '+91 7013094050';
+  });
+}
+
+window.bvPrintPropertyBrochure = (propId) => {
+  const p = (state.universalProps || []).find(x => x.id === propId);
+  if (!p) return;
+  const brand = state.brandProfile || { orgName: 'BhuVetra OS', phone: '+91 7013094050', email: 'support@bhuvetra.in' };
+  const w = window.open('', '_blank', 'width=720,height=860');
+  w.document.write(`<!DOCTYPE html><html><head><title>${p.title} — BhuVetra Brochure</title>
+    <style>body{font-family:Arial,sans-serif;padding:28px;color:#0F2A44;}
+    .box{border:2px solid #0F2A44;border-radius:12px;padding:22px;}
+    .badge{display:inline-block;background:#DCFCE7;color:#166534;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:bold;}
+    .price{font-size:24px;color:#0E9F6E;font-weight:bold;margin:10px 0;}
+    </style></head><body>
+    <div class="box">
+      <span class="badge">${p.status} • ${String(p.cat).toUpperCase()}</span>
+      <h1 style="margin:10px 0 4px;">${p.title}</h1>
+      <p style="color:#475569;margin:0;">📍 ${p.loc} • 📐 ${p.area}</p>
+      <div class="price">${p.price}</div>
+      <p><strong>Highlights:</strong> ${p.tag}</p>
+      <p><strong>Property ID:</strong> ${p.id}</p>
+      <hr style="margin:18px 0;border:none;border-top:1px solid #cbd5e1;" />
+      <p><strong>For Site Visit / Live Video Tour:</strong><br/>
+      ${brand.orgName} • 📞 ${brand.phone} • ✉️ ${brand.email}</p>
+      <p style="font-size:12px;color:#64748B;margin-top:12px;">
+        Note: Verify original link documents, 30-Yr EC &amp; RERA status before final registration. Powered by Lokanadh Digital Services.
+      </p>
+    </div></body></html>`);
+  w.document.close();
+  w.print();
+};
+
+const _v41RenderUniversalPropsHtml = window.renderUniversalPropsHtml;
+window.renderUniversalPropsHtml = (allowAdd = false) => {
+  const q = (state.propSearchQuery || '').toLowerCase();
+  const activeCat = state.propCatFilter || 'all';
+  const filtered = (state.universalProps || []).filter(x => {
+    const catOk = activeCat === 'all' || x.cat === activeCat;
+    const textOk = !q || `${x.title} ${x.loc} ${x.price} ${x.tag} ${x.cat}`.toLowerCase().includes(q);
+    return catOk && textOk;
+  });
+
+  const pills = PROP_CATEGORIES.map(c =>
+    `<button class="btn ${activeCat === c.id ? 'btn-navy' : 'btn-gold'}" style="padding:5px 10px;font-size:0.78rem;" onclick="setPropCatFilter('${c.id}')">${c.label}</button>`
+  ).join('');
+
+  const rows = filtered.length
+    ? filtered.map(p => {
+        const catObj = PROP_CATEGORIES.find(c => c.id === p.cat) || { label: p.cat };
+        const waText = encodeURIComponent(`నమస్కారం! BhuVetra లోని ఈ ప్రాపర్టీ వివరాలు కావాలి: ${p.title} (${p.loc}, ${p.area}, ${p.price}) [ID: ${p.id}]`);
+        return `<div class="list-row">
+          <strong>${p.title}</strong> <span class="badge badge-navy">${catObj.label}</span> <span class="badge badge-green">${p.status}</span><br>
+          <small>📍 ${p.loc} • 📐 ${p.area} • 💰 <strong>${p.price}</strong> • ${p.tag}</small>
+          <div class="input-row" style="margin-top:6px;">
+            <button class="btn btn-primary" style="padding:5px 10px;font-size:0.78rem;" onclick="enquireUniversalProperty('${p.id}')">📩 Enquiry</button>
+            <a class="btn btn-gold" style="text-decoration:none;padding:5px 10px;font-size:0.78rem;display:inline-flex;align-items:center;" href="https://wa.me/917013094050?text=${waText}" target="_blank" rel="noopener">💬 WhatsApp</a>
+            <button class="btn btn-navy" style="padding:5px 10px;font-size:0.78rem;" onclick="bvPrintPropertyBrochure('${p.id}')">🖨️ Brochure</button>
+          </div>
+        </div>`;
+      }).join('')
+    : '<div class="list-row"><small>ఈ సెర్చ్ / క్యాటగిరీలో ప్రాపర్టీలు లేవు.</small></div>';
+
+  const addForm = allowAdd ? `
+    <div style="border-top:1px solid #E2E8F0;padding-top:10px;margin-top:10px;">
+      <strong style="font-size:0.86rem;color:#0F2A44;">+ Add Any Property Type</strong>
+      <div class="input-row">
+        <select id="upCat">${PROP_CATEGORIES.filter(c => c.id !== 'all').map(c => `<option value="${c.id}">${c.label}</option>`).join('')}</select>
+        <input id="upTitle" placeholder="Property Title (e.g. 3BHK Flat / Shop / Farm Land)" />
+      </div>
+      <div class="input-row">
+        <input id="upLoc" placeholder="Location" />
+        <input id="upArea" placeholder="Area (Sq.Ft / Sq.Yd / Acres)" />
+      </div>
+      <div class="input-row">
+        <input id="upPrice" placeholder="Price or Monthly Rent (e.g. ₹65L or ₹15k/mo)" />
+        <input id="upTag" placeholder="Highlight (e.g. RERA, Ready, Corner)" />
+        <button class="btn btn-primary" onclick="addUniversalProperty()">+ Add</button>
+      </div>
+    </div>` : '';
+
+  return `<div id="bvUniversalPropsCard" class="card" style="margin-top:14px;">
+    <h3>🏘️ Universal Property Marketplace (${filtered.length})</h3>
+    <div class="input-row" style="margin-bottom:8px;">
+      <input value="${state.propSearchQuery || ''}" placeholder="🔍 Search location, 3BHK, Villa, Farm Land, Rent..." oninput="setPropSearchQuery(this.value)" />
+    </div>
+    <div class="input-row" style="margin-bottom:8px;">${pills}</div>
+    ${rows}
+    ${addForm}
+  </div>`;
+};
+
+// =====================================================================
+// BhuVetra OS v43 — Final Field Polish:
+// 1. Lead Status Filter (Telecaller & Advisor)
+// 2. GPS / District Quick Match Banner (Buyer)
+// 3. Universal Property Compare (up to 3 items)
+// 4. Launch Readiness Checklist (Super Admin)
+// =====================================================================
+
+if (!state.leadFilter) state.leadFilter = 'all';
+if (!Array.isArray(state.universalCompareIds)) state.universalCompareIds = ['PR-101', 'PR-102'];
+
+window.setLeadFilter = (f) => {
+  state.leadFilter = f;
+  saveState(false);
+  renderPanel();
+};
+
+window.toggleUniversalCompare = (id) => {
+  const idx = state.universalCompareIds.indexOf(id);
+  if (idx >= 0) state.universalCompareIds.splice(idx, 1);
+  else if (state.universalCompareIds.length < 3) state.universalCompareIds.push(id);
+  else alert('ఒకేసారి గరిష్టంగా 3 ప్రాపర్టీలను మాత్రమే పోల్చవచ్చు.');
+  saveState(false);
+  renderPanel();
+};
+
+window.bvRenderReadinessChecklistHtml = () => {
+  const hasGeo = Boolean(state.locationFilter?.lat && state.locationFilter?.lng);
+  const hasSync = Boolean(state.lastCloudSync);
+  const hasAuth = Boolean(typeof supaAuthSession !== 'undefined' && supaAuthSession?.access_token);
+  const phoneOk = Boolean(state.brandProfile?.phone && !state.brandProfile.phone.includes('90000'));
+  const propCount = (state.universalProps || []).length;
+  const leadCount = (state.leads || []).length;
+
+  const checks = [
+    [phoneOk, 'Official Contact Phone Configured', state.brandProfile?.phone || 'Pending'],
+    [hasGeo, 'GPS Auto-Locate Coordinates Saved', hasGeo ? `${state.locationFilter.lat}, ${state.locationFilter.lng}` : 'Tap Auto-Locate'],
+    [hasSync, 'Cloud Snapshot Synced', state.lastCloudSync || 'Push Pending'],
+    [hasAuth, 'Supabase Auth Session (Optional for PIN mode)', hasAuth ? supaAuthSession.email : 'PIN/Snapshot Active'],
+    [propCount >= 7, 'Universal Properties Catalog Ready', `${propCount} listings`],
+    [leadCount >= 1, 'Leads / Enquiries Pipeline Active', `${leadCount} leads`]
+  ];
+
+  return `<div id="bvV43ReadinessCard" class="card" style="margin-top:14px;">
+    <h3>🚀 Launch Readiness Checklist (v43)</h3>
+    ${checks.map(([ok, label, meta]) => `
+      <div class="list-row">
+        <span class="badge ${ok ? 'badge-green' : 'badge-gold'}">${ok ? '✓ READY' : 'CHECK'}</span>
+        <strong>${label}</strong> — <small>${meta}</small>
+      </div>
+    `).join('')}
+  </div>`;
+};
+
+const _v42RenderPanel = renderPanel;
+renderPanel = function() {
+  _v42RenderPanel();
+  if (!content) return;
+  const meta = PANELS.find(p => p.id === state.currentPanel) || PANELS[0];
+  if (!isPanelUnlocked(meta.id)) return;
+
+  if (meta.id === 'buyer') {
+    const loc = state.locationFilter || {};
+    if (!document.getElementById('bvV43GeoBanner')) {
+      content.insertAdjacentHTML('afterbegin', `<div id="bvV43GeoBanner" class="session-bar" style="border-left:4px solid #0E9F6E;">
+        <div>📍 <strong>Active Zone:</strong> ${loc.village || 'Autonagar'}, ${loc.district || 'Visakhapatnam'}, ${loc.state || 'Andhra Pradesh'} ${loc.pincode ? `(${loc.pincode})` : ''}</div>
+        <div>${loc.lat && loc.lng ? `<span class="badge badge-green">GPS ${loc.lat}, ${loc.lng}</span>` : `<button class="btn btn-primary" style="padding:4px 10px;font-size:0.78rem;" onclick="runAutoLocate()">Detect GPS</button>`}</div>
+      </div>`);
+    }
+
+    if (!document.getElementById('bvV43UniversalCompare')) {
+      const items = (state.universalProps || []).filter(p => state.universalCompareIds.includes(p.id)).slice(0, 3);
+      const btns = (state.universalProps || []).slice(0, 8).map(p => {
+        const active = state.universalCompareIds.includes(p.id);
+        return `<button class="btn ${active ? 'btn-navy' : 'btn-gold'}" style="padding:4px 8px;font-size:0.75rem;" onclick="toggleUniversalCompare('${p.id}')">${active ? '✓ ' : '+ '}${p.id}</button>`;
+      }).join('');
+      content.insertAdjacentHTML('beforeend', `<div id="bvV43UniversalCompare" class="card" style="margin-top:14px;">
+        <h3>📊 Multi-Category Property Compare (Up to 3)</h3>
+        <div class="input-row" style="margin-bottom:8px;">${btns}</div>
+        <div class="grid">
+          ${items.map(p => `<div class="list-row" style="border:1px solid #E2E8F0;border-radius:10px;padding:10px;">
+            <strong>${p.title}</strong><br><small>${p.cat} • ${p.loc}</small><br>
+            <strong>${p.price}</strong> • <small>${p.area}</small>
+          </div>`).join('')}
+        </div>
+      </div>`);
+    }
+  }
+
+  if (meta.id === 'advisor' || meta.id === 'telecaller') {
+    if (!document.getElementById('bvV43LeadFilterBar')) {
+      const f = state.leadFilter || 'all';
+      const list = (state.leads || []).filter(l => {
+        if (f === 'all') return true;
+        return String(l.status || '').toLowerCase().includes(f);
+      });
+      content.insertAdjacentHTML('beforeend', `<div id="bvV43LeadFilterBar" class="card" style="margin-top:14px;">
+        <h3>🔎 Lead Pipeline Filter (${list.length})</h3>
+        <div class="input-row" style="margin-bottom:8px;">
+          ${['all','hot','locked','enquiry','escalated'].map(k => `<button class="btn ${f===k?'btn-navy':'btn-gold'}" style="padding:4px 10px;font-size:0.78rem;" onclick="setLeadFilter('${k}')">${k.toUpperCase()}</button>`).join('')}
+        </div>
+        ${list.length ? list.map(l => `<div class="list-row"><strong>${l.name}</strong> (${l.phone}) • <span class="badge badge-gold">${l.status}</span> • SLA ${l.slaMinutes ?? 10}m</div>`).join('') : '<div class="list-row"><small>ఈ ఫిల్టర్‌లో లీడ్స్ లేవు.</small></div>'}
+      </div>`);
+    }
+  }
+
+  if (meta.id === 'superadmin' && !document.getElementById('bvV43ReadinessCard')) {
+    content.insertAdjacentHTML('beforeend', window.bvRenderReadinessChecklistHtml());
+  }
+};
