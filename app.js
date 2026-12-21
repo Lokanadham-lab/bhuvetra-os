@@ -3844,3 +3844,112 @@ setTimeout(() => {
   }
   setTimeout(fixAnchors, 180);
 })();
+
+// =====================================================================
+// BhuVetra OS v46 — 15-Feature Core Client Pack & Super Admin Hub
+// =====================================================================
+state.kycProfiles = Array.isArray(state.kycProfiles) && state.kycProfiles.length ? state.kycProfiles : [
+  { id: 'KYC-01', partyType: 'AGENT_CP', name: 'CP-01 Verified Desk', phone: '+91 7013094050', reraId: 'APRERA-CP-01', status: 'VERIFIED' }
+];
+state.auditTrail = Array.isArray(state.auditTrail) ? state.auditTrail : [];
+state.waQueue = Array.isArray(state.waQueue) ? state.waQueue : [];
+
+window.bvRecordAudit = (entityType, entityId, action, meta = {}) => {
+  state.auditTrail.unshift({
+    id: 'AUD-' + Date.now(),
+    actor: (typeof supaAuthSession !== 'undefined' && supaAuthSession?.email) || authState.activeRoleSession?.user || 'guest',
+    role: authState.activeRoleSession?.panelId || 'buyer',
+    entityType, entityId, action, meta,
+    at: new Date().toISOString()
+  });
+  state.auditTrail = state.auditTrail.slice(0, 200);
+  saveState(false);
+};
+
+window.bvCheckDuplicateProperty = (district, surveyNo, phone) => {
+  const normSy = String(surveyNo || '').trim().toLowerCase();
+  const normPh = String(phone || '').replace(/\D/g, '').slice(-10);
+  const dupProp = Boolean(normSy && (state.universalProps || []).some(p =>
+    String(p.loc || '').toLowerCase().includes(String(district || '').toLowerCase()) &&
+    String(p.tag || '').toLowerCase().includes(normSy)
+  ));
+  const dupLead = Boolean(normPh && (state.leads || []).some(l =>
+    String(l.phone || '').replace(/\D/g, '').endsWith(normPh)
+  ));
+  return { dupProp, dupLead };
+};
+
+window.bvAutoAssignAgent = (district = '') => {
+  const agents = (state.kycProfiles || []).filter(k => k.partyType === 'AGENT_CP' && k.status === 'VERIFIED');
+  if (!agents.length) return 'UNASSIGNED_KYC_PENDING';
+  const idx = (state.leads || []).length % agents.length;
+  return `${agents[idx].name} (${district || 'ORG-01'})`;
+};
+
+window.bvQueueWhatsAppNotify = (templateName, phone = '917013094050', payload = {}) => {
+  state.waQueue.unshift({
+    id: 'WA-' + String(Date.now()).slice(-5),
+    templateName, phone, payload,
+    status: 'QUEUED',
+    at: new Date().toLocaleString('en-IN')
+  });
+  bvRecordAudit('whatsapp_notification', phone, templateName, payload);
+};
+
+window.bvGetAdminAnalytics = () => ({
+  totalProperties: (state.universalProps || []).length,
+  totalLeads: (state.leads || []).length,
+  openDisputes: (state.disputes || []).filter(d => d.status !== 'Resolved').length,
+  verifiedKyc: (state.kycProfiles || []).filter(k => k.status === 'VERIFIED').length,
+  fraudAlerts: (state.fraudFlags || []).length,
+  queuedWa: (state.waQueue || []).length
+});
+
+window.bvAddKycProfile = () => {
+  const partyType = document.getElementById('kycType')?.value || 'AGENT_CP';
+  const name = (document.getElementById('kycName')?.value || '').trim();
+  const phone = (document.getElementById('kycPhone')?.value || '').trim();
+  const reraId = (document.getElementById('kycRera')?.value || '').trim();
+  if (!name || !phone) return alert('Name and phone are required.');
+  const rec = { id: 'KYC-' + String(Date.now()).slice(-4), partyType, name, phone, reraId, status: 'VERIFIED' };
+  state.kycProfiles.unshift(rec);
+  bvRecordAudit('kyc_profiles', rec.id, 'KYC_VERIFIED', { partyType, reraId });
+  saveState(true);
+  renderPanel();
+};
+
+window.renderV46HubHtml = () => {
+  const k = window.bvGetAdminAnalytics();
+  return `<div id="bvV46HubCard" class="card" style="margin-top:14px;border-left:4px solid #0F2A44;">
+    <h3>📊 v46 Admin Analytics, KYC &amp; Audit Hub</h3>
+    <div class="input-row" style="margin-bottom:8px;">
+      <span class="badge badge-navy">Props: ${k.totalProperties}</span>
+      <span class="badge badge-green">KYC Verified: ${k.verifiedKyc}</span>
+      <span class="badge badge-gold">Leads: ${k.totalLeads}</span>
+      <span class="badge badge-red">Open Disputes: ${k.openDisputes}</span>
+      <span class="badge badge-navy">WA Queue: ${k.queuedWa}</span>
+    </div>
+    <div class="input-row">
+      <select id="kycType">
+        <option value="AGENT_CP">Agent / CP</option>
+        <option value="BUYER">Buyer</option>
+        <option value="SELLER">Seller</option>
+      </select>
+      <input id="kycName" placeholder="Full Name" />
+      <input id="kycPhone" placeholder="Phone (+91...)" />
+      <input id="kycRera" placeholder="RERA / ID (optional)" />
+      <button class="btn btn-primary" onclick="bvAddKycProfile()">+ Verify KYC</button>
+    </div>
+    ${(state.kycProfiles || []).slice(0, 5).map(p => `<div class="list-row"><strong>${p.name}</strong> (${p.partyType}) • ${p.phone} <span class="badge badge-green">${p.status}</span></div>`).join('')}
+  </div>`;
+};
+
+const _v453RenderPanel = renderPanel;
+renderPanel = function() {
+  _v453RenderPanel();
+  if (!content) return;
+  const meta = PANELS.find(p => p.id === state.currentPanel) || PANELS[0];
+  if (meta.id === 'superadmin' && isPanelUnlocked('superadmin') && !document.getElementById('bvV46HubCard')) {
+    content.insertAdjacentHTML('beforeend', window.renderV46HubHtml());
+  }
+};
