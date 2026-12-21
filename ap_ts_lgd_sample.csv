@@ -1,0 +1,6 @@
+parent_id,node_type,lgd_code,pincode,name_en,is_active
+101,sub_district,AP-M-5821,530026,Gajuwaka,true
+102,sub_district,AP-M-5794,532426,Saravakota,true
+201,sub_district,TS-M-0001,500001,Hyderabad Central,true
+101,ward,AP-W-530026-68,530026,Ward 68 - Autonagar,true
+201,ward,TS-W-500034-95,500034,Ward 95 - Banjara Hills,true

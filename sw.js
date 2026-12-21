@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bhuvetra-os-v55-complete-20261221';
+const CACHE_NAME = 'bhuvetra-os-v56-complete-20261221';
 const ASSETS = [
   './',
   './index.html',
@@ -8,6 +8,7 @@ const ASSETS = [
   './glossary.json',
   './lgd_india_full.json',
   './bhuvetra_v53_geo_nodes_seed.sql',
+  './bhuvetra_v55_geo_nodes_seed.sql',
   './india_units_and_terms.json',
   './favicon-32.png',
   './icon-192.png',
