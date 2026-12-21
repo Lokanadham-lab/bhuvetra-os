@@ -1698,3 +1698,71 @@ renderPanel = function() {
     </div>`);
   }
 };
+
+// =====================================================================
+// BhuVetra OS v31 — Guaranteed Owner Venture Media Render Fix
+// Ensures Venture Details Image & Video Upload card always renders
+// inside 2. Owner / JV even after snapshot pull or wrapper chains.
+// =====================================================================
+
+window.renderOwnerVentureMediaHtml = () => {
+  if (!Array.isArray(state.ventureMedia) || !state.ventureMedia.length) {
+    state.ventureMedia = [
+      {
+        id: 'VM-01',
+        venture: 'Green Valley Phase 1',
+        location: 'Autonagar, Visakhapatnam',
+        mediaType: 'link',
+        url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+        caption: 'Sample Venture Walkthrough Link',
+        date: '2026-12-21'
+      }
+    ];
+  }
+  const cards = state.ventureMedia.map(m => {
+    let preview = `<a href="${m.url}" target="_blank" rel="noopener" style="color:#0E9F6E;font-weight:600;">🔗 Open Media / Video Link</a>`;
+    if (m.mediaType === 'image') {
+      preview = `<img src="${m.url}" alt="${m.caption}" style="width:100%;max-height:180px;object-fit:cover;border-radius:8px;margin-top:6px;" />`;
+    } else if (m.mediaType === 'video') {
+      preview = `<video src="${m.url}" controls style="width:100%;max-height:200px;border-radius:8px;margin-top:6px;"></video>`;
+    }
+    return `<div class="list-row"><strong>${m.venture}</strong> • ${m.location} <span class="badge badge-navy">${String(m.mediaType || 'link').toUpperCase()}</span><br><small>${m.caption} (${m.date})</small>${preview}</div>`;
+  }).join('');
+
+  return `<div id="bvOwnerMediaCard" class="card" style="margin-top:14px;">
+    <h3>🖼️ Venture Details — Image &amp; Video Upload</h3>
+    <p style="font-size:0.83rem;color:#64748B;margin-bottom:8px;">ఫోటో/వీడియోను నేరుగా <code>venture-media</code> (Supabase Storage) లో అప్‌లోడ్ చేయండి లేదా YouTube / Google Drive లింక్ ఇవ్వండి.</p>
+    <div class="input-row">
+      <input id="vmVenture" placeholder="Venture Name (e.g. Green Valley Phase 2)" />
+      <input id="vmLocation" placeholder="Location (e.g. Gajuwaka, Vizag)" />
+    </div>
+    <div class="input-row">
+      <input id="vmCaption" placeholder="Short details / highlight note" />
+      <input id="vmExtUrl" placeholder="YouTube / Google Drive / Image URL (optional)" />
+    </div>
+    <div class="input-row">
+      <input id="vmFile" type="file" accept="image/*,video/*" />
+      <button class="btn btn-primary" onclick="uploadVentureMedia()">⬆️ Upload Media</button>
+    </div>
+    <div id="vmStatus" style="font-size:0.8rem;color:#0E9F6E;margin-top:6px;"></div>
+    <div style="margin-top:10px;">${cards}</div>
+  </div>`;
+};
+
+function ensureOwnerMediaCard() {
+  if (!content) return;
+  const meta = PANELS.find(p => p.id === state.currentPanel) || PANELS[0];
+  if (meta.id !== 'owner' || !isPanelUnlocked('owner')) return;
+  if (!document.getElementById('bvOwnerMediaCard')) {
+    content.insertAdjacentHTML('beforeend', window.renderOwnerVentureMediaHtml());
+  }
+}
+
+const _v30RenderPanel = renderPanel;
+renderPanel = function() {
+  _v30RenderPanel();
+  ensureOwnerMediaCard();
+};
+
+// Also run once after initial load & on hash/click safety
+setTimeout(ensureOwnerMediaCard, 120);
