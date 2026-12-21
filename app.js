@@ -3769,3 +3769,58 @@ renderPanel = function() {
     </div>`);
   }
 };
+
+// =====================================================================
+// BhuVetra OS v45.2 — Guaranteed Top-of-Panel Supabase Auth JWT Card
+// Ensures Email/Password Auth login is always visible in 9. Super Admin OS
+// and cleanly refreshes AUTH JWT ACTIVE + Sync actions.
+// =====================================================================
+window.renderSupaAuthTopCardHtml = () => {
+  const active = (typeof supaAuthSession !== 'undefined' && supaAuthSession?.access_token);
+  const emailVal = (typeof supaAuthSession !== 'undefined' && supaAuthSession?.email)
+    ? supaAuthSession.email
+    : 'lokanadham505@gmail.com';
+  const uidVal = (typeof supaAuthSession !== 'undefined' && supaAuthSession?.user_id)
+    ? supaAuthSession.user_id
+    : 'd021b6d2-04e1-40cf-8070-a65cc0f2c47c';
+
+  const statusBadge = active
+    ? `<span class="badge badge-green">AUTH JWT ACTIVE</span> <strong>${emailVal}</strong> <small>(UID: <code>${uidVal}</code>)</small>`
+    : `<span class="badge badge-gold">ANON MODE</span> Sign in with your Supabase Auth account to activate JWT RLS.`;
+
+  return `<div id="bvV452AuthTopCard" class="card" style="margin-bottom:14px;border-left:4px solid #0E9F6E;">
+    <h3>🔐 Supabase Auth JWT Login (v45.2)</h3>
+    <div class="result-box" style="margin-bottom:10px;">${statusBadge}</div>
+    <div class="input-row">
+      <input id="bvAuthEmail" type="email" placeholder="Admin Email" value="${emailVal}" />
+      <input id="bvAuthPass" type="password" placeholder="Supabase Auth Password" />
+      <button class="btn btn-primary" onclick="signInSupabaseEmail()">🔑 Sign In (JWT)</button>
+      ${active ? `<button class="btn btn-navy" onclick="signOutSupabaseEmail()">Sign Out</button>` : ''}
+    </div>
+    <div class="input-row" style="margin-top:8px;">
+      <button class="btn btn-navy" onclick="pushStateToCloud(true)">☁️ Push Snapshot</button>
+      <button class="btn btn-navy" onclick="pullStateFromCloud(true)">⬇️ Pull Snapshot</button>
+      <button class="btn btn-gold" onclick="pushAllRelational(true)">⬆️ Push All Tables</button>
+      <button class="btn btn-navy" onclick="pullRelationalTables(true)">⬇️ Pull All Tables</button>
+    </div>
+    <div id="bvAuthStatus" style="font-size:0.82rem;color:#0E9F6E;margin-top:6px;"></div>
+  </div>`;
+};
+
+const _v451RenderPanel = renderPanel;
+renderPanel = function() {
+  _v451RenderPanel();
+  if (!content) return;
+  const meta = PANELS.find(p => p.id === state.currentPanel) || PANELS[0];
+  if (meta.id === 'superadmin' && isPanelUnlocked('superadmin')) {
+    const existing = document.getElementById('bvV452AuthTopCard');
+    if (existing) existing.remove();
+    content.insertAdjacentHTML('afterbegin', window.renderSupaAuthTopCardHtml());
+  }
+};
+
+setTimeout(() => {
+  if (state.currentPanel === 'superadmin' && isPanelUnlocked('superadmin')) {
+    renderPanel();
+  }
+}, 120);
