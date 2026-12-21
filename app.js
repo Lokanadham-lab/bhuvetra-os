@@ -257,7 +257,11 @@ window.pushStateToCloud = async (manual = false) => {
     if (manual) alert('Synced to Supabase Cloud!');
     return true;
   }
-  if (manual) alert('Cloud sync failed: ' + res.status);
+  if (manual) {
+    let detail = '';
+    try { detail = await res.text(); } catch (_) {}
+    alert('Cloud sync failed: ' + res.status + (detail ? ' - ' + detail.slice(0, 180) : ''));
+  }
   return false;
 };
 window.pullStateFromCloud = async (manual = false) => {
@@ -493,4 +497,3 @@ window.saveCloud = async () => { saveSupabaseConfig(document.getElementById('saU
 if (langSelect) langSelect.addEventListener('change', (e) => { state.lang = e.target.value; saveState(false); applyLanguage(); renderPanel(); });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(()=>{});
 applyLanguage(); updateCloudBadge(); renderNav(); renderPanel();
-pullStateFromCloud(false).catch(()=>{});
