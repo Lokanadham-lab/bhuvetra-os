@@ -145,14 +145,17 @@ function isPanelUnlocked(panelId) {
 }
 
 const DEFAULT_SUPABASE_URL = 'https://qhiitbiwqnvrslvbvica.supabase.co';
-const DEFAULT_SUPABASE_ANON_KEY = 'sb_publishable_9wFgzpyshxEkaRa97irssA_lnWAMVkE';
+const DEFAULT_SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFoaWl0Yml3cW52cnNsdmJ2aWNhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc4MTAwOTMsImV4cCI6MjExMzM4NjA5M30.lFYk8BMpLGfFmPCC8y2KQYIHvVdUn_uin3AqO6w_TAM';
 
 function getSupabaseConfig() {
   try {
     const s = JSON.parse(localStorage.getItem(SUPABASE_CONFIG_KEY) || '{}');
+    const storedUrl = (s.url || '').replace(/\/+$/, '');
+    const storedKey = (s.anonKey || '').trim();
+    const validKey = storedKey.startsWith('eyJ') ? storedKey : DEFAULT_SUPABASE_ANON_KEY;
     return {
-      url: (s.url || DEFAULT_SUPABASE_URL).replace(/\/+$/, ''),
-      anonKey: s.anonKey || DEFAULT_SUPABASE_ANON_KEY
+      url: storedUrl || DEFAULT_SUPABASE_URL,
+      anonKey: validKey
     };
   } catch (_) {
     return { url: DEFAULT_SUPABASE_URL, anonKey: DEFAULT_SUPABASE_ANON_KEY };
