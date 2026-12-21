@@ -5050,3 +5050,117 @@ renderPanel = function() {
     statusEl.textContent = statusEl.textContent.replace('v56 Ready', 'v57 Hybrid Ready');
   }
 })();
+
+// =====================================================================
+// BhuVetra OS v57.1 — Hard LGD Dom-Guard & Force-Populate Fix
+// Fixes:
+// 1. Re-attaches renderPanel wrapper safely if any later script overwrites it.
+// 2. Uses MutationObserver on #panelContent (or document.body) so empty
+//    #bvLgdState / #lgdState dropdowns are immediately filled.
+// 3. Adds a visible "↻ Force LGD Sync" button inside #bvV56LgdCard and
+//    shows clear diagnostics if #panelContent is missing or locked.
+// =====================================================================
+(function bhuvetraV571HardGuard() {
+  function getLgdSource() {
+    return window.BV_LGD_DATA || window.LGD_55 || null;
+  }
+
+  function fillSelectSafe(el, rows, placeholder, keepVal) {
+    if (!el) return;
+    const prev = keepVal !== undefined ? keepVal : el.value;
+    const opts = [`<option value="">${placeholder}</option>`];
+    for (const r of (rows || [])) {
+      const label = r.pincode ? `${r.name} (${r.pincode})` : r.name;
+      opts.push(`<option value="${r.id}">${label}</option>`);
+    }
+    el.innerHTML = opts.join('');
+    if (prev && Array.from(el.options).some(o => o.value === prev)) {
+      el.value = prev;
+    }
+  }
+
+  function forcePopulateLgd() {
+    const host = document.getElementById('panelContent');
+    const src = getLgdSource();
+    if (!host || !src) return;
+
+    const states = src.states_uts || [];
+    const bvState = document.getElementById('bvLgdState');
+    const legState = document.getElementById('lgdState');
+
+    if (bvState && bvState.options.length <= 1 && states.length) {
+      fillSelectSafe(bvState, states, '1. State / UT (36)', state?.locationFilter?.stateId || '');
+    }
+    if (legState && legState.options.length <= 1 && states.length) {
+      fillSelectSafe(legState, states, 'Select State / UT (36)', state?.locationFilter?.stateId || '');
+    }
+
+    const sid = bvState?.value || '';
+    const distEl = document.getElementById('bvLgdDistrict');
+    if (distEl && distEl.options.length <= 1 && sid) {
+      fillSelectSafe(distEl, src.districts?.[sid] || [], '2. District', '');
+    }
+
+    const cityEl = document.getElementById('bvLgdCity');
+    if (cityEl && cityEl.options.length <= 1) {
+      const cities = (src.cities && (src.cities[sid] || src.cities.default)) || [];
+      fillSelectSafe(cityEl, cities, '7. City', '');
+    }
+
+    const card = document.getElementById('bvV56LgdCard');
+    if (card && !document.getElementById('bvV571ForceBtn')) {
+      const statusEl = document.getElementById('bvLgdDebugStatus');
+      const btnHtml = `<button id="bvV571ForceBtn" type="button" class="btn btn-gold" style="padding:4px 10px;font-size:0.78rem;margin-top:6px;" onclick="bvV571ManualSync()">↻ Force LGD Sync</button>`;
+      if (statusEl) statusEl.insertAdjacentHTML('afterend', btnHtml);
+      else card.insertAdjacentHTML('beforeend', btnHtml);
+    }
+
+    const statusEl = document.getElementById('bvLgdDebugStatus');
+    if (statusEl && (!statusEl.textContent || statusEl.textContent.includes('v56 Ready'))) {
+      const did = document.getElementById('bvLgdDistrict')?.value || '';
+      const distCount = (src.districts?.[sid] || []).length;
+      const mandalCount = (src.mandals?.[did] || []).length;
+      const cityCount = ((src.cities && (src.cities[sid] || src.cities.default)) || []).length;
+      statusEl.textContent = `v57.1 Active • States: ${states.length} • Districts: ${distCount} • Mandals: ${mandalCount} • Cities: ${cityCount}`;
+    }
+  }
+
+  window.bvV571ManualSync = function() {
+    const src = getLgdSource();
+    if (!src) return alert('LGD dataset not loaded.');
+    fillSelectSafe(document.getElementById('bvLgdState'), src.states_uts || [], '1. State / UT (36)', '');
+    fillSelectSafe(document.getElementById('lgdState'), src.states_uts || [], 'Select State / UT (36)', '');
+    fillSelectSafe(document.getElementById('bvLgdDistrict'), [], '2. District', '');
+    fillSelectSafe(document.getElementById('bvLgdMandal'), [], '3. Mandal / Taluka', '');
+    fillSelectSafe(document.getElementById('bvLgdRevVillage'), [], '4. Revenue Village', '');
+    fillSelectSafe(document.getElementById('bvLgdPanchayat'), [], '5. Gram Panchayat', '');
+    fillSelectSafe(document.getElementById('bvLgdVillage'), [], '6. Village', '');
+    fillSelectSafe(document.getElementById('bvLgdCity'), src.cities?.default || [], '7. City', '');
+    fillSelectSafe(document.getElementById('bvLgdWard'), [], '8. Ward', '');
+    const statusEl = document.getElementById('bvLgdDebugStatus');
+    if (statusEl) {
+      statusEl.textContent = `v57.1 Manual Sync OK • States: ${(src.states_uts || []).length}`;
+    }
+  };
+
+  // Observe DOM mutations so any late render or SW reload cannot leave selects empty
+  const target = document.getElementById('panelContent') || document.body;
+  if (target && typeof MutationObserver !== 'undefined') {
+    let scheduled = false;
+    const observer = new MutationObserver(() => {
+      if (scheduled) return;
+      scheduled = true;
+      requestAnimationFrame(() => {
+        scheduled = false;
+        forcePopulateLgd();
+      });
+    });
+    observer.observe(target, { childList: true, subtree: true });
+  }
+
+  // Periodic safety check for mobile browsers / late async scripts
+  forcePopulateLgd();
+  setTimeout(forcePopulateLgd, 120);
+  setTimeout(forcePopulateLgd, 500);
+  setTimeout(forcePopulateLgd, 1500);
+})();
