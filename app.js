@@ -1984,7 +1984,7 @@ window.renderBuyerMarketplaceExtrasHtml = () => {
         </div>
         <div class="input-row">
           <button class="btn btn-primary" onclick="submitCallbackRequest()">📩 Request Callback</button>
-          <a class="btn btn-gold" style="text-decoration:none;display:inline-flex;align-items:center;" href="https://wa.me/?text=Hello%20BhuVetra%20Team%2C%20I%20would%20like%20details%20on%20verified%20plots." target="_blank" rel="noopener">💬 WhatsApp Support</a>
+          <a class="btn btn-gold" style="text-decoration:none;display:inline-flex;align-items:center;" href="https://wa.me/917013094050?text=Hello%20BhuVetra%20Team%2C%20I%20would%20like%20details%20on%20verified%20plots." target="_blank" rel="noopener">💬 WhatsApp Support</a>
         </div>
         <div class="list-row" style="margin-top:8px;border:none;">
           <small>Recent Callback Requests: <strong>${(state.callbackRequests || []).length}</strong></small>
@@ -3824,3 +3824,23 @@ setTimeout(() => {
     renderPanel();
   }
 }, 120);
+
+// =====================================================================
+// BhuVetra OS v45.3 — Direct WhatsApp Support (917013094050)
+// =====================================================================
+(function ensureDirectWhatsappSupport() {
+  const targetHref = 'https://wa.me/917013094050?text=Hello%20BhuVetra%20Team%2C%20I%20would%20like%20details%20on%20verified%20plots.';
+  const fixAnchors = () => {
+    document.querySelectorAll('a[href*="wa.me/?text="]').forEach(a => {
+      a.href = a.href.replace('https://wa.me/?text=', 'https://wa.me/917013094050?text=');
+    });
+  };
+  const _v452RenderPanel = typeof renderPanel === 'function' ? renderPanel : null;
+  if (_v452RenderPanel) {
+    renderPanel = function() {
+      _v452RenderPanel();
+      fixAnchors();
+    };
+  }
+  setTimeout(fixAnchors, 180);
+})();
