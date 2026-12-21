@@ -3953,3 +3953,57 @@ renderPanel = function() {
     content.insertAdjacentHTML('beforeend', window.renderV46HubHtml());
   }
 };
+
+// =====================================================================
+// BhuVetra OS v47 — UI Hygiene, Non-Blocking Duplicate Guard & Edge Hook
+// =====================================================================
+(function bhuvetraV47Polish() {
+  const _v46RenderPanel = typeof renderPanel === 'function' ? renderPanel : null;
+  if (_v46RenderPanel) {
+    renderPanel = function() {
+      _v46RenderPanel();
+      if (!content) return;
+      const meta = PANELS.find(p => p.id === state.currentPanel) || PANELS[0];
+      if (meta.id === 'superadmin' && isPanelUnlocked('superadmin')) {
+        // Hide legacy duplicate v40 auth card while keeping brand/webhook tools
+        const v40Card = document.getElementById('bvV40AuthCard');
+        if (v40Card) {
+          const authBox = v40Card.querySelector('.result-box');
+          const authRow = v40Card.querySelector('.input-row');
+          const authStatus = document.getElementById('bvAuthStatus');
+          if (authBox) authBox.style.display = 'none';
+          if (authRow) authRow.style.display = 'none';
+          if (authStatus) authStatus.style.display = 'none';
+        }
+      }
+    };
+  }
+
+  // Wrap addUniversalProperty to warn on duplicate survey_no without blocking
+  const _origAddProp = window.addUniversalProperty;
+  if (typeof _origAddProp === 'function') {
+    window.addUniversalProperty = function() {
+      const loc = (document.getElementById('upLoc')?.value || '').trim();
+      const tag = (document.getElementById('upTag')?.value || '').trim();
+      const match = (state.universalProps || []).find(p =>
+        tag && String(p.tag || '').toLowerCase().includes(tag.toLowerCase()) &&
+        loc && String(p.loc || '').toLowerCase().includes(loc.toLowerCase())
+      );
+      if (match) {
+        state.fraudFlags = Array.isArray(state.fraudFlags) ? state.fraudFlags : [];
+        state.fraudFlags.unshift({
+          id: 'FRD-' + String(Date.now()).slice(-4),
+          surveyNo: tag,
+          reason: `Possible duplicate in ${loc} (matches ${match.id})`,
+          risk: 'Medium',
+          status: 'Flagged'
+        });
+      }
+      _origAddProp();
+      if (typeof window.bvRecordAudit === 'function') {
+        const latest = state.universalProps?.[0];
+        if (latest) window.bvRecordAudit('properties', latest.id, 'PROPERTY_ADDED', { loc, tag });
+      }
+    };
+  }
+})();
