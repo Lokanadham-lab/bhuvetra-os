@@ -18,6 +18,7 @@
            onerror="this.style.display='none'" />
     </div>
     <div class="header-controls">
+      <button id="cloudStatusBtn" title="Cloud Sync Status" onclick="switchPanel('superadmin')">☁️ Cloud Sync</button>
       <button id="geoDetectBtn" title="Detect current GPS location">📍 Auto-Locate</button>
       <select id="langSelect">
         <option value="en">English</option>
@@ -30,14 +31,14 @@
   <main class="container">
     <section class="hero-card" style="display:flex;align-items:center;gap:16px;background:#fff;border:1px solid #E2E8F0;border-radius:14px;padding:14px 16px;margin-bottom:14px;flex-wrap:wrap;">
       <img src="./logo-vertical.png" alt="BhuVetra Primary Logo"
-           style="height:84px;width:auto;object-fit:contain;"
+           style="height:80px;width:auto;object-fit:contain;"
            onerror="this.style.display='none'" />
       <div style="flex:1;min-width:220px;">
         <h2 style="color:#0F2A44;font-size:1.05rem;margin-bottom:4px;">India's Verified Real Estate Operating System</h2>
-        <p style="color:#64748B;font-size:0.86rem;">9 Role-Based Panels • LGD Geo-Tree • RERA & Legal Vault • Unit Converter</p>
+        <p style="color:#64748B;font-size:0.86rem;">9 Role-Isolated Panels • Per-Role Logins • Atomic Holds • Cloud Sync</p>
       </div>
       <img src="./emblem-shield.png" alt="BhuVetra Shield Emblem"
-           style="height:48px;width:48px;object-fit:contain;"
+           style="height:46px;width:46px;object-fit:contain;"
            onerror="this.style.display='none'" />
     </section>
 
@@ -47,9 +48,9 @@
 
   <footer>
     <img src="./icon-192.png" alt="BhuVetra App Icon"
-         style="width:24px;height:24px;vertical-align:middle;margin-right:6px;border-radius:6px;"
+         style="width:22px;height:22px;vertical-align:middle;margin-right:6px;border-radius:6px;"
          onerror="this.style.display='none'" />
-    <strong>BhuVetra</strong> — Offline-First Pan-India Real Estate PWA (9 Role-Based Panels) • All Rights Reserved 2026
+    <strong>BhuVetra v20</strong> — Offline-First Pan-India Real Estate OS • Powered by <strong>Lokanadh Digital Services</strong> • All Rights Reserved 2026
   </footer>
 
   <script src="./app.js"></script>
