@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bhuvetra-os-v43-field-polish';
+const CACHE_NAME = 'bhuvetra-os-v45-prod-master';
 const ASSETS = [
   './',
   './index.html',

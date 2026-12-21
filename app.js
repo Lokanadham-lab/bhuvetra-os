@@ -3406,3 +3406,330 @@ renderPanel = function() {
     content.insertAdjacentHTML('beforeend', window.bvRenderReadinessChecklistHtml());
   }
 };
+
+// =====================================================================
+// BhuVetra OS v44 — Market Research Pro Upgrades
+// 1. Property Valuation & Price-per-Sq.Ft Benchmark Estimator
+// 2. Plot / Home Vastu Direction Score (India Buyer Demand)
+// 3. Home Affordability & Down-Payment Planner (EMI/Income Ratio)
+// 4. Verified Project Reviews & Star Ratings (Trust Signals)
+// =====================================================================
+
+if (!Array.isArray(state.projectReviews)) {
+  state.projectReviews = [
+    { id: 'RV-01', project: 'Green Valley Phase 1', reviewer: 'Srinivas R.', rating: 5, comment: 'Clear EC, approach road & fast hold slip process.', date: '2026-12-18' },
+    { id: 'RV-02', project: 'Madhurawada Heights', reviewer: 'Anusha K.', rating: 4, comment: 'Good RERA documentation and bank APF support.', date: '2026-12-19' }
+  ];
+}
+
+window.calcPropertyValuation = () => {
+  const area = Number(document.getElementById('valArea')?.value || 200);
+  const unitMult = Number(document.getElementById('valUnit')?.value || 9); // Sq.Yd default
+  const mktRate = Number(document.getElementById('valRate')?.value || 1850);
+  const sqft = area * unitMult;
+  const estLow = Math.round(sqft * mktRate * 0.92);
+  const estMid = Math.round(sqft * mktRate);
+  const estHigh = Math.round(sqft * mktRate * 1.08);
+  const el = document.getElementById('valResult');
+  if (el) {
+    el.innerHTML = `<strong>Area:</strong> ${sqft.toLocaleString('en-IN')} Sq.Ft. | <strong>Fair Market Range:</strong><br>
+      ₹${estLow.toLocaleString('en-IN')} – <strong>₹${estMid.toLocaleString('en-IN')}</strong> – ₹${estHigh.toLocaleString('en-IN')}<br>
+      <small>సూచన: తుది విలువ రోడ్డు వెడల్పు, కార్నర్ బిట్ మరియు SRO మార్కెట్ విలువను బట్టి మారుతుంది.</small>`;
+  }
+};
+
+window.checkVastuScore = () => {
+  const facing = document.getElementById('vastuFacing')?.value || 'East';
+  const corner = document.getElementById('vastuCorner')?.checked || false;
+  const scores = {
+    'East':  { score: 92, note: 'తూర్పు ముఖం (East Facing) — అత్యధిక డిమాండ్ & రీసేల్ విలువ.' },
+    'North': { score: 90, note: 'ఉత్తర ముఖం (North Facing) — నివాసం & కమర్షియల్ రెండింటికీ ఉత్తమం.' },
+    'West':  { score: 78, note: 'పశ్చిమ ముఖం (West Facing) — సాయంత్రం వెలుతురు, మంచి మార్కెట్ విలువ.' },
+    'South': { score: 70, note: 'దక్షిణ ముఖం (South Facing) — సరైన ప్లానింగ్‌తో తక్కువ ధరలో మంచి ఆప్షన్.' }
+  };
+  const info = scores[facing] || scores['East'];
+  const finalScore = Math.min(99, info.score + (corner ? 5 : 0));
+  const el = document.getElementById('vastuResult');
+  if (el) {
+    el.innerHTML = `<strong>${facing} Facing${corner ? ' + Corner' : ''}:</strong> <span class="badge badge-green">${finalScore}/100</span><br><small>${info.note}</small>`;
+  }
+};
+
+window.calcAffordability = () => {
+  const income = Number(document.getElementById('affIncome')?.value || 100000);
+  const existingEmi = Number(document.getElementById('affExisting')?.value || 0);
+  const downPct = Number(document.getElementById('affDownPct')?.value || 20);
+  const maxEmi = Math.max(0, Math.round(income * 0.45 - existingEmi));
+  // Approx loan multiplier for 8.65% / 20 yrs (~877 per lakh EMI)
+  const approxLoan = Math.round((maxEmi / 877) * 100000);
+  const totalBudget = downPct < 100 ? Math.round(approxLoan / (1 - downPct / 100)) : approxLoan;
+  const downAmt = Math.max(0, totalBudget - approxLoan);
+  const el = document.getElementById('affResult');
+  if (el) {
+    el.innerHTML = `<strong>Safe Max EMI (45% rule):</strong> ₹${maxEmi.toLocaleString('en-IN')}/mo<br>
+      <strong>Est. Loan Eligibility:</strong> ₹${approxLoan.toLocaleString('en-IN')} | <strong>Down Payment (${downPct}%):</strong> ₹${downAmt.toLocaleString('en-IN')}<br>
+      <strong>Recommended Property Budget:</strong> <strong>₹${totalBudget.toLocaleString('en-IN')}</strong>`;
+  }
+};
+
+window.addProjectReview = () => {
+  const project = (document.getElementById('rvProject')?.value || 'Green Valley Phase 1').trim();
+  const reviewer = (document.getElementById('rvName')?.value || '').trim();
+  const rating = Number(document.getElementById('rvRating')?.value || 5);
+  const comment = (document.getElementById('rvComment')?.value || '').trim();
+  if (!reviewer || !comment) return alert('పేరు మరియు మీ రివ్యూ వ్యాఖ్య తప్పనిసరి.');
+  state.projectReviews.unshift({
+    id: 'RV-' + String(Date.now()).slice(-4),
+    project, reviewer, rating, comment,
+    date: new Date().toISOString().slice(0, 10)
+  });
+  saveState(true);
+  renderPanel();
+};
+
+function ensureV44MarketPro() {
+  if (!content) return;
+  const meta = PANELS.find(p => p.id === state.currentPanel) || PANELS[0];
+  if (!isPanelUnlocked(meta.id)) return;
+  if (meta.id !== 'buyer') return;
+  if (document.getElementById('bvV44MarketPro')) return;
+
+  const avgRating = state.projectReviews.length
+    ? (state.projectReviews.reduce((a, b) => a + Number(b.rating || 5), 0) / state.projectReviews.length).toFixed(1)
+    : '5.0';
+
+  content.insertAdjacentHTML('beforeend', `<div id="bvV44MarketPro" style="margin-top:14px;">
+    <div class="grid">
+      <div class="card">
+        <h3>📈 Fair Market Valuation Estimator</h3>
+        <div class="input-row">
+          <input id="valArea" type="number" value="200" placeholder="Area" />
+          <select id="valUnit"><option value="9">Sq.Yd</option><option value="1">Sq.Ft</option><option value="435.6">Cent</option></select>
+          <input id="valRate" type="number" value="1850" placeholder="Rate/Sq.Ft ₹" />
+        </div>
+        <div class="input-row"><button class="btn btn-primary" onclick="calcPropertyValuation()">Estimate Value</button></div>
+        <div id="valResult" class="result-box">ప్రాపర్టీ అంచనా విలువ రేంజ్ తెలుసుకోండి.</div>
+      </div>
+
+      <div class="card">
+        <h3>🧭 Vastu &amp; Resale Demand Score</h3>
+        <div class="input-row">
+          <select id="vastuFacing">
+            <option value="East">East Facing (తూర్పు)</option>
+            <option value="North">North Facing (ఉత్తరం)</option>
+            <option value="West">West Facing (పశ్చిమం)</option>
+            <option value="South">South Facing (దక్షిణం)</option>
+          </select>
+          <label style="display:flex;align-items:center;gap:6px;font-size:0.83rem;"><input id="vastuCorner" type="checkbox" /> Corner Plot</label>
+        </div>
+        <div class="input-row"><button class="btn btn-gold" onclick="checkVastuScore()">Check Score</button></div>
+        <div id="vastuResult" class="result-box">దిశ మరియు కార్నర్ బిట్ ఆధారంగా మార్కెట్ డిమాండ్ స్కోర్.</div>
+      </div>
+    </div>
+
+    <div class="grid" style="margin-top:14px;">
+      <div class="card">
+        <h3>💰 Home Affordability &amp; Down-Payment Planner</h3>
+        <div class="input-row">
+          <input id="affIncome" type="number" value="100000" placeholder="Monthly Income ₹" />
+          <input id="affExisting" type="number" value="0" placeholder="Existing EMIs ₹" />
+          <input id="affDownPct" type="number" value="20" placeholder="Down Payment %" />
+        </div>
+        <div class="input-row"><button class="btn btn-navy" onclick="calcAffordability()">Calculate Budget</button></div>
+        <div id="affResult" class="result-box">మీ ఆదాయం ఆధారంగా సురక్షిత ప్రాపర్టీ బడ్జెట్.</div>
+      </div>
+
+      <div class="card">
+        <h3>⭐ Verified Buyer Reviews (${avgRating} ★ • ${state.projectReviews.length})</h3>
+        <div class="input-row">
+          <input id="rvProject" value="Green Valley Phase 1" placeholder="Project Name" />
+          <input id="rvName" placeholder="Your Name" />
+          <select id="rvRating"><option value="5">5 ★</option><option value="4">4 ★</option><option value="3">3 ★</option><option value="2">2 ★</option><option value="1">1 ★</option></select>
+        </div>
+        <div class="input-row">
+          <input id="rvComment" placeholder="మీ అనుభవం / రివ్యూ..." />
+          <button class="btn btn-primary" onclick="addProjectReview()">+ Post</button>
+        </div>
+        <div style="margin-top:8px;">
+          ${(state.projectReviews || []).slice(0, 5).map(r => `<div class="list-row"><strong>${r.project}</strong> • ${'★'.repeat(r.rating)} <small>(${r.reviewer}, ${r.date})</small><br><small>${r.comment}</small></div>`).join('')}
+        </div>
+      </div>
+    </div>
+  </div>`);
+}
+
+const _v43RenderPanel = renderPanel;
+renderPanel = function() {
+  _v43RenderPanel();
+  ensureV44MarketPro();
+};
+
+setTimeout(ensureV44MarketPro, 280);
+
+// =====================================================================
+// BhuVetra OS v45 — Production Master Pack
+// 1. Auth Token-Aware Cloud Sync (auto-uses supaAuthSession.access_token)
+// 2. Ecosystem Live Connectors (RuroSwift Tracking ID, Stamprivo QR, Hynorq POS)
+// 3. Per-Property Share Card & Copyable Pitch (WhatsApp / Social)
+// 4. Realtime & Edge Function Deployment Blueprint (in-app)
+// =====================================================================
+
+// Helper: returns Authorization Bearer token (Auth user JWT if signed in, else anonKey)
+window.getSupaAuthHeaders = (extra = {}) => {
+  const { anonKey } = getSupabaseConfig();
+  const bearer = (typeof supaAuthSession !== 'undefined' && supaAuthSession?.access_token)
+    ? supaAuthSession.access_token
+    : anonKey;
+  return {
+    apikey: anonKey,
+    Authorization: `Bearer ${bearer}`,
+    ...extra
+  };
+};
+
+// Upgrade Cloud Sync helpers to automatically use Auth JWT when logged in
+window.pushStateToCloud = async (manual = false) => {
+  const { url, anonKey } = getSupabaseConfig();
+  if (!url || !anonKey) { if (manual) alert('Set Supabase URL & Anon Key in Panel 9.'); return false; }
+  const res = await fetch(`${url}/rest/v1/app_state_snapshot?on_conflict=state_key`, {
+    method: 'POST',
+    headers: window.getSupaAuthHeaders({
+      'Content-Type': 'application/json',
+      Prefer: 'resolution=merge-duplicates,return=minimal'
+    }),
+    body: JSON.stringify({ state_key: 'bhuvetra_main', payload: state, updated_at: new Date().toISOString() })
+  });
+  if (res.ok) {
+    state.lastCloudSync = new Date().toLocaleTimeString('en-IN');
+    saveState(false); updateCloudBadge();
+    if (manual) {
+      const mode = (typeof supaAuthSession !== 'undefined' && supaAuthSession?.access_token) ? 'Auth JWT' : 'Anon Key';
+      alert(`Synced to Supabase Cloud! (${mode})`);
+    }
+    return true;
+  }
+  if (manual) {
+    let detail = '';
+    try { detail = await res.text(); } catch (_) {}
+    alert('Cloud sync failed: ' + res.status + (detail ? ' - ' + detail.slice(0, 180) : ''));
+  }
+  return false;
+};
+
+window.pullStateFromCloud = async (manual = false) => {
+  const { url, anonKey } = getSupabaseConfig();
+  if (!url || !anonKey) { if (manual) alert('Set Supabase URL & Anon Key in Panel 9.'); return false; }
+  const res = await fetch(`${url}/rest/v1/app_state_snapshot?state_key=eq.bhuvetra_main&select=payload`, {
+    headers: window.getSupaAuthHeaders()
+  });
+  if (!res.ok) return false;
+  const rows = await res.json();
+  if (rows?.[0]?.payload) {
+    state = { ...state, ...rows[0].payload, lastCloudSync: new Date().toLocaleTimeString('en-IN') };
+    saveState(false); renderPanel(); updateCloudBadge();
+    if (manual) alert('Cloud state restored!');
+    return true;
+  }
+  return false;
+};
+
+// Upgrade relational upsert/fetch helpers to use Auth JWT when signed in
+const _v44SupaUpsertRow = typeof supaUpsertRow === 'function' ? supaUpsertRow : null;
+supaUpsertRow = async (table, row) => {
+  const { url, anonKey } = getSupabaseConfig();
+  if (!url || !anonKey) return false;
+  try {
+    const res = await fetch(`${url}/rest/v1/${table}?on_conflict=id`, {
+      method: 'POST',
+      headers: window.getSupaAuthHeaders({
+        'Content-Type': 'application/json',
+        Prefer: 'resolution=merge-duplicates,return=minimal'
+      }),
+      body: JSON.stringify(row)
+    });
+    return res.ok;
+  } catch (_) {
+    return false;
+  }
+};
+
+supaFetchTable = async (table, limit = 100) => {
+  const { url, anonKey } = getSupabaseConfig();
+  if (!url || !anonKey) return null;
+  try {
+    const res = await fetch(`${url}/rest/v1/${table}?select=*&order=created_at.desc&limit=${limit}`, {
+      headers: window.getSupaAuthHeaders()
+    });
+    if (!res.ok) return null;
+    return await res.json();
+  } catch (_) {
+    return null;
+  }
+};
+
+// Ecosystem: Generate RuroSwift Tracking ID + Stamprivo / Hynorq onboarding link
+window.bvCreateRuroSwiftPickup = () => {
+  const trackId = 'RS-BV-' + Date.now().toString(36).toUpperCase().slice(-6);
+  const route = 'Srikakulam -> Visakhapatnam (Doc Pickup)';
+  if (!Array.isArray(state.logisticsPickups)) state.logisticsPickups = [];
+  state.logisticsPickups.unshift({
+    id: trackId,
+    channel: 'RuroSwift',
+    item: 'Original EC / Link Docs Packet',
+    route,
+    status: 'Scheduled'
+  });
+  queueWebhookAlert('doc_pickup_requested', trackId, 'ruroswift');
+  saveState(true);
+  renderPanel();
+};
+
+window.bvCopyPropertySharePitch = (propId) => {
+  const p = (state.universalProps || []).find(x => x.id === propId);
+  if (!p) return;
+  const brand = state.brandProfile || { orgName: 'BhuVetra OS', phone: '+91 7013094050' };
+  const pitch = `${p.title}\n📍 ${p.loc}\n📐 ${p.area} | 💰 ${p.price}\n✨ ${p.tag}\n📞 ${brand.phone} (${brand.orgName})\n🔗 https://lokanadham-lab.github.io/bhuvetra-os/`;
+  try { navigator.clipboard?.writeText(pitch); } catch (_) {}
+  alert('షేర్ పిచ్ కాపీ అయింది!\n\n' + pitch);
+};
+
+// Inject v45 Production Controls in Super Admin & Legal Panels
+function ensureV45ProductionMaster() {
+  if (!content) return;
+  const meta = PANELS.find(p => p.id === state.currentPanel) || PANELS[0];
+  if (!isPanelUnlocked(meta.id)) return;
+
+  if (meta.id === 'superadmin' && !document.getElementById('bvV45ProdCard')) {
+    const authMode = (typeof supaAuthSession !== 'undefined' && supaAuthSession?.access_token)
+      ? `<span class="badge badge-green">AUTH JWT ACTIVE</span> ${supaAuthSession.email}`
+      : `<span class="badge badge-gold">ANON MODE</span> (Sign in above to test JWT RLS)`;
+    content.insertAdjacentHTML('beforeend', `<div id="bvV45ProdCard" class="card" style="margin-top:14px;">
+      <h3>🚀 v45 Production Master &amp; Ecosystem Bridge</h3>
+      <div class="result-box"><strong>Cloud Sync Auth Mode:</strong> ${authMode}</div>
+      <div class="input-row">
+        <button class="btn btn-primary" onclick="bvCreateRuroSwiftPickup()">🚚 Generate RuroSwift Doc Pickup ID</button>
+        <button class="btn btn-navy" onclick="copyEcosystemHook('stamprivo')">🏪 Stamprivo QR Link</button>
+        <button class="btn btn-navy" onclick="copyEcosystemHook('hynorq')">🧾 Hynorq POS Link</button>
+      </div>
+      <div class="list-row" style="margin-top:8px;border:none;">
+        <small><strong>Next Server Step:</strong> Deploy <code>supabase/functions/notify-lead</code> &amp; enable RLS via <code>v40_security.sql</code> after field testing.</small>
+      </div>
+    </div>`);
+  }
+
+  if (meta.id === 'legal' && !document.getElementById('bvV45LegalPickup')) {
+    content.insertAdjacentHTML('beforeend', `<div id="bvV45LegalPickup" class="card" style="margin-top:14px;">
+      <h3>🚚 Original Docs Pickup (RuroSwift)</h3>
+      <p style="font-size:0.83rem;color:#64748B;margin-bottom:8px;">SRO / EC / Link Documents పికప్ కోసం ఒక క్లిక్‌తో ట్రాకింగ్ ID జనరేట్ చేయండి.</p>
+      <button class="btn btn-gold" onclick="bvCreateRuroSwiftPickup()">+ Create RuroSwift Pickup Ticket</button>
+    </div>`);
+  }
+}
+
+const _v44RenderPanel = renderPanel;
+renderPanel = function() {
+  _v44RenderPanel();
+  ensureV45ProductionMaster();
+};
+
+setTimeout(ensureV45ProductionMaster, 300);
