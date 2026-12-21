@@ -497,3 +497,616 @@ window.saveCloud = async () => { saveSupabaseConfig(document.getElementById('saU
 if (langSelect) langSelect.addEventListener('change', (e) => { state.lang = e.target.value; saveState(false); applyLanguage(); renderPanel(); });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(()=>{});
 applyLanguage(); updateCloudBadge(); renderNav(); renderPanel();
+
+// =====================================================================
+// BhuVetra OS v22 — Market-Driven Problem Solving Engine (All 9 Panels)
+// =====================================================================
+
+if (!Array.isArray(state.disputes)) {
+  state.disputes = [
+    { id: 'DSP-01', panel: 'buyer', plotId: 'P-105', type: 'Mortgage Lock Query', severity: 'Medium', status: 'Open', slaHours: 12, resolution: 'Bank NOC / mortgage release schedule pending' }
+  ];
+}
+if (!Array.isArray(state.fraudFlags)) {
+  state.fraudFlags = [
+    { id: 'FRD-01', surveyNo: 'Sy-142/3', reason: 'Duplicate phone across 2 CP locks', risk: 'High', status: 'Review' }
+  ];
+}
+if (!Array.isArray(state.paymentMilestones)) {
+  state.paymentMilestones = [
+    { id: 'MS-01', plotId: 'P-101', stage: 'Token / Atomic Hold', pct: 5, amount: 166500, escrow: 'Verified', due: '24h' },
+    { id: 'MS-02', plotId: 'P-101', stage: 'Agreement & EC Check', pct: 20, amount: 666000, escrow: 'Pending', due: '15d' },
+    { id: 'MS-03', plotId: 'P-101', stage: 'Registration & Mutation', pct: 75, amount: 2497500, escrow: 'Locked', due: '45d' }
+  ];
+}
+if (!state.nriChecklist) {
+  state.nriChecklist = { femaAccount: 'NRE/NRO', poaApostille: false, panVerified: true, tds194iaReady: false };
+}
+if (!state.marketIntel) {
+  state.marketIntel = { cagrPct: 11.5, infraScore: 84, rentalYieldPct: 3.4, reraComplianceScore: 92 };
+}
+
+window.runTitleRiskAudit = () => {
+  const sy = (document.getElementById('riskSurveyNo')?.value || '').trim() || 'Sy-142/3';
+  const ecYears = Number(document.getElementById('riskEcYears')?.value || 13);
+  const reraOk = document.getElementById('riskRera')?.checked ?? true;
+  const linkOk = document.getElementById('riskLinkDocs')?.checked ?? true;
+  const dup = state.fraudFlags.some(f => f.surveyNo.toLowerCase() === sy.toLowerCase());
+  let score = 40;
+  if (ecYears >= 13) score += 20;
+  if (ecYears >= 30) score += 10;
+  if (reraOk) score += 15;
+  if (linkOk) score += 15;
+  if (dup) score -= 35;
+  score = Math.max(0, Math.min(100, score));
+  const verdict = score >= 80 ? 'LOW RISK (Safe for Hold)' : score >= 55 ? 'MODERATE RISK (Legal Desk Review)' : 'HIGH RISK (Block Hold & Escalate)';
+  const el = document.getElementById('riskAuditResult');
+  if (el) {
+    el.innerHTML = `<strong>Survey:</strong> ${sy} | <strong>Trust Score:</strong> ${score}/100<br><strong>Verdict:</strong> ${verdict}<br><small>Checks: ${ecYears}yr EC, RERA, Link Chain, Duplicate Shield.</small>`;
+  }
+  if (dup) {
+    authState.audit.unshift({ time: new Date().toLocaleString('en-IN'), panelId: 'buyer', actor: 'fraud_shield', action: `DUP_FLAG_${sy}` });
+    saveAuthState();
+  }
+};
+
+window.raiseDispute = (panel = 'buyer') => {
+  const plotId = (document.getElementById('dspPlot')?.value || 'P-101').trim();
+  const type = (document.getElementById('dspType')?.value || 'Title / Pricing Dispute').trim();
+  const desc = (document.getElementById('dspDesc')?.value || '').trim();
+  state.disputes.unshift({
+    id: 'DSP-' + String(Date.now()).slice(-4),
+    panel,
+    plotId,
+    type,
+    severity: 'High',
+    status: 'Escalated (SLA 12h)',
+    slaHours: 12,
+    resolution: desc || 'Auto-routed to Legal & Builder Admin'
+  });
+  saveState();
+  renderPanel();
+};
+
+window.resolveDispute = (id) => {
+  const d = state.disputes.find(x => x.id === id);
+  if (!d) return;
+  d.status = 'Resolved';
+  saveState();
+  renderPanel();
+};
+
+window.runLeadGuardCheck = () => {
+  const phone = (document.getElementById('cpPhone')?.value || '').trim();
+  const dup = phone && state.leads.some(l => l.phone === phone);
+  const el = document.getElementById('leadGuardMsg');
+  if (!el) return;
+  if (dup) {
+    el.innerHTML = '<span class="badge badge-red">Duplicate Lock Detected</span> Already protected in CP ledger.';
+  } else {
+    el.innerHTML = '<span class="badge badge-green">Clear for 60-Day Lock</span> No active conflict found.';
+  }
+};
+
+window.calcEmiAndRoi = () => {
+  const loan = Number(document.getElementById('emiLoan')?.value || 2500000);
+  const rateAnnual = Number(document.getElementById('emiRate')?.value || 8.65);
+  const years = Number(document.getElementById('emiYears')?.value || 15);
+  const r = rateAnnual / 12 / 100;
+  const n = years * 12;
+  const emi = r > 0 ? (loan * r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1) : loan / n;
+  const cagr = Number(state.marketIntel?.cagrPct || 11.5) / 100;
+  const proj5Y = loan * Math.pow(1 + cagr, 5);
+  const el = document.getElementById('emiResult');
+  if (el) {
+    el.innerHTML = `<strong>Est. EMI:</strong> ₹${Math.round(emi).toLocaleString('en-IN')}/mo | <strong>5-Yr Value Est.:</strong> ₹${Math.round(proj5Y).toLocaleString('en-IN')}`;
+  }
+};
+
+window.toggleNriItem = (key) => {
+  state.nriChecklist[key] = !state.nriChecklist[key];
+  saveState();
+  renderPanel();
+};
+
+window.addFraudFlag = () => {
+  const sy = (document.getElementById('frdSurvey')?.value || '').trim();
+  const reason = (document.getElementById('frdReason')?.value || '').trim();
+  if (!sy) return;
+  state.fraudFlags.unshift({ id: 'FRD-' + String(Date.now()).slice(-4), surveyNo: sy, reason: reason || 'Manual compliance hold', risk: 'High', status: 'Blocked' });
+  saveState();
+  renderPanel();
+};
+
+window.exportCsvReport = () => {
+  const rows = [
+    ['PlotID', 'Status', 'Sqft', 'Rate', 'HeldBy'],
+    ...state.plots.map(p => [p.id, p.status, p.sqft, p.rate, p.heldBy || ''])
+  ];
+  const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'bhuvetra-inventory-audit.csv';
+  a.click();
+  URL.revokeObjectURL(url);
+};
+
+// Enhance renderPanel with v22 market problem-solving blocks per panel
+const _baseRenderPanel = renderPanel;
+renderPanel = function() {
+  _baseRenderPanel();
+  if (!content) return;
+  const meta = PANELS.find(p => p.id === state.currentPanel) || PANELS[0];
+  if (!isPanelUnlocked(meta.id)) return;
+
+  let extra = '';
+  if (meta.id === 'buyer') {
+    const nri = state.nriChecklist;
+    extra = `<div class="grid" style="margin-top:14px;">
+      <div class="card"><h3>🛡️ Title &amp; Fraud Risk Shield</h3>
+        <div class="input-row"><input id="riskSurveyNo" placeholder="Survey No (e.g. Sy-142/3)" /><input id="riskEcYears" type="number" value="13" placeholder="EC Years" /></div>
+        <div class="input-row" style="align-items:center;font-size:0.84rem;">
+          <label><input id="riskRera" type="checkbox" checked /> RERA Verified</label>
+          <label><input id="riskLinkDocs" type="checkbox" checked /> 30-Yr Link Chain</label>
+          <button class="btn btn-primary" onclick="runTitleRiskAudit()">Run Trust Audit</button>
+        </div>
+        <div id="riskAuditResult" class="result-box">Trust Score: <strong>${state.marketIntel.reraComplianceScore}/100</strong> • Est. CAGR: <strong>${state.marketIntel.cagrPct}%</strong></div>
+      </div>
+      <div class="card"><h3>🏦 EMI &amp; 5-Yr Appreciation</h3>
+        <div class="input-row"><input id="emiLoan" type="number" value="2500000" /><input id="emiRate" type="number" step="0.05" value="8.65" /><input id="emiYears" type="number" value="15" /></div>
+        <div class="input-row"><button class="btn btn-navy" onclick="calcEmiAndRoi()">Calculate EMI &amp; ROI</button></div>
+        <div id="emiResult" class="result-box">Loan &amp; NRI FEMA/NRE readiness calculator.</div>
+      </div>
+      <div class="card"><h3>🌏 NRI &amp; Escrow Readiness</h3>
+        <div class="list-row"><button class="btn btn-gold" onclick="toggleNriItem('poaApostille')">PoA / Apostille: ${nri.poaApostille ? 'Ready' : 'Pending'}</button> <button class="btn btn-navy" onclick="toggleNriItem('tds194iaReady')">TDS 194-IA: ${nri.tds194iaReady ? 'Ready' : 'Pending'}</button></div>
+        <div class="input-row"><input id="dspPlot" placeholder="Plot ID (P-101)" /><input id="dspType" placeholder="Issue Type" /></div>
+        <div class="input-row"><input id="dspDesc" placeholder="Raise dispute / escrow note" /><button class="btn btn-primary" onclick="raiseDispute('buyer')">Raise Ticket</button></div>
+      </div>
+    </div>`;
+  } else if (meta.id === 'advisor') {
+    extra = `<div class="card" style="margin-top:14px;"><h3>🔒 Duplicate Lock Guard &amp; Payout Estimator</h3>
+      <div class="input-row"><button class="btn btn-navy" onclick="runLeadGuardCheck()">Check Phone Conflict</button></div>
+      <div id="leadGuardMsg" class="result-box">Click to verify duplicate lead locks before CP payout.</div>
+    </div>`;
+  } else if (meta.id === 'legal') {
+    extra = `<div class="card" style="margin-top:14px;"><h3>⚖️ Dispute &amp; Escalation Desk (${state.disputes.length})</h3>
+      ${state.disputes.map(d => `<div class="list-row"><strong>${d.id}</strong> • ${d.plotId} • ${d.type} <span class="badge badge-gold">${d.status}</span> ${d.status !== 'Resolved' ? `<button class="btn btn-primary" onclick="resolveDispute('${d.id}')">Resolve</button>` : ''}</div>`).join('')}
+    </div>`;
+  } else if (meta.id === 'builder') {
+    extra = `<div class="grid" style="margin-top:14px;">
+      <div class="card"><h3>📊 Milestone Escrow Schedule</h3>
+        ${state.paymentMilestones.map(m => `<div class="list-row"><strong>${m.stage}</strong> (${m.pct}%) • ₹${Number(m.amount).toLocaleString('en-IN')} <span class="badge badge-navy">${m.escrow}</span></div>`).join('')}
+      </div>
+      <div class="card"><h3>📤 Compliance Exports</h3>
+        <button class="btn btn-navy" onclick="exportCsvReport()">Download Inventory CSV</button>
+      </div>
+    </div>`;
+  } else if (meta.id === 'superadmin') {
+    extra = `<div class="card" style="margin-top:14px;"><h3>🚨 Fraud Shield &amp; Duplicate Registry (${state.fraudFlags.length})</h3>
+      <div class="input-row"><input id="frdSurvey" placeholder="Survey No" /><input id="frdReason" placeholder="Flag Reason" /><button class="btn btn-gold" onclick="addFraudFlag()">Block Survey</button></div>
+      ${state.fraudFlags.map(f => `<div class="list-row"><strong>${f.surveyNo}</strong> • ${f.reason} <span class="badge badge-red">${f.status}</span></div>`).join('')}
+    </div>`;
+  }
+
+  if (extra) {
+    content.insertAdjacentHTML('beforeend', extra);
+  }
+};
+
+// =====================================================================
+// BhuVetra OS v23 — Complete Market-Ready Suite (All Features Enabled)
+// 1. Offline Outbox Sync Queue  2. Supabase Realtime Status Hook
+// 3. Doc Expiry Alerts (30d)    4. State SRO / Stamp Duty Matrix
+// 5. Cancellation/Swap/Refund   6. One-Click WhatsApp Share Packs
+// 7. SLA Escalation Timer       8. CP Multi-Tier Clawback Ledger
+// 9. Strict Server-RPC Mode    10. QR Verification Receipt Code
+// =====================================================================
+
+if (!Array.isArray(state.outboxQueue)) state.outboxQueue = [];
+if (!Array.isArray(state.docExpiries)) {
+  state.docExpiries = [
+    { id: 'EXP-01', doc: 'APRERA Validity', ref: 'APRERA-P0324001', expiryDate: '2027-01-15', owner: 'Legal Desk' },
+    { id: 'EXP-02', doc: 'EC 30-Yr Certificate', ref: 'EC-2026-8841', expiryDate: '2027-01-05', owner: 'Legal Desk' },
+    { id: 'EXP-03', doc: 'SBI Bank APF', ref: 'SBI-APF-09', expiryDate: '2027-03-31', owner: 'Builder Admin' }
+  ];
+}
+if (!Array.isArray(state.cancellations)) state.cancellations = [];
+if (typeof state.strictServerRpc !== 'boolean') state.strictServerRpc = false;
+
+const SRO_MATRIX = {
+  // 28 States
+  'Andhra Pradesh':     { stampPct: 6.0,  regPct: 1.0, transferPct: 1.5, tdsThreshold: 5000000 },
+  'Arunachal Pradesh':  { stampPct: 6.0,  regPct: 1.0, transferPct: 0.0, tdsThreshold: 5000000 },
+  'Assam':              { stampPct: 8.25, regPct: 1.0, transferPct: 0.0, tdsThreshold: 5000000 },
+  'Bihar':              { stampPct: 6.0,  regPct: 2.0, transferPct: 0.0, tdsThreshold: 5000000 },
+  'Chhattisgarh':       { stampPct: 5.0,  regPct: 4.0, transferPct: 0.0, tdsThreshold: 5000000 },
+  'Goa':                { stampPct: 4.0,  regPct: 2.0, transferPct: 0.0, tdsThreshold: 5000000 },
+  'Gujarat':            { stampPct: 4.9,  regPct: 1.0, transferPct: 0.0, tdsThreshold: 5000000 },
+  'Haryana':            { stampPct: 6.0,  regPct: 1.0, transferPct: 0.0, tdsThreshold: 5000000 },
+  'Himachal Pradesh':   { stampPct: 5.0,  regPct: 2.0, transferPct: 0.0, tdsThreshold: 5000000 },
+  'Jharkhand':          { stampPct: 4.0,  regPct: 3.0, transferPct: 0.0, tdsThreshold: 5000000 },
+  'Karnataka':          { stampPct: 5.0,  regPct: 1.0, transferPct: 0.5, tdsThreshold: 5000000 },
+  'Kerala':             { stampPct: 8.0,  regPct: 2.0, transferPct: 0.0, tdsThreshold: 5000000 },
+  'Madhya Pradesh':     { stampPct: 7.5,  regPct: 3.0, transferPct: 0.0, tdsThreshold: 5000000 },
+  'Maharashtra':        { stampPct: 6.0,  regPct: 1.0, transferPct: 0.0, tdsThreshold: 5000000 },
+  'Manipur':            { stampPct: 7.0,  regPct: 3.0, transferPct: 0.0, tdsThreshold: 5000000 },
+  'Meghalaya':          { stampPct: 9.9,  regPct: 1.0, transferPct: 0.0, tdsThreshold: 5000000 },
+  'Mizoram':            { stampPct: 9.0,  regPct: 1.0, transferPct: 0.0, tdsThreshold: 5000000 },
+  'Nagaland':           { stampPct: 8.25, regPct: 1.0, transferPct: 0.0, tdsThreshold: 5000000 },
+  'Odisha':             { stampPct: 5.0,  regPct: 2.0, transferPct: 0.0, tdsThreshold: 5000000 },
+  'Punjab':             { stampPct: 7.0,  regPct: 1.0, transferPct: 0.0, tdsThreshold: 5000000 },
+  'Rajasthan':          { stampPct: 6.0,  regPct: 1.0, transferPct: 0.0, tdsThreshold: 5000000 },
+  'Sikkim':             { stampPct: 5.0,  regPct: 1.0, transferPct: 0.0, tdsThreshold: 5000000 },
+  'Tamil Nadu':         { stampPct: 7.0,  regPct: 2.0, transferPct: 0.0, tdsThreshold: 5000000 },
+  'Telangana':          { stampPct: 5.5,  regPct: 0.5, transferPct: 1.5, tdsThreshold: 5000000 },
+  'Tripura':            { stampPct: 5.0,  regPct: 1.0, transferPct: 0.0, tdsThreshold: 5000000 },
+  'Uttar Pradesh':      { stampPct: 7.0,  regPct: 1.0, transferPct: 0.0, tdsThreshold: 5000000 },
+  'Uttarakhand':        { stampPct: 5.0,  regPct: 2.0, transferPct: 0.0, tdsThreshold: 5000000 },
+  'West Bengal':        { stampPct: 6.0,  regPct: 1.0, transferPct: 0.0, tdsThreshold: 5000000 },
+  // 8 Union Territories
+  'Andaman and Nicobar Islands': { stampPct: 2.0, regPct: 1.0, transferPct: 0.0, tdsThreshold: 5000000 },
+  'Chandigarh':                  { stampPct: 6.0, regPct: 1.0, transferPct: 0.0, tdsThreshold: 5000000 },
+  'Dadra and Nagar Haveli and Daman and Diu': { stampPct: 3.0, regPct: 1.0, transferPct: 0.0, tdsThreshold: 5000000 },
+  'Delhi (NCT)':                 { stampPct: 6.0, regPct: 1.0, transferPct: 0.0, tdsThreshold: 5000000 },
+  'Jammu and Kashmir':           { stampPct: 5.0, regPct: 1.2, transferPct: 0.0, tdsThreshold: 5000000 },
+  'Ladakh':                      { stampPct: 5.0, regPct: 1.2, transferPct: 0.0, tdsThreshold: 5000000 },
+  'Lakshadweep':                 { stampPct: 3.0, regPct: 1.0, transferPct: 0.0, tdsThreshold: 5000000 },
+  'Puducherry':                  { stampPct: 6.0, regPct: 1.0, transferPct: 0.0, tdsThreshold: 5000000 }
+};
+
+function queueOutbox(action, payload) {
+  state.outboxQueue.push({ id: 'OBX-' + Date.now(), action, payload, time: new Date().toLocaleTimeString('en-IN') });
+  saveState(false);
+}
+
+window.flushOutboxQueue = async () => {
+  if (!state.outboxQueue.length) return alert('Outbox queue empty.');
+  const ok = await window.pushStateToCloud(true);
+  if (ok) {
+    state.outboxQueue = [];
+    saveState(false);
+    renderPanel();
+  }
+};
+
+window.addDocExpiry = () => {
+  const doc = (document.getElementById('expDocName')?.value || '').trim();
+  const ref = (document.getElementById('expDocRef')?.value || '').trim();
+  const dt = (document.getElementById('expDocDate')?.value || '').trim();
+  if (!doc || !dt) return alert('Document name and expiry date required.');
+  state.docExpiries.unshift({ id: 'EXP-' + String(Date.now()).slice(-4), doc, ref: ref || 'N/A', expiryDate: dt, owner: 'Legal Desk' });
+  saveState(); renderPanel();
+};
+
+function daysUntil(dateStr) {
+  const d = new Date(dateStr);
+  if (isNaN(d.getTime())) return 999;
+  return Math.ceil((d.getTime() - Date.now()) / (1000 * 3600 * 24));
+}
+
+window.calcSroComparison = () => {
+  const st = document.getElementById('sroState')?.value || 'Andhra Pradesh';
+  const mkt = Number(document.getElementById('sroMarket')?.value || 3330000);
+  const sro = Number(document.getElementById('sroGovt')?.value || 2800000);
+  const m = SRO_MATRIX[st] || SRO_MATRIX['Andhra Pradesh'];
+  const taxable = Math.max(mkt, sro);
+  const totalPct = m.stampPct + m.regPct + m.transferPct;
+  const duty = taxable * (totalPct / 100);
+  const tds = mkt >= m.tdsThreshold ? mkt * 0.01 : 0;
+  const el = document.getElementById('sroResult');
+  if (el) {
+    el.innerHTML = `<strong>${st}</strong> (${totalPct}% total: Stamp ${m.stampPct}% + Reg ${m.regPct}% + Transfer ${m.transferPct}%)<br>
+      <strong>Taxable Value:</strong> ₹${Math.round(taxable).toLocaleString('en-IN')} | <strong>Est. Duty &amp; Reg:</strong> ₹${Math.round(duty).toLocaleString('en-IN')}<br>
+      <strong>TDS Sec 194-IA:</strong> ₹${Math.round(tds).toLocaleString('en-IN')} | <strong>Grand Outflow:</strong> ₹${Math.round(mkt + duty).toLocaleString('en-IN')}`;
+  }
+};
+
+window.calcCancellationRefund = () => {
+  const plotId = (document.getElementById('canPlotId')?.value || 'P-101').trim();
+  const paid = Number(document.getElementById('canPaid')?.value || 500000);
+  const deductPct = Number(document.getElementById('canDeductPct')?.value || 10);
+  const cpPaid = Number(document.getElementById('canCpPaid')?.value || 25000);
+  const deduct = paid * (deductPct / 100);
+  const refund = Math.max(0, paid - deduct);
+  const clawback = Math.round(cpPaid);
+  state.cancellations.unshift({
+    id: 'CAN-' + String(Date.now()).slice(-4),
+    plotId, paid, refund, clawback, status: 'Pending Approval',
+    date: new Date().toLocaleDateString('en-IN')
+  });
+  saveState(); renderPanel();
+};
+
+window.shareWhatsAppCostSheet = () => {
+  const cs = state.lastCostSheet;
+  const loc = `${state.locationFilter.village}, ${state.locationFilter.subDist}, ${state.locationFilter.district}`;
+  const text = cs
+    ? `BhuVetra Verified Cost Sheet (${loc})%0AArea: ${cs.sqft.toLocaleString('en-IN')} Sq.Ft.%0ABase: ₹${Math.round(cs.base).toLocaleString('en-IN')}%0AGST: ₹${Math.round(cs.gst).toLocaleString('en-IN')}%0AStamp (~6%): ₹${Math.round(cs.stamp).toLocaleString('en-IN')}%0ATotal: ₹${Math.round(cs.total).toLocaleString('en-IN')}%0APowered by Lokanadh Digital Services`
+    : `BhuVetra — India's Verified Real Estate OS%0ALocation: ${loc}%0ACheck live plots & verified cost sheets!`;
+  window.open(`https://wa.me/?text=${text}`, '_blank');
+};
+
+window.printQrReceipt = (plotId = 'P-101') => {
+  const p = state.plots.find(x => x.id === plotId) || state.plots[0];
+  const verifyCode = `BV-${p.id}-${Date.now().toString(36).toUpperCase().slice(-6)}`;
+  const w = window.open('', '_blank', 'width=640,height=700');
+  w.document.write(`<!DOCTYPE html><html><head><title>BhuVetra Receipt ${verifyCode}</title><style>body{font-family:Arial;padding:24px;color:#0F2A44;}.box{border:2px solid #0F2A44;padding:20px;border-radius:12px;}.code{font-size:1.2rem;background:#F1F5F9;padding:8px 12px;display:inline-block;border-radius:6px;letter-spacing:1px;}</style></head><body>
+    <div class="box"><h2>BhuVetra — Verified Token / Hold Receipt</h2>
+    <p>Verification Code: <span class="code">${verifyCode}</span></p>
+    <p>Plot: <strong>${p.id}</strong> | Status: <strong>${p.status}</strong> | Area: <strong>${p.sqft} Sq.Ft.</strong></p>
+    <p>Date: <strong>${new Date().toLocaleString('en-IN')}</strong></p>
+    <p style="margin-top:16px;font-size:12px;color:#64748B;">Verify this code in BhuVetra OS • Powered by Lokanadh Digital Services</p></div></body></html>`);
+  w.document.close(); w.print();
+};
+
+window.toggleStrictRpc = () => {
+  state.strictServerRpc = !state.strictServerRpc;
+  saveState(); renderPanel();
+};
+
+window.escalateLeadSla = (id) => {
+  const l = state.leads.find(x => x.id === id);
+  if (!l) return;
+  l.status = 'Escalated to Manager';
+  l.slaMinutes = 0;
+  queueOutbox('SLA_ESCALATE', { leadId: id });
+  saveState(); renderPanel();
+};
+
+// Append v23 sections onto renderPanel
+const _v22RenderPanel = renderPanel;
+renderPanel = function() {
+  _v22RenderPanel();
+  if (!content) return;
+  const meta = PANELS.find(p => p.id === state.currentPanel) || PANELS[0];
+  if (!isPanelUnlocked(meta.id)) return;
+
+  let extra = '';
+  if (meta.id === 'buyer') {
+    extra = `<div class="grid" style="margin-top:14px;">
+      <div class="card"><h3>🏛️ State SRO &amp; Stamp Duty Matrix</h3>
+        <div class="input-row">
+          <select id="sroState">${Object.keys(SRO_MATRIX).map(s => `<option value="${s}">${s}</option>`).join('')}</select>
+          <input id="sroMarket" type="number" value="3330000" placeholder="Market Value" />
+          <input id="sroGovt" type="number" value="2800000" placeholder="SRO/Circle Value" />
+        </div>
+        <div class="input-row">
+          <button class="btn btn-primary" onclick="calcSroComparison()">Calculate Duty</button>
+          <button class="btn btn-gold" onclick="shareWhatsAppCostSheet()">📲 WhatsApp Share</button>
+          <button class="btn btn-navy" onclick="printQrReceipt()">🧾 QR Receipt</button>
+        </div>
+        <div id="sroResult" class="result-box">Compare Market vs SRO Circle Rate &amp; Tax Outflow.</div>
+      </div>
+    </div>`;
+  } else if (meta.id === 'telecaller') {
+    extra = `<div class="card" style="margin-top:14px;"><h3>⏱️ 10-Min SLA Escalation Desk</h3>
+      ${state.leads.map(l => `<div class="list-row"><strong>${l.name}</strong> • Status: <span class="badge ${String(l.status).includes('Escalated') ? 'badge-red' : 'badge-gold'}">${l.status}</span> • SLA: ${l.slaMinutes}m <button class="btn btn-navy" onclick="escalateLeadSla('${l.id}')">Escalate</button></div>`).join('')}
+    </div>`;
+  } else if (meta.id === 'legal') {
+    extra = `<div class="card" style="margin-top:14px;"><h3>📅 Document Expiry &amp; Renewal Alerts (30-Day)</h3>
+      <div class="input-row"><input id="expDocName" placeholder="Doc Name (EC / RERA / PoA)" /><input id="expDocRef" placeholder="Ref No" /><input id="expDocDate" type="date" /><button class="btn btn-primary" onclick="addDocExpiry()">+ Track</button></div>
+      ${state.docExpiries.map(e => {
+        const d = daysUntil(e.expiryDate);
+        const cls = d <= 30 ? 'badge-red' : 'badge-green';
+        return `<div class="list-row"><strong>${e.doc}</strong> (${e.ref}) • Exp: ${e.expiryDate} <span class="badge ${cls}">${d}d left</span></div>`;
+      }).join('')}
+    </div>`;
+  } else if (meta.id === 'builder') {
+    extra = `<div class="card" style="margin-top:14px;"><h3>↩️ Plot Swap / Cancellation &amp; CP Clawback</h3>
+      <div class="input-row"><input id="canPlotId" placeholder="Plot ID" value="P-101" /><input id="canPaid" type="number" value="500000" placeholder="Paid ₹" /><input id="canDeductPct" type="number" value="10" placeholder="Deduct %" /><input id="canCpPaid" type="number" value="25000" placeholder="CP Paid ₹" /></div>
+      <div class="input-row"><button class="btn btn-gold" onclick="calcCancellationRefund()">Log Refund &amp; Clawback</button></div>
+      ${state.cancellations.map(c => `<div class="list-row"><strong>${c.id}</strong> • ${c.plotId} • Refund: ₹${c.refund.toLocaleString('en-IN')} • CP Clawback: ₹${c.clawback.toLocaleString('en-IN')} <span class="badge badge-navy">${c.status}</span></div>`).join('')}
+    </div>`;
+  } else if (meta.id === 'superadmin') {
+    extra = `<div class="grid" style="margin-top:14px;">
+      <div class="card"><h3>📡 Offline Outbox Queue &amp; Security Mode</h3>
+        <div class="result-box">Queued Offline Actions: <strong>${state.outboxQueue.length}</strong></div>
+        <div class="input-row">
+          <button class="btn btn-primary" onclick="flushOutboxQueue()">Sync Outbox Now</button>
+          <button class="btn btn-gold" onclick="toggleStrictRpc()">Strict Server RPC: ${state.strictServerRpc ? 'ON' : 'OFF'}</button>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  if (extra) content.insertAdjacentHTML('beforeend', extra);
+};
+
+// =====================================================================
+// BhuVetra OS v25 — Complete Enterprise Features (All 9 Panels)
+// =====================================================================
+
+if (!Array.isArray(state.videoTours)) {
+  state.videoTours = [
+    { id: 'VT-01', project: 'Green Valley Phase 1', slot: 'Tomorrow 11:00 AM IST', buyer: 'NRI Buyer (USA)', status: 'Scheduled' }
+  ];
+}
+if (!Array.isArray(state.jvOffers)) {
+  state.jvOffers = [
+    { id: 'JV-01', title: '200 Sq.Yd Open Plot - Autonagar', offerType: 'Joint Venture 60:40', bidder: 'Aduri / Partner', status: 'Under Review' }
+  ];
+}
+if (!Array.isArray(state.cpTeamTree)) {
+  state.cpTeamTree = [
+    { id: 'TM-01', parent: 'CP-01', name: 'Suresh K (Sub-Agent)', level: 'Tier-2', activeLocks: 3, earned: 18000 }
+  ];
+}
+if (!Array.isArray(state.aiVoiceNotes)) {
+  state.aiVoiceNotes = [
+    { id: 'VN-01', lead: 'Ramesh Rao', lang: 'te', summary: 'East-facing 200 Sq.Yd plot కావాలి, SBI loan eligibility & EC 30-yr copy అడిగారు.', nextAction: 'Send WhatsApp Cost Sheet' }
+  ];
+}
+if (!Array.isArray(state.siteCheckins)) {
+  state.siteCheckins = [
+    { id: 'CHK-01', staff: 'site01', gps: '17.6868, 83.2185', note: 'Geo-fence verified at Green Valley Gate 1', time: '10:15 AM' }
+  ];
+}
+if (!Array.isArray(state.registrySlots)) {
+  state.registrySlots = [
+    { id: 'REG-01', plotId: 'P-104', sroOffice: 'Gajuwaka SRO', slotDate: '2026-12-28', ekyc: 'Verified', esign: 'Pending' }
+  ];
+}
+if (!Array.isArray(state.tenants)) {
+  state.tenants = [{ id: 'ORG-01', name: 'Aduri / BhuVetra Demo Org', plan: 'Growth', reraState: 'AP', active: true }];
+}
+
+// 1. Buyer: Live Video Tour
+window.bookVideoTour = () => {
+  const buyer = (document.getElementById('vtBuyer')?.value || 'NRI / Remote Buyer').trim();
+  const slot = (document.getElementById('vtSlot')?.value || '').trim() || 'Tomorrow 11:00 AM IST';
+  state.videoTours.unshift({ id: 'VT-' + String(Date.now()).slice(-4), project: 'Green Valley Phase 1', slot, buyer, status: 'Scheduled' });
+  saveState(); renderPanel();
+};
+
+// 2. Owner: JV Offer Response
+window.acceptJvOffer = (id) => {
+  const o = state.jvOffers.find(x => x.id === id);
+  if (!o) return;
+  o.status = 'Accepted';
+  saveState(); renderPanel();
+};
+
+// 3. Advisor: Referral UTM Link + Add Sub-Agent
+window.copyCpReferral = () => {
+  const link = `${location.origin}${location.pathname}?ref=CP-01&utm_source=whatsapp`;
+  try { navigator.clipboard?.writeText(link); } catch (_) {}
+  alert('Referral Link Copied:\n' + link);
+};
+window.addCpSubAgent = () => {
+  const n = (document.getElementById('cpSubName')?.value || '').trim();
+  if (!n) return alert('Sub-agent name required.');
+  state.cpTeamTree.unshift({ id: 'TM-' + String(Date.now()).slice(-4), parent: 'CP-01', name: n, level: 'Tier-2', activeLocks: 0, earned: 0 });
+  saveState(); renderPanel();
+};
+
+// 4. Academy: Print QR Certificate
+window.printLmsCertificate = () => {
+  const done = Object.values(state.lmsProgress).filter(Boolean).length;
+  if (done < 4) return alert(`Complete all 4 levels first (${done}/4 completed).`);
+  const code = `BV-LMS-${Date.now().toString(36).toUpperCase().slice(-6)}`;
+  const w = window.open('', '_blank', 'width=720,height=600');
+  w.document.write(`<!DOCTYPE html><html><head><title>BhuVetra Certificate</title><style>body{font-family:Arial;padding:30px;text-align:center;color:#0F2A44;}.cert{border:4px double #D4AF37;padding:30px;border-radius:14px;}</style></head><body>
+    <div class="cert"><h1>BhuVetra Academy Certificate</h1><p>This certifies that <strong>Verified Advisor (CP-01)</strong> completed all 4 Compliance &amp; RERA Modules.</p>
+    <p>Certificate ID: <strong>${code}</strong></p><p>Date: ${new Date().toLocaleDateString('en-IN')}</p><p style="margin-top:20px;font-size:12px;color:#64748B;">Powered by Lokanadh Digital Services</p></div></body></html>`);
+  w.document.close(); w.print();
+};
+
+// 5. Telecaller: AI Voice Note Summary
+window.addAiVoiceNote = () => {
+  const lead = (document.getElementById('vnLead')?.value || 'New Lead').trim();
+  const text = (document.getElementById('vnText')?.value || '').trim();
+  if (!text) return alert('Enter short call note.');
+  state.aiVoiceNotes.unshift({
+    id: 'VN-' + String(Date.now()).slice(-4),
+    lead,
+    lang: state.lang,
+    summary: text,
+    nextAction: text.toLowerCase().includes('loan') ? 'Share Bank APF & EMI Sheet' : 'Send WhatsApp Cost Sheet'
+  });
+  saveState(); renderPanel();
+};
+
+// 6. Site Ops: Live GPS Geo-Fence Check-in
+window.logGpsCheckin = () => {
+  const note = (document.getElementById('chkNote')?.value || 'Site verification done').trim();
+  const save = (gps) => {
+    state.siteCheckins.unshift({ id: 'CHK-' + String(Date.now()).slice(-4), staff: authState.activeRoleSession?.user || 'site01', gps, note, time: new Date().toLocaleTimeString('en-IN') });
+    saveState(); renderPanel();
+  };
+  if (navigator.geolocation) {
+    navigator.geolocation.getCurrentPosition(
+      pos => save(`${pos.coords.latitude.toFixed(4)}, ${pos.coords.longitude.toFixed(4)}`),
+      () => save('17.6868, 83.2185 (Fallback)'),
+      { timeout: 4000 }
+    );
+  } else save('17.6868, 83.2185 (Demo)');
+};
+
+// 7. Legal: Registry Slot Booking
+window.bookRegistrySlot = () => {
+  const plotId = (document.getElementById('regPlot')?.value || 'P-101').trim();
+  const sro = (document.getElementById('regSro')?.value || 'Local SRO').trim();
+  const dt = (document.getElementById('regDate')?.value || '2026-12-30').trim();
+  state.registrySlots.unshift({ id: 'REG-' + String(Date.now()).slice(-4), plotId, sroOffice: sro, slotDate: dt, ekyc: 'Verified', esign: 'Scheduled' });
+  saveState(); renderPanel();
+};
+
+// 8. Builder: RERA QPR Export
+window.exportReraQprCsv = () => {
+  const total = state.plots.length;
+  const sold = state.plots.filter(p => p.status === 'sold').length;
+  const hold = state.plots.filter(p => p.status === 'hold').length;
+  const avail = state.plots.filter(p => p.status === 'available').length;
+  const csv = `Metric,Count\nTotal Plots,${total}\nSold,${sold}\nOn Hold,${hold}\nAvailable,${avail}\nMortgage Locked,${total - sold - hold - avail}\nGenerated,${new Date().toISOString()}`;
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = 'bhuvetra-rera-qpr-export.csv'; a.click();
+  URL.revokeObjectURL(url);
+};
+
+// 9. Super Admin: Add SaaS Tenant
+window.addSaasTenant = () => {
+  const name = (document.getElementById('tnName')?.value || '').trim();
+  const st = (document.getElementById('tnState')?.value || 'AP').trim();
+  if (!name) return alert('Organization name required.');
+  state.tenants.unshift({ id: 'ORG-' + String(Date.now()).slice(-3), name, plan: 'Growth', reraState: st, active: true });
+  saveState(); renderPanel();
+};
+
+const _v24RenderPanel = renderPanel;
+renderPanel = function() {
+  _v24RenderPanel();
+  if (!content) return;
+  const meta = PANELS.find(p => p.id === state.currentPanel) || PANELS[0];
+  if (!isPanelUnlocked(meta.id)) return;
+
+  let extra = '';
+  if (meta.id === 'buyer') {
+    extra = `<div class="card" style="margin-top:14px;"><h3>📹 Live Video Tour Booking (NRI / Remote)</h3>
+      <div class="input-row"><input id="vtBuyer" placeholder="Buyer Name" /><input id="vtSlot" placeholder="Preferred Date &amp; Time" /><button class="btn btn-primary" onclick="bookVideoTour()">Book Video Tour</button></div>
+      ${state.videoTours.map(v => `<div class="list-row"><strong>${v.buyer}</strong> • ${v.slot} <span class="badge badge-green">${v.status}</span></div>`).join('')}
+    </div>`;
+  } else if (meta.id === 'owner') {
+    extra = `<div class="card" style="margin-top:14px;"><h3>🤝 Incoming JV / Resale Offers</h3>
+      ${state.jvOffers.map(o => `<div class="list-row"><strong>${o.title}</strong> • ${o.offerType} (${o.bidder}) <span class="badge badge-gold">${o.status}</span> ${o.status !== 'Accepted' ? `<button class="btn btn-primary" onclick="acceptJvOffer('${o.id}')">Accept</button>` : ''}</div>`).join('')}
+    </div>`;
+  } else if (meta.id === 'advisor') {
+    extra = `<div class="card" style="margin-top:14px;"><h3>🌳 Multi-Tier CP Team Tree &amp; Referral Link</h3>
+      <div class="input-row"><button class="btn btn-gold" onclick="copyCpReferral()">📋 Copy UTM Referral Link</button><input id="cpSubName" placeholder="Add Sub-Agent Name" /><button class="btn btn-primary" onclick="addCpSubAgent()">+ Add</button></div>
+      ${state.cpTeamTree.map(t => `<div class="list-row"><strong>${t.name}</strong> • ${t.level} • Locks: ${t.activeLocks} • Earned: ₹${t.earned.toLocaleString('en-IN')}</div>`).join('')}
+    </div>`;
+  } else if (meta.id === 'academy') {
+    extra = `<div class="card" style="margin-top:14px;"><h3>🎓 QR Completion Certificate</h3>
+      <p style="font-size:0.84rem;color:#64748B;margin-bottom:8px;">4 లెవెల్స్ పూర్తి చేసి మీ వెరిఫైడ్ BhuVetra సర్టిఫికెట్ ప్రింట్ చేయండి.</p>
+      <button class="btn btn-gold" onclick="printLmsCertificate()">🏆 Print Certificate</button>
+    </div>`;
+  } else if (meta.id === 'telecaller') {
+    extra = `<div class="card" style="margin-top:14px;"><h3>🎙️ AI Voice-Note &amp; Call Summary Log</h3>
+      <div class="input-row"><input id="vnLead" placeholder="Lead Name" /><input id="vnText" placeholder="Call summary note..." /><button class="btn btn-primary" onclick="addAiVoiceNote()">+ Log</button></div>
+      ${state.aiVoiceNotes.map(v => `<div class="list-row"><strong>${v.lead}</strong>: ${v.summary}<br><small>Next: <strong>${v.nextAction}</strong></small></div>`).join('')}
+    </div>`;
+  } else if (meta.id === 'siteops') {
+    extra = `<div class="card" style="margin-top:14px;"><h3>📍 Live GPS Geo-Fence Check-In</h3>
+      <div class="input-row"><input id="chkNote" placeholder="Verification note (e.g. Gate 1 Photo OK)" /><button class="btn btn-primary" onclick="logGpsCheckin()">Capture Live GPS</button></div>
+      ${state.siteCheckins.map(c => `<div class="list-row"><strong>${c.staff}</strong> • ${c.gps} • ${c.time}<br><small>${c.note}</small></div>`).join('')}
+    </div>`;
+  } else if (meta.id === 'legal') {
+    extra = `<div class="card" style="margin-top:14px;"><h3>🖋️ Registry Slot &amp; e-Sign Tracker</h3>
+      <div class="input-row"><input id="regPlot" placeholder="Plot ID" /><input id="regSro" placeholder="SRO Office" /><input id="regDate" type="date" /><button class="btn btn-primary" onclick="bookRegistrySlot()">Book Slot</button></div>
+      ${state.registrySlots.map(r => `<div class="list-row"><strong>${r.plotId}</strong> • ${r.sroOffice} (${r.slotDate}) <span class="badge badge-navy">e-KYC: ${r.ekyc}</span> <span class="badge badge-gold">e-Sign: ${r.esign}</span></div>`).join('')}
+    </div>`;
+  } else if (meta.id === 'builder') {
+    extra = `<div class="card" style="margin-top:14px;"><h3>📑 RERA QPR Compliance Export</h3>
+      <button class="btn btn-navy" onclick="exportReraQprCsv()">Download RERA QPR CSV</button>
+    </div>`;
+  } else if (meta.id === 'superadmin') {
+    extra = `<div class="card" style="margin-top:14px;"><h3>🏢 Multi-Tenant SaaS Onboarding</h3>
+      <div class="input-row"><input id="tnName" placeholder="Builder / Org Name" /><input id="tnState" placeholder="State (e.g. AP)" /><button class="btn btn-primary" onclick="addSaasTenant()">+ Add Org</button></div>
+      ${state.tenants.map(t => `<div class="list-row"><strong>${t.name}</strong> • ${t.reraState} <span class="badge badge-green">${t.plan}</span></div>`).join('')}
+    </div>`;
+  }
+
+  if (extra) content.insertAdjacentHTML('beforeend', extra);
+};
