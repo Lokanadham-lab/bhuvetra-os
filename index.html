@@ -168,7 +168,7 @@
       </div>
       <div class="grid-4" style="margin-top:10px;">
         <input id="sbUrl" placeholder="https://xxxx.supabase.co" value="https://qhiitbiwqnvrslvbvica.supabase.co" />
-        <input id="sbAnonKey" type="password" placeholder="Supabase anon public key" value="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFoaWl0Yml3cW52cnNsdmJ2aWNhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc4MTAwOTMsImV4cCI6MjExMzM4NjA5M30.lFYk8BMpLGfFmPCC8y2KQYIHvVdUn_uin3AqO6w_TAM" />
+        <input id="sbAnonKey" type="password" autocomplete="off" placeholder="Supabase anon public key" value="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFoaWl0Yml3cW52cnNsdmJ2aWNhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc4MTAwOTMsImV4cCI6MjExMzM4NjA5M30.lFYk8BMpLGfFmPCC8y2KQYIHvVdUn_uin3AqO6w_TAM" />
         <input id="sbOrgId" placeholder="Org ID (e.g. aduri-infra)" value="lokanadha-sarvabhouma" />
         <div style="display:flex; gap:6px; flex-wrap:wrap;">
           <button type="button" id="sbConnectBtn">Save & Sync</button>
@@ -318,7 +318,7 @@
       },()=>{ if(stEl)stEl.textContent="Auto-Sync Active"; if(mode==="manual")toast("Location permission denied; using saved zone"); },{enableHighAccuracy:false,timeout:8000,maximumAge:600000});
     }
 
-    const SB_CFG_KEY = "bv_sb_config_v69";
+    const SB_CFG_KEY = "bv_sb_config_v70";
     function getSbConfig() {
       try {
         const saved=JSON.parse(localStorage.getItem(SB_CFG_KEY)||"{}");
@@ -336,11 +336,17 @@
     }
     async function sbRest(path,method="GET",body=null,prefer=null) {
       const cfg=getSbConfig(); if(!cfg.url||!cfg.key)return {ok:false,offline:true};
-      const headers={"apikey":cfg.key,"Content-Type":"application/json"};
-      if(cfg.key.split(".").length===3)headers["Authorization"]="Bearer "+cfg.key;
+      const cleanKey = cfg.key.trim().replace(/^EyJ/, "eyJ");
+      const headers={"apikey":cleanKey,"Content-Type":"application/json"};
+      if(cleanKey.split(".").length===3)headers["Authorization"]="Bearer "+cleanKey;
       if(prefer)headers["Prefer"]=prefer;
       const res=await fetch(cfg.url+"/rest/v1/"+path,{method,headers,body:body?JSON.stringify(body):null});
-      if(!res.ok)throw new Error("Supabase HTTP "+res.status);
+      if(!res.ok){
+        const errTxt = await res.text().catch(()=>"");
+        let msg = "Supabase HTTP " + res.status;
+        if(errTxt){ try { const j=JSON.parse(errTxt); msg += " ("+(j.message||j.hint||j.error||errTxt.slice(0,80))+")"; } catch { msg += " ("+errTxt.slice(0,80)+")"; } }
+        throw new Error(msg);
+      }
       const txt=await res.text(); return {ok:true,data:txt?JSON.parse(txt):null};
     }
     async function sbPushLgdUnits() {
