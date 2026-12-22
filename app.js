@@ -4974,3 +4974,247 @@ renderPanel = function() {
 
   window.bvLgdInit();
 })();
+
+// =====================================================================
+// BhuVetra OS v59 — Production Multi-Tenant Company Isolation,
+// Individual Role Access, & Buyer/NRI Call/WhatsApp/Enquiry Buttons
+// =====================================================================
+(function bhuvetraV59ProductionUpgrade() {
+  const getOrgId = () => (typeof window.bvGetActiveOrgId === 'function' ? window.bvGetActiveOrgId() : 'ORG-01');
+  const getOrgName = () => {
+    const orgId = getOrgId();
+    const t = (state.tenants || []).find(x => x.id === orgId);
+    return t?.name || state.brandProfile?.orgName || 'Lokanadha Sarvabhouma Enterprises';
+  };
+  const getOrgPhone = () => {
+    const raw = (state.brandProfile?.phone || '917013094050').replace(/[^0-9]/g, '');
+    return raw.length === 10 ? '91' + raw : (raw || '917013094050');
+  };
+
+  // 1. Multi-Tenant Company Switcher bar (so each company handles its own details cleanly)
+  function ensureTenantBanner() {
+    const host = document.getElementById('panelContent');
+    if (!host || document.getElementById('bvV59TenantBar')) return;
+    const orgId = getOrgId();
+    const orgName = getOrgName();
+    const orgs = Array.isArray(state.tenants) && state.tenants.length
+      ? state.tenants
+      : [{ id: 'ORG-01', name: 'Aduri / BhuVetra Demo Org' }];
+    const opts = orgs.map(t => `<option value="${t.id}" ${t.id === orgId ? 'selected' : ''}>${t.name} (${t.id})</option>`).join('');
+    const html = `
+      <div id="bvV59TenantBar" class="session-bar" style="border-left:4px solid #D4AF37;margin-bottom:10px;background:#FFFBEB;">
+        <div style="font-size:0.84rem;">
+          🏢 <strong>Active Company:</strong> ${orgName} <span class="badge badge-navy">${orgId}</span>
+        </div>
+        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+          <select id="bvV59OrgSwitch" style="padding:4px 8px;border-radius:6px;border:1px solid #CBD5E1;font-size:0.8rem;" onchange="if(window.bvSetActiveOrgId){window.bvSetActiveOrgId(this.value);}">
+            ${opts}
+          </select>
+        </div>
+      </div>
+    `;
+    host.insertAdjacentHTML('afterbegin', html);
+  }
+
+  // 2. Sticky Quick Call / WhatsApp / Enquiry bar inside Buyer / NRI App
+  function ensureBuyerActionBar() {
+    const host = document.getElementById('panelContent');
+    if (!host) return;
+    const meta = (typeof PANELS !== 'undefined' ? PANELS : []).find(p => p.id === state.currentPanel) || { id: 'buyer' };
+    if (meta.id !== 'buyer') return;
+    if (document.getElementById('bvV59BuyerActions')) return;
+
+    const ph = getOrgPhone();
+    const orgName = getOrgName();
+    const waMsg = encodeURIComponent(`నమస్కారం ${orgName}! BhuVetra OS లోని వెరిఫైడ్ ప్రాపర్టీ వివరాలు కావాలి.`);
+
+    const barHtml = `
+      <div id="bvV59BuyerActions" class="card" style="margin-top:12px;margin-bottom:12px;border-left:4px solid #0E9F6E;background:#F0FDF4;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+          <div>
+            <strong style="color:#0F2A44;font-size:0.95rem;">📞 Instant Buyer / NRI Desk — ${orgName}</strong><br/>
+            <small style="color:#475569;">ఏ ప్రాపర్టీ అయినా వెంటనే Call, WhatsApp లేదా Enquiry పంపండి.</small>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <a class="btn btn-navy" style="text-decoration:none;display:inline-flex;align-items:center;" href="tel:+${ph}">📞 Call Now</a>
+            <a class="btn btn-primary" style="text-decoration:none;display:inline-flex;align-items:center;" href="https://wa.me/${ph}?text=${waMsg}" target="_blank" rel="noopener">💬 WhatsApp</a>
+            <button type="button" class="btn btn-gold" onclick="window.bvV60FocusEnquiry()">📩 Enquiry</button>
+          </div>
+        </div>
+      </div>
+    `;
+    const lgdCard = document.getElementById('bvV58LgdCard');
+    if (lgdCard) lgdCard.insertAdjacentHTML('beforebegin', barHtml);
+    else host.insertAdjacentHTML('afterbegin', barHtml);
+  }
+
+  // 3. Real Estate Problem-Solving Hub summary (All-in-One Checklist for Buyers/NRIs)
+  function ensureProblemSolverHub() {
+    const host = document.getElementById('panelContent');
+    if (!host) return;
+    const meta = (typeof PANELS !== 'undefined' ? PANELS : []).find(p => p.id === state.currentPanel) || { id: 'buyer' };
+    if (meta.id !== 'buyer' || document.getElementById('bvV59ProblemSolver')) return;
+    const html = `
+      <div id="bvV59ProblemSolver" class="card" style="margin-top:14px;border-left:4px solid #0F2A44;">
+        <h3>🏆 Real Estate Problem-Solving Suite (v59 Production)</h3>
+        <div class="grid" style="margin-top:8px;">
+          <div class="list-row"><strong>1. Title &amp; Fraud Shield</strong><br><small>30-Yr EC, Link Chain, Duplicate Survey Guard</small></div>
+          <div class="list-row"><strong>2. 24-Hr Atomic Hold</strong><br><small>No double-booking • Verified QR Hold Slip</small></div>
+          <div class="list-row"><strong>3. SRO &amp; Cost Sheet</strong><br><small>36 States/UTs Stamp Duty, GST, TDS 194-IA</small></div>
+          <div class="list-row"><strong>4. NRI &amp; Loan Desk</strong><br><small>FEMA/NRE/NRO, PoA Apostille, EMI &amp; APF</small></div>
+          <div class="list-row"><strong>5. Live Media &amp; Video Tour</strong><br><small>Owner-uploaded photos/videos &amp; remote tour booking</small></div>
+          <div class="list-row"><strong>6. Multi-Tenant Org Isolation</strong><br><small>Every company manages its own listings, staff, ID cards &amp; logins</small></div>
+        </div>
+      </div>
+    `;
+    host.insertAdjacentHTML('beforeend', html);
+  }
+
+  const _origRender = typeof renderPanel === 'function' ? renderPanel : null;
+  if (_origRender) {
+    renderPanel = function() {
+      _origRender();
+      ensureTenantBanner();
+      ensureBuyerActionBar();
+      ensureProblemSolverHub();
+    };
+  }
+  ensureTenantBanner();
+  ensureBuyerActionBar();
+  ensureProblemSolverHub();
+})();
+
+// =====================================================================
+// BhuVetra OS v60 — Full Feature Activation & Runtime Integrity Guard
+// =====================================================================
+(function bhuvetraV60FullIntegrity() {
+  window.bvV60FocusEnquiry = function() {
+    const el = document.getElementById('cuName');
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      el.focus();
+      return;
+    }
+    if (typeof window.switchPanel === 'function') {
+      window.switchPanel('buyer');
+      setTimeout(() => {
+        const target = document.getElementById('cuName');
+        if (target) {
+          target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          target.focus();
+        }
+      }, 150);
+    }
+  };
+
+  function refreshAllFeatures() {
+    const host = document.getElementById('panelContent');
+    if (!host) return;
+    if (typeof window.bvLgdInit === 'function') {
+      try { window.bvLgdInit(); } catch (_) {}
+    }
+    if (typeof wireGeoDetectBtn === 'function') {
+      try { wireGeoDetectBtn(); } catch (_) {}
+    }
+    if (typeof updateCloudBadge === 'function') {
+      try { updateCloudBadge(); } catch (_) {}
+    }
+  }
+
+  const _prev = typeof renderPanel === 'function' ? renderPanel : null;
+  if (_prev) {
+    renderPanel = function() {
+      _prev();
+      refreshAllFeatures();
+    };
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => setTimeout(refreshAllFeatures, 80));
+  } else {
+    setTimeout(refreshAllFeatures, 80);
+  }
+})();
+
+// =====================================================================
+// BhuVetra OS v61 — Final Audit & Self-Healing Production Patch
+// =====================================================================
+(function bhuvetraV61FinalAudit() {
+  function dedupeCards() {
+    const ids = [
+      'bvV59TenantBar',
+      'bvV59BuyerActions',
+      'bvV58LgdCard',
+      'bvV59ProblemSolver',
+      'bvBuyerMediaCard',
+      'bvBuyerOrgTeamCard',
+      'bvBuyerMarketplaceHub',
+      'bvUniversalPropsCard',
+      'bvV36Suite',
+      'bvV44MarketPro',
+      'bvV452AuthTopCard',
+      'bvV46HubCard',
+      'bvV49OrgCard',
+      'bvV50RegCard',
+      'bvV51SuperGovernanceCard'
+    ];
+    for (const id of ids) {
+      const els = document.querySelectorAll('#' + CSS.escape(id));
+      if (els.length > 1) {
+        for (let i = 1; i < els.length; i++) {
+          els[i].remove();
+        }
+      }
+    }
+  }
+
+  function syncActiveOrgContactLinks() {
+    const raw = (state?.brandProfile?.phone || '917013094050').replace(/[^0-9]/g, '');
+    const ph = raw.length === 10 ? '91' + raw : (raw || '917013094050');
+    const orgName = (state?.tenants?.[0]?.name) || state?.brandProfile?.orgName || 'BhuVetra OS';
+    const waMsg = encodeURIComponent(`నమస్కారం ${orgName}! BhuVetra OS లోని వెరిఫైడ్ ప్రాపర్టీ వివరాలు కావాలి.`);
+    const actionCard = document.getElementById('bvV59BuyerActions');
+    if (actionCard) {
+      const telA = actionCard.querySelector('a[href^="tel:"]');
+      const waA = actionCard.querySelector('a[href*="wa.me/"]');
+      if (telA) telA.href = 'tel:+' + ph;
+      if (waA) waA.href = `https://wa.me/${ph}?text=${waMsg}`;
+    }
+  }
+
+  function v61Heal() {
+    dedupeCards();
+    syncActiveOrgContactLinks();
+    if (typeof window.bvLgdInit === 'function') {
+      try { window.bvLgdInit(); } catch (_) {}
+    }
+    if (typeof wireGeoDetectBtn === 'function') {
+      try { wireGeoDetectBtn(); } catch (_) {}
+    }
+    if (typeof updateCloudBadge === 'function') {
+      try { updateCloudBadge(); } catch (_) {}
+    }
+  }
+
+  const _prev = typeof renderPanel === 'function' ? renderPanel : null;
+  if (_prev) {
+    renderPanel = function() {
+      _prev();
+      v61Heal();
+    };
+  }
+
+  window.addEventListener('error', (ev) => {
+    if (ev && ev.message && ev.message.includes('CSS.escape')) return;
+    const statusEl = document.getElementById('bvLgdDebugStatus');
+    if (statusEl && !statusEl.textContent.includes('v61')) {
+      statusEl.textContent = `v61 Guard Active • Note: ${String(ev.message || '').slice(0, 90)}`;
+    }
+  });
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => setTimeout(v61Heal, 100));
+  } else {
+    setTimeout(v61Heal, 100);
+  }
+})();
