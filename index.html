@@ -176,6 +176,26 @@
         </div>
       </div>
     </section>
+
+    <section class="card" id="adminLeadsCard">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; align-items:center;">
+        <div>
+          <h3 style="margin:0;">Super Admin — Live Leads & Holds Manager</h3>
+          <div class="muted" id="adminLeadsMeta">Click "Refresh Leads" to pull live callbacks & active 24-Hr holds from Supabase</div>
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button type="button" id="refreshLeadsBtn">Refresh Leads</button>
+          <button type="button" class="secondary" id="exportLeadsCsvBtn">Export CSV</button>
+          <button type="button" class="secondary" id="releaseHoldBtn">Release Selected Hold</button>
+        </div>
+      </div>
+      <div style="overflow-x:auto; margin-top:10px;">
+        <table>
+          <thead><tr><th>Buyer / Client</th><th>Phone</th><th>Zone</th><th>Status</th><th>Time</th></tr></thead>
+          <tbody id="adminLeadsBody"><tr><td colspan="5" class="muted">No leads loaded yet. Click "Refresh Leads".</td></tr></tbody>
+        </table>
+      </div>
+    </section>
   </main>
 
   <footer>
@@ -272,7 +292,7 @@
     }
     function renderPlots() {
       const grid=document.getElementById("plotGrid"); grid.innerHTML="";
-      PLOTS.forEach(p=>{ const status=state.holds[p.id]?"hold":p.status; const div=document.createElement("div"); div.className=`plot ${status}`; div.style.outline=p.id===state.selectedPlot?"2px solid #0f172a":"none"; div.innerHTML=`${p.id}<br><span style="font-weight:500;">${status}</span>`; div.onclick=()=>{ state.selectedPlot=p.id; document.getElementById("plotArea").value=p.areaYd; document.getElementById("rateVal").value=p.rate; calcCost(); renderPlots(); }; grid.appendChild(div); });
+      PLOTS.forEach(p=>{ if(state.holds[p.id] && state.holds[p.id] < Date.now()){ delete state.holds[p.id]; } const status=state.holds[p.id]?"hold":p.status; const div=document.createElement("div"); div.className=`plot ${status}`; div.style.outline=p.id===state.selectedPlot?"2px solid #0f172a":"none"; div.innerHTML=`${p.id}<br><span style="font-weight:500;">${status}</span>`; div.onclick=()=>{ state.selectedPlot=p.id; document.getElementById("plotArea").value=p.areaYd; document.getElementById("rateVal").value=p.rate; calcCost(); renderPlots(); }; grid.appendChild(div); });
     }
     function calcCost() {
       const area=Number(document.getElementById("plotArea").value||0); const unit=document.getElementById("areaUnit").value;
@@ -413,6 +433,61 @@
         sbPullLiveState().catch(()=>{});
       }
     } catch {}
+
+
+    window._lastLeads = [];
+    async function sbPullLeads() {
+      try {
+        const res = await sbRest("leads_callbacks?select=id,buyer_name,phone,zone_code,status,created_at&order=created_at.desc&limit=50");
+        if (res.ok && Array.isArray(res.data)) {
+          window._lastLeads = res.data;
+          const body = document.getElementById("adminLeadsBody");
+          const meta = document.getElementById("adminLeadsMeta");
+          if (meta) meta.textContent = `Loaded ${res.data.length} live leads from Supabase`;
+          if (body) {
+            body.innerHTML = res.data.length
+              ? res.data.map(r => `<tr><td><strong>${(r.buyer_name||"").replace(/</g,"&lt;")}</strong></td><td>${(r.phone||"").replace(/</g,"&lt;")}</td><td>${(r.zone_code||"").toUpperCase()}</td><td><span class="badge">${r.status||"new"}</span></td><td class="muted">${r.created_at ? new Date(r.created_at).toLocaleString("en-IN") : "-"}</td></tr>`).join("")
+              : '<tr><td colspan="5" class="muted">No leads found in Supabase yet.</td></tr>';
+          }
+          toast(`Loaded ${res.data.length} live leads`);
+        }
+      } catch (e) {
+        toast("Leads pull failed: " + e.message);
+      }
+    }
+
+    function exportLeadsCsv() {
+      const rows = window._lastLeads && window._lastLeads.length
+        ? window._lastLeads
+        : JSON.parse(localStorage.getItem("bv_leads_queue") || "[]");
+      if (!rows.length) return toast("No leads to export");
+      const esc = v => `"${String(v||"").replace(/"/g,'""')}"`;
+      const csv = ["buyer_name,phone,zone_code,status,created_at"]
+        .concat(rows.map(r => [r.buyer_name, r.phone, r.zone_code, r.status, r.created_at].map(esc).join(",")))
+        .join("\n");
+      const blob = new Blob([csv], {type:"text/csv;charset=utf-8;"});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = "bhuvetra_leads.csv"; a.click();
+      URL.revokeObjectURL(url);
+      toast(`Exported ${rows.length} leads to CSV`);
+    }
+
+    async function sbReleaseHold(plotId) {
+      delete state.holds[plotId];
+      localStorage.setItem("bv_holds", JSON.stringify(state.holds));
+      renderPlots();
+      try {
+        await sbRest("atomic_holds?plot_id=eq." + encodeURIComponent(plotId), "DELETE", null, "return=minimal");
+        toast(`Released cloud hold on ${plotId}`);
+      } catch (e) {
+        toast(`Released local hold on ${plotId} (cloud: ${e.message})`);
+      }
+    }
+
+    document.getElementById("refreshLeadsBtn")?.addEventListener("click", sbPullLeads);
+    document.getElementById("exportLeadsCsvBtn")?.addEventListener("click", exportLeadsCsv);
+    document.getElementById("releaseHoldBtn")?.addEventListener("click", () => sbReleaseHold(state.selectedPlot));
 
     applyLang(); renderRoles(); populateStates(); syncAllLgd(); renderPlots(); calcCost(); renderDD();
     if(!localStorage.getItem("bv_lgd_code")&&!sessionStorage.getItem("bv_geo_auto_tried")){
