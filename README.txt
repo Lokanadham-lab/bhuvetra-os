@@ -1,7 +1,7 @@
-BhuVetra OS — Full Launch Bundle (Live Leads + CSV + Hold Release)
-==================================================================
-New Features Added:
-1. Super Admin Live Leads & Holds Manager (pulls leads_callbacks from Supabase)
-2. One-Click CSV Export for Leads (bhuvetra_leads.csv)
-3. Release Selected Atomic Hold (deletes from atomic_holds)
-4. Auto-Expiry cleanup for 24-Hr Atomic Holds
+BhuVetra OS — Multi-Tenant Plot Inventory Bundle
+=================================================
+New Features:
+1. Per-company Plot Inventory (org_plots table) with ?org= isolation
+2. Add/Update Plot ID, Area (Sq.Yd), Rate (₹), and Status directly from UI
+3. Auto-falls back to 6 demo plots until custom plots are added for an org
+4. Includes org_plots_schema.sql for one-click Supabase setup

@@ -196,6 +196,30 @@
         </table>
       </div>
     </section>
+
+    <section class="card" id="orgPlotsCard">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; align-items:center;">
+        <div>
+          <h3 style="margin:0;">Company Plot Inventory (Cloud Synced per Org)</h3>
+          <div class="muted" id="orgPlotsMeta">Add or update plots for the active ?org= workspace. Saved to Supabase <code>org_plots</code> table.</div>
+        </div>
+        <button type="button" class="secondary" id="refreshPlotsBtn">Pull Org Plots</button>
+      </div>
+      <div class="grid-4" style="margin-top:10px;">
+        <input id="newPlotId" placeholder="Plot ID (e.g. P-201)" />
+        <input id="newPlotArea" type="number" placeholder="Area (Sq.Yd)" min="1" />
+        <input id="newPlotRate" type="number" placeholder="Rate per Sq.Yd (₹)" min="1" />
+        <div style="display:flex; gap:6px;">
+          <select id="newPlotStatus" style="flex:1;">
+            <option value="available">available</option>
+            <option value="hold">hold</option>
+            <option value="sold">sold</option>
+            <option value="locked">locked</option>
+          </select>
+          <button type="button" id="saveOrgPlotBtn">Save Plot</button>
+        </div>
+      </div>
+    </section>
   </main>
 
   <footer>
@@ -292,7 +316,7 @@
     }
     function renderPlots() {
       const grid=document.getElementById("plotGrid"); grid.innerHTML="";
-      PLOTS.forEach(p=>{ if(state.holds[p.id] && state.holds[p.id] < Date.now()){ delete state.holds[p.id]; } const status=state.holds[p.id]?"hold":p.status; const div=document.createElement("div"); div.className=`plot ${status}`; div.style.outline=p.id===state.selectedPlot?"2px solid #0f172a":"none"; div.innerHTML=`${p.id}<br><span style="font-weight:500;">${status}</span>`; div.onclick=()=>{ state.selectedPlot=p.id; document.getElementById("plotArea").value=p.areaYd; document.getElementById("rateVal").value=p.rate; calcCost(); renderPlots(); }; grid.appendChild(div); });
+      activePlots.forEach(p=>{ if(state.holds[p.id] && state.holds[p.id] < Date.now()){ delete state.holds[p.id]; } const status=state.holds[p.id]?"hold":p.status; const div=document.createElement("div"); div.className=`plot ${status}`; div.style.outline=p.id===state.selectedPlot?"2px solid #0f172a":"none"; div.innerHTML=`${p.id}<br><span style="font-weight:500;">${status}</span>`; div.onclick=()=>{ state.selectedPlot=p.id; document.getElementById("plotArea").value=p.areaYd; document.getElementById("rateVal").value=p.rate; calcCost(); renderPlots(); }; grid.appendChild(div); });
     }
     function calcCost() {
       const area=Number(document.getElementById("plotArea").value||0); const unit=document.getElementById("areaUnit").value;
@@ -338,6 +362,26 @@
       },()=>{ if(stEl)stEl.textContent="Auto-Sync Active"; if(mode==="manual")toast("Location permission denied; using saved zone"); },{enableHighAccuracy:false,timeout:8000,maximumAge:600000});
     }
 
+    
+    // Multi-Tenant ?org= routing & org_id isolation
+    const URL_ORG = new URLSearchParams(window.location.search).get("org");
+    function getActiveOrgId() {
+      if (URL_ORG && URL_ORG.trim()) return URL_ORG.trim().toLowerCase().replace(/[^a-z0-9-_]/g, "");
+      return getSbConfig().orgId || "lokanadha-sarvabhouma";
+    }
+    function applyOrgBranding() {
+      const org = getActiveOrgId();
+      const orgInput = document.getElementById("sbOrgId");
+      if (orgInput) orgInput.value = org;
+      const orgTitle = document.getElementById("orgTitle");
+      if (orgTitle && URL_ORG) {
+        const pretty = org.split(/[-_]/).map(w => w ? w[0].toUpperCase() + w.slice(1) : "").join(" ");
+        orgTitle.textContent = pretty + " — Powered by BhuVetra OS";
+      }
+      const meta = document.getElementById("adminLeadsMeta");
+      if (meta) meta.textContent = `Org Workspace: ${org} • Click "Refresh Leads" to pull isolated callbacks & holds`;
+    }
+
     const SB_CFG_KEY = "bv_sb_config_v70";
     function getSbConfig() {
       try {
@@ -345,7 +389,7 @@
         return {
           url:(document.getElementById("sbUrl")?.value||saved.url||"https://qhiitbiwqnvrslvbvica.supabase.co").trim().replace(/\/+$/,""),
           key:(document.getElementById("sbAnonKey")?.value||saved.key||"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFoaWl0Yml3cW52cnNsdmJ2aWNhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc4MTAwOTMsImV4cCI6MjExMzM4NjA5M30.lFYk8BMpLGfFmPCC8y2KQYIHvVdUn_uin3AqO6w_TAM").trim(),
-          orgId:(document.getElementById("sbOrgId")?.value||saved.orgId||"lokanadha-sarvabhouma").trim()
+          orgId:(URL_ORG?URL_ORG.trim().toLowerCase().replace(/[^a-z0-9-_]/g,""):(document.getElementById("sbOrgId")?.value||saved.orgId||"lokanadha-sarvabhouma").trim())
         };
       } catch { return {url:"",key:"",orgId:"lokanadha-sarvabhouma"}; }
     }
@@ -380,13 +424,13 @@
     }
     async function sbPullLiveState() {
       try {
-        const holdsRes=await sbRest("atomic_holds?select=plot_id,expires_at");
+        const org=encodeURIComponent(getActiveOrgId()); const holdsRes=await sbRest("atomic_holds?org_id=eq."+org+"&select=plot_id,expires_at");
         if(holdsRes.ok&&Array.isArray(holdsRes.data)){
           const now=Date.now(); const merged={...state.holds};
           holdsRes.data.forEach(h=>{const exp=Date.parse(h.expires_at);if(exp>now)merged[h.plot_id]=exp;});
           state.holds=merged; localStorage.setItem("bv_holds",JSON.stringify(state.holds)); renderPlots();
         }
-        setSbPill("Live Connected",true); const m=document.getElementById("sbSyncMeta"); if(m)m.textContent="Live Connected • Tables: lgd_units, atomic_holds, leads_callbacks"; toast("Pulled live holds from Supabase");
+        sbPullOrgPlots().catch(()=>{}); setSbPill("Live Connected",true); const m=document.getElementById("sbSyncMeta"); if(m)m.textContent="Live Connected • Tables: lgd_units, atomic_holds, leads_callbacks"; toast("Pulled live holds from Supabase");
       } catch(e) { setSbPill("Sync Error"); const m=document.getElementById("sbSyncMeta"); if(m)m.textContent="Error: "+e.message; toast("Supabase pull failed: "+e.message); }
     }
     async function sbSaveAndSync() {
@@ -438,7 +482,7 @@
     window._lastLeads = [];
     async function sbPullLeads() {
       try {
-        const res = await sbRest("leads_callbacks?select=id,buyer_name,phone,zone_code,status,created_at&order=created_at.desc&limit=50");
+        const org = encodeURIComponent(getActiveOrgId()); const res = await sbRest("leads_callbacks?org_id=eq."+org+"&select=id,buyer_name,phone,zone_code,status,created_at&order=created_at.desc&limit=50");
         if (res.ok && Array.isArray(res.data)) {
           window._lastLeads = res.data;
           const body = document.getElementById("adminLeadsBody");
@@ -478,7 +522,7 @@
       localStorage.setItem("bv_holds", JSON.stringify(state.holds));
       renderPlots();
       try {
-        await sbRest("atomic_holds?plot_id=eq." + encodeURIComponent(plotId), "DELETE", null, "return=minimal");
+        await sbRest("atomic_holds?org_id=eq." + encodeURIComponent(getActiveOrgId()) + "&plot_id=eq." + encodeURIComponent(plotId), "DELETE", null, "return=minimal");
         toast(`Released cloud hold on ${plotId}`);
       } catch (e) {
         toast(`Released local hold on ${plotId} (cloud: ${e.message})`);
@@ -489,7 +533,57 @@
     document.getElementById("exportLeadsCsvBtn")?.addEventListener("click", exportLeadsCsv);
     document.getElementById("releaseHoldBtn")?.addEventListener("click", () => sbReleaseHold(state.selectedPlot));
 
-    applyLang(); renderRoles(); populateStates(); syncAllLgd(); renderPlots(); calcCost(); renderDD();
+    // Company-specific Plot Inventory (org_plots)
+    let activePlots = [...PLOTS];
+    async function sbPullOrgPlots() {
+      try {
+        const org = encodeURIComponent(getActiveOrgId());
+        const res = await sbRest("org_plots?org_id=eq." + org + "&select=plot_id,area_yd,rate,status&order=plot_id.asc");
+        if (res.ok && Array.isArray(res.data) && res.data.length) {
+          activePlots = res.data.map(r => ({
+            id: r.plot_id,
+            areaYd: Number(r.area_yd || 200),
+            rate: Number(r.rate || 1850),
+            status: r.status || "available"
+          }));
+          if (!activePlots.some(p => p.id === state.selectedPlot)) {
+            state.selectedPlot = activePlots[0].id;
+          }
+          renderPlots();
+          const m = document.getElementById("orgPlotsMeta");
+          if (m) m.textContent = `Loaded ${activePlots.length} custom plots for ${getActiveOrgId()}`;
+        } else {
+          const m = document.getElementById("orgPlotsMeta");
+          if (m) m.textContent = `Showing default 6 demo plots for ${getActiveOrgId()} (add a plot above to customize)`;
+        }
+      } catch (e) {
+        const m = document.getElementById("orgPlotsMeta");
+        if (m) m.textContent = `Using default plots (run org_plots SQL to enable custom inventory)`;
+      }
+    }
+
+    async function sbSaveOrgPlot() {
+      const plotId = (document.getElementById("newPlotId")?.value || "").trim().toUpperCase();
+      const areaYd = Number(document.getElementById("newPlotArea")?.value || 0);
+      const rate = Number(document.getElementById("newPlotRate")?.value || 0);
+      const status = document.getElementById("newPlotStatus")?.value || "available";
+      if (!plotId || areaYd <= 0 || rate <= 0) return toast("Enter valid Plot ID, Area, and Rate");
+      const row = { org_id: getActiveOrgId(), plot_id: plotId, area_yd: areaYd, rate: rate, status: status, updated_at: new Date().toISOString() };
+      try {
+        await sbRest("org_plots?on_conflict=org_id,plot_id", "POST", [row], "resolution=merge-duplicates,return=minimal");
+        toast(`Saved ${plotId} to ${getActiveOrgId()} cloud inventory`);
+        document.getElementById("newPlotId").value = "";
+        await sbPullOrgPlots();
+      } catch (e) {
+        toast("Save plot failed: " + e.message);
+      }
+    }
+
+    document.getElementById("refreshPlotsBtn")?.addEventListener("click", sbPullOrgPlots);
+    document.getElementById("saveOrgPlotBtn")?.addEventListener("click", sbSaveOrgPlot);
+
+
+    applyOrgBranding(); applyLang(); renderRoles(); populateStates(); syncAllLgd(); renderPlots(); calcCost(); renderDD();
     if(!localStorage.getItem("bv_lgd_code")&&!sessionStorage.getItem("bv_geo_auto_tried")){
       sessionStorage.setItem("bv_geo_auto_tried","1");
       detectLocation("auto");
