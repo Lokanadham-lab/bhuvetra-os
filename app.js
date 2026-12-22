@@ -4132,6 +4132,7 @@ renderPanel = function() {
     const orgId = getActiveOrgId();
     return orgId === 'ORG-01' ? 'bhuvetra_main' : `bhuvetra_org_${orgId}`;
   };
+  window.bvGetSnapshotKey = getSnapshotKey;
 
   window.pushStateToCloud = async (manual = false) => {
     const { url, anonKey } = getSupabaseConfig();
@@ -4973,4 +4974,173 @@ renderPanel = function() {
   }
 
   window.bvLgdInit();
+})();
+
+
+// =====================================================================
+// BhuVetra OS v59 — Production Safety Overrides
+// These overrides intentionally fail closed when server verification is absent.
+// Local browser state is retained; it is never treated as server authorization.
+// =====================================================================
+(function bhuvetraV59Safety() {
+  const hasServerSession = () => {
+    try {
+      if (typeof supaAuthSession === 'undefined' || !supaAuthSession?.access_token || !supaAuthSession?.user_id) return false;
+      const parts = String(supaAuthSession.access_token).split('.');
+      if (parts.length !== 3 || typeof atob !== 'function') return false;
+      const payload = JSON.parse(atob(parts[1].replace(/-/g, '+').replace(/_/g, '/')));
+      return Number(payload.exp || 0) * 1000 > Date.now() + 30000;
+    } catch (_) { return false; }
+  };
+
+  window.bvV59HasServerSession = hasServerSession;
+
+  window.loginToPanel = async (panelId) => {
+    const u = (document.getElementById(`loginUser_${panelId}`)?.value || '').trim();
+    const p = (document.getElementById(`loginPin_${panelId}`)?.value || '').trim();
+    const errEl = document.getElementById(`loginErr_${panelId}`);
+    const { url, anonKey } = getSupabaseConfig();
+    const fail = (message) => { if (errEl) errEl.textContent = message; };
+    if (!url || !anonKey) return fail('Cloud configuration is required. Local PIN login is disabled in v59.');
+    if (!hasServerSession()) return fail('Sign in through the configured Supabase Auth account before selecting a role.');
+    if (!u || !p) return fail('Enter your Role User ID and PIN.');
+    try {
+      const res = await fetch(`${url}/rest/v1/rpc/verify_panel_pin`, {
+        method: 'POST',
+        headers: window.getSupaAuthHeaders({ 'Content-Type': 'application/json' }),
+        body: JSON.stringify({ p_panel_id: panelId, p_role_user: u, p_pin: p })
+      });
+      if (!res.ok) throw new Error(`Server verification failed (${res.status}).`);
+      if ((await res.json()) !== true) {
+        logAuthAudit(panelId, u, 'FAILED_SERVER_LOGIN');
+        return fail('Invalid Role User ID or PIN.');
+      }
+      authState.activeRoleSession = { panelId, user: u, loginAt: Date.now(), serverVerified: true };
+      saveAuthState();
+      logAuthAudit(panelId, u, 'SERVER_RPC_LOGIN_OK');
+      state.currentPanel = panelId;
+      renderNav(); renderPanel();
+    } catch (e) {
+      fail(`${e.message || 'Server verification unavailable.'} Local fallback is disabled.`);
+    }
+  };
+
+  window.isPanelUnlocked = (panelId) => {
+    if (panelId === 'buyer' && authState.credentials.buyer?.openAccess &&
+        authState.activeRoleSession?.serverVerified === true) return true;
+    return authState.activeRoleSession?.panelId === panelId &&
+      authState.activeRoleSession?.serverVerified === true &&
+      hasServerSession();
+  };
+  isPanelUnlocked = window.isPanelUnlocked;
+
+  window.toggleHold = async (id) => {
+    const plot = state.plots.find(x => x.id === id);
+    if (!plot) return;
+    if (plot.status !== 'available') {
+      if (plot.status === 'hold' && confirm(`${id} Hold లో ఉంది. Slip ప్రింట్ చేయాలా?`)) printHoldSlip(id);
+      return;
+    }
+    if (!hasServerSession()) {
+      alert('Server-authenticated session required. Plot was not changed.');
+      return;
+    }
+    const buyerName = (prompt('Buyer Name:', 'Verified Buyer') || '').trim();
+    if (!buyerName) return;
+    const buyerPhone = (prompt('Mobile:', '') || '').trim();
+    const { url } = getSupabaseConfig();
+    try {
+      const r = await fetch(`${url}/rest/v1/rpc/atomic_hold_plot`, {
+        method: 'POST',
+        headers: window.getSupaAuthHeaders({ 'Content-Type': 'application/json' }),
+        body: JSON.stringify({ p_plot_id: id, p_buyer_name: buyerName, p_buyer_phone: buyerPhone, p_hours: 24 })
+      });
+      if (!r.ok) throw new Error(`Server rejected hold (${r.status}).`);
+      const result = await r.json();
+      if (!result?.ok) throw new Error(result?.message || 'Plot hold was not confirmed.');
+      plot.status = 'hold';
+      plot.heldBy = buyerName;
+      plot.holdUntil = result.hold_until ? Date.parse(result.hold_until) : null;
+      saveState();
+      renderPanel();
+      if (confirm(`${id} server hold confirmed. Print Hold Slip?`)) printHoldSlip(id);
+    } catch (e) {
+      alert(`${e.message || 'Hold failed.'} Plot remains unchanged locally.`);
+    }
+  };
+
+  const originalBadge = updateCloudBadge;
+  updateCloudBadge = function () {
+    const btn = document.getElementById('cloudStatusBtn');
+    if (!btn) return;
+    const { url, anonKey } = getSupabaseConfig();
+    if (!url || !anonKey) btn.textContent = '☁️ Cloud Not Configured';
+    else if (!hasServerSession()) btn.textContent = '☁️ Cloud Configured · Sign-in Required';
+    else btn.textContent = '☁️ Authenticated · Sync Not Yet Verified';
+  };
+
+  window.pushStateToCloud = async (manual = false) => {
+    if (!hasServerSession()) {
+      if (manual) alert('Cloud sync blocked: sign in with Supabase Auth first. Local data remains saved on this device.');
+      return false;
+    }
+    const { url, anonKey } = getSupabaseConfig();
+    const userId = supaAuthSession.user_id;
+    if (!url || !anonKey || !userId) return false;
+    try {
+      const res = await fetch(`${url}/rest/v1/app_state_snapshot?on_conflict=state_key`, {
+        method: 'POST',
+        headers: window.getSupaAuthHeaders({
+          'Content-Type': 'application/json',
+          Prefer: 'resolution=merge-duplicates,return=minimal'
+        }),
+        body: JSON.stringify({
+          state_key: typeof window.bvGetSnapshotKey === 'function' ? window.bvGetSnapshotKey() : 'bhuvetra_main',
+          owner_user_id: userId,
+          payload: state,
+          updated_at: new Date().toISOString()
+        })
+      });
+      if (!res.ok) throw new Error(`Cloud sync rejected (${res.status}).`);
+      state.lastCloudSync = new Date().toLocaleTimeString('en-IN');
+      saveState(false);
+      if (manual) alert('Authenticated cloud sync succeeded.');
+      return true;
+    } catch (e) {
+      if (manual) alert(`${e.message || 'Cloud sync failed.'} Local data is unchanged.`);
+      return false;
+    }
+  };
+  window.pullStateFromCloud = async (manual = false) => {
+    if (!hasServerSession()) {
+      if (manual) alert('Cloud restore blocked: sign in with Supabase Auth first. Local data was not changed.');
+      return false;
+    }
+    const { url, anonKey } = getSupabaseConfig();
+    const userId = supaAuthSession.user_id;
+    if (!url || !anonKey || !userId) return false;
+    try {
+      const key = typeof window.bvGetSnapshotKey === 'function' ? window.bvGetSnapshotKey() : 'bhuvetra_main';
+      const q = new URLSearchParams({ select: 'payload', state_key: `eq.${key}`, owner_user_id: `eq.${userId}` });
+      const res = await fetch(`${url}/rest/v1/app_state_snapshot?${q}`, { headers: window.getSupaAuthHeaders() });
+      if (!res.ok) throw new Error(`Cloud restore rejected (${res.status}).`);
+      const rows = await res.json();
+      if (!rows?.[0]?.payload) {
+        if (manual) alert('No snapshot owned by this signed-in account. Legacy snapshots are retained and require verified ownership mapping.');
+        return false;
+      }
+      state = { ...state, ...rows[0].payload, lastCloudSync: new Date().toLocaleTimeString('en-IN') };
+      saveState(false);
+      renderPanel();
+      if (manual) alert('Authenticated cloud restore succeeded.');
+      return true;
+    } catch (e) {
+      if (manual) alert(`${e.message || 'Cloud restore failed.'} Local data was not changed.`);
+      return false;
+    }
+  };
+
+  // Credentials may no longer be changed only in localStorage and treated as authoritative.
+  window.updatePanelCredential = () => alert('Role credentials must be changed in the secured server-side credential management workflow. Local-only credential edits are disabled in v59.');
+  updateCloudBadge();
 })();

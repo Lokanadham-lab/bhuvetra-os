@@ -1,7 +1,7 @@
 {
-  "name": "BhuVetra \u2014 India's Verified Real Estate Operating System",
+  "name": "BhuVetra — India's Verified Real Estate Operating System",
   "short_name": "BhuVetra",
-  "description": "Pan-India multilingual real estate PWA with 9 role-isolated panels, per-role logins, atomic holds, and Supabase cloud sync. Powered by Lokanadh Digital Services.",
+  "description": "BhuVetra multilingual real estate operating system with server-verified role access, authenticated cloud snapshots, and server-confirmed plot holds.",
   "start_url": "./index.html",
   "display": "standalone",
   "orientation": "portrait-primary",

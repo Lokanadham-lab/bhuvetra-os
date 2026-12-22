@@ -1,0 +1,19 @@
+BhuVetra OS v59 — Build Validation Report
+
+PASS — JavaScript syntax
+PASS — Service worker syntax
+PASS — Manifest JSON
+PASS — Service worker assets
+PASS — Manifest icons
+PASS — HTML PNG assets
+PASS — Server-only role login
+PASS — Server-confirmed plot hold
+PASS — Snapshot backup
+PASS — Credential backup
+PASS — Backups inaccessible to client roles
+PASS — RLS owner scoping
+PASS — Anonymous RPC access revoked
+PASS — Role login rate limit
+PASS — Original v58 archive intact
+
+NOT RUN (requires your live environment): Supabase SQL execution, Auth user setup, legacy snapshot owner mapping, browser/device end-to-end testing, real multi-user concurrency and deployment verification.
