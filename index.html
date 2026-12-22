@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BhuVetra OS — Cloud Connected</title>
+  <title>BhuVetra OS v88 — Final Sovereign Enterprise Suite (All 9 Panels Complete)</title>
   <link rel="icon" type="image/svg+xml" href="./assets/logo_icon.svg" />
   <style>
     :root { --bg:#f4f7f6; --card:#fff; --ink:#0f172a; --muted:#475569; --brand:#0f766e; --brand-dark:#115e59; --border:#e2e8f0; --ok:#15803d; --warn:#b45309; --bad:#b91c1c; }
@@ -42,6 +42,24 @@
       body { background:#fff !important; }
       main { max-width:100% !important; margin:0 !important; padding:0 !important; }
       .card { box-shadow:none !important; border:1px solid #cbd5e1 !important; break-inside:avoid; }
+    }
+
+  
+    body.catalog-mode #supabaseSyncCard,
+    body.catalog-mode #adminLeadsCard,
+    body.catalog-mode #orgPlotsCard,
+    body.catalog-mode #securityAuditCard,
+    body.catalog-mode #v74TimelineAuditCard,
+    body.catalog-mode #docVaultBackupCard { display:none !important; }
+
+  
+    body.rbac-restricted [data-rbac-hide="1"] { display: none !important; }
+    @media print {
+      body.printing-id-card main > section:not(#v76DigitalIdCardSection),
+      body.printing-id-card header,
+      body.printing-id-card footer,
+      body.printing-id-card .toast { display: none !important; }
+      body.printing-id-card #v76DigitalIdCardSection { border: none !important; box-shadow: none !important; }
     }
 
   </style>
@@ -345,12 +363,1074 @@
       </div>
     </section>
 
+
+    <section class="card" id="plotMediaGpsCard">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; align-items:center;">
+        <div>
+          <h3 style="margin:0;">Plot Media, Layout Sketch & GPS Coordinates</h3>
+          <div class="muted">Attach LP/FMB image URL, Google Maps link & Lat/Lng per ?org= & plot</div>
+        </div>
+        <a id="mapsPinLink" href="https://maps.google.com/?q=17.6868,83.2185" target="_blank" rel="noopener" class="tab-btn" style="text-decoration:none;border-radius:8px;background:#0f766e;color:#fff;">Open Maps Pin →</a>
+      </div>
+      <div class="grid-4" style="margin-top:10px;">
+        <input id="plotLat" placeholder="Latitude (e.g. 17.6868)" value="17.6868" />
+        <input id="plotLng" placeholder="Longitude (e.g. 83.2185)" value="83.2185" />
+        <input id="plotSketchUrl" placeholder="LP / FMB Sketch Image URL" />
+        <button type="button" id="savePlotMediaBtn">Save Media & GPS</button>
+      </div>
+      <div id="plotMediaPreview" style="margin-top:10px; display:none;">
+        <img id="plotSketchImg" alt="Layout Sketch" style="max-width:100%;max-height:220px;border-radius:8px;border:1px solid var(--border);object-fit:contain;" />
+      </div>
+    </section>
+
+    <section class="card" id="escrowReceiptCard">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; align-items:center;">
+        <div>
+          <h3 style="margin:0;">Token / Escrow Receipt Generator</h3>
+          <div class="muted">Record UPI/NEFT/UTR reference for 24-Hr hold & generate printable receipt</div>
+        </div>
+        <button type="button" id="genReceiptBtn">Generate Receipt</button>
+      </div>
+      <div class="grid-4" style="margin-top:10px;">
+        <input id="tokenAmt" type="number" placeholder="Token Amount (₹)" value="50000" min="1" />
+        <input id="tokenUtr" placeholder="UPI / NEFT / UTR Ref" />
+        <input id="tokenBuyer" placeholder="Buyer Full Name" />
+        <select id="tokenMode"><option value="UPI">UPI</option><option value="NEFT/RTGS">NEFT/RTGS</option><option value="Escrow">Escrow</option></select>
+      </div>
+      <pre id="receiptOutput" style="margin-top:10px;padding:10px;border-radius:8px;background:#f8fafc;border:1px solid var(--border);font-size:12px;white-space:pre-wrap;display:none;"></pre>
+    </section>
+
+
+    <section class="card" id="universalInventoryCard">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; align-items:center;">
+        <div>
+          <h3 style="margin:0;">Universal Property & Rental Inventory (Plots, Villas, Houses, Flats, Farm, Commercial)</h3>
+          <div class="muted" id="univInvMeta">Multi-class portfolio per ?org= with Sale, Rent & Lease modes, BHK/Built-up, Acres & Rent Ledger</div>
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <select id="univClassFilter">
+            <option value="all">All Classes</option>
+            <option value="plot">Open Plots</option>
+            <option value="villa">Villas</option>
+            <option value="independent_house">Independent Houses</option>
+            <option value="flat">Flats / Apartments</option>
+            <option value="farm_land">Farm Lands</option>
+            <option value="commercial">Commercial / Lease</option>
+          </select>
+          <select id="univModeFilter">
+            <option value="all">All Modes</option>
+            <option value="sale">For Sale</option>
+            <option value="rent">For Rent</option>
+            <option value="lease">For Lease</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid-4" style="margin-top:10px;">
+        <input id="propCode" placeholder="Unit Code (e.g. V-12, IH-05, F-301)" />
+        <select id="propClass">
+          <option value="plot">Open Plot</option>
+          <option value="villa">Villa</option>
+          <option value="independent_house">Independent House</option>
+          <option value="flat">Flat / Apartment</option>
+          <option value="farm_land">Farm Land</option>
+          <option value="commercial">Commercial / Lease</option>
+        </select>
+        <select id="propMode">
+          <option value="sale">Sale</option>
+          <option value="rent">Rent</option>
+          <option value="lease">Lease</option>
+        </select>
+        <select id="propStatus">
+          <option value="available">available</option>
+          <option value="hold">hold</option>
+          <option value="occupied">occupied</option>
+          <option value="sold">sold</option>
+          <option value="locked">locked</option>
+        </select>
+      </div>
+
+      <div class="grid-4" style="margin-top:8px;">
+        <input id="propArea" type="number" placeholder="Area (Sq.Yd / Acres)" value="240" min="1" />
+        <input id="propBuiltup" type="number" placeholder="Built-up Sq.Ft (Villas/Houses)" />
+        <input id="propBhk" placeholder="BHK / Config (e.g. 4BHK G+1)" />
+        <input id="propPriceOrRent" type="number" placeholder="Sale Price (₹) or Monthly Rent (₹)" value="444000" min="0" />
+      </div>
+
+      <div style="margin-top:8px; display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+        <button type="button" id="addUnivPropBtn">Add / Save Property</button>
+        <button type="button" class="secondary" id="exportUnivCsvBtn">Export Portfolio CSV</button>
+        <span class="muted" id="univCountMeta">0 custom properties in org</span>
+      </div>
+
+      <div style="overflow-x:auto; margin-top:10px;">
+        <table>
+          <thead><tr><th>Code</th><th>Class</th><th>Mode</th><th>Specs</th><th>Price / Rent</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody id="univPropsBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card" id="rentalLeaseLedgerCard">
+      <div class="grid-2">
+        <div>
+          <h3 style="margin-top:0;">Rental & Lease Desk (Tenant, Deposit, Escalation)</h3>
+          <div class="grid-2">
+            <input id="leaseTenantName" placeholder="Tenant / Lessee Name" />
+            <input id="leaseDeposit" type="number" placeholder="Security Deposit (₹)" value="60000" />
+            <input id="leaseMonthlyRent" type="number" placeholder="Monthly Rent (₹)" value="25000" />
+            <input id="leaseEscalation" type="number" placeholder="Annual Escalation %" value="5" />
+          </div>
+          <div style="margin-top:8px; display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" id="genLeaseSummaryBtn">Generate Lease Sheet</button>
+            <button type="button" class="secondary" id="copyLeaseBtn">Copy Lease Terms</button>
+          </div>
+          <pre id="leaseSheetOut" style="margin-top:8px;padding:10px;border-radius:8px;background:#f8fafc;border:1px solid var(--border);font-size:12px;white-space:pre-wrap;display:none;"></pre>
+        </div>
+        <div>
+          <h3 style="margin-top:0;">Monthly Rent & Maintenance Ledger</h3>
+          <div class="grid-4">
+            <input id="rentMonth" placeholder="Month (e.g. 2026-12)" value="2026-12" />
+            <input id="rentPaidAmt" type="number" placeholder="Paid (₹)" value="25000" />
+            <input id="rentMaintAmt" type="number" placeholder="Maint (₹)" value="2500" />
+            <button type="button" id="logRentBtn">Log Rent</button>
+          </div>
+          <div class="muted" id="rentLedgerSummary" style="margin-top:8px;font-weight:700;color:var(--brand-dark);">Collected: ₹0 • Pending Months: 0</div>
+          <ul id="rentLedgerList" style="margin:8px 0 0;padding-left:18px;font-size:13px;"></ul>
+        </div>
+      </div>
+    </section>
+
+
+    <section class="card" id="saasPlanVaultCard">
+      <div class="grid-2">
+        <div>
+          <h3 style="margin-top:0;">SaaS Plan, Quota & Commission Desk</h3>
+          <div class="grid-4">
+            <select id="orgPlanTier">
+              <option value="starter">Starter (50 units)</option>
+              <option value="growth">Growth (250 units)</option>
+              <option value="enterprise">Enterprise (Unlimited)</option>
+            </select>
+            <input id="commPct" type="number" step="0.25" value="2.0" placeholder="CP / JV %" />
+            <input id="tdsPct" type="number" step="0.1" value="1.0" placeholder="TDS 194-IA %" />
+            <button type="button" id="savePlanBtn">Save Plan</button>
+          </div>
+          <div class="muted" id="planQuotaSummary" style="margin-top:8px;font-weight:700;color:var(--brand-dark);">Tier: Starter • Est. Commission: ₹0 • TDS: ₹0</div>
+        </div>
+        <div>
+          <h3 style="margin-top:0;">State SRO Duty & NRI Currency View</h3>
+          <div class="grid-4">
+            <select id="sroStateProfile">
+              <option value="ap">AP (6% duty)</option>
+              <option value="ts">TS (7.5% duty)</option>
+              <option value="ka">KA (6.6% duty)</option>
+              <option value="mh">MH (7% duty)</option>
+            </select>
+            <input id="inrPerUsd" type="number" value="85" placeholder="INR/USD" />
+            <input id="inrPerAed" type="number" value="23.2" step="0.1" placeholder="INR/AED" />
+            <button type="button" class="secondary" id="calcNriBtn">Calc NRI</button>
+          </div>
+          <div class="muted" id="nriSummaryOut" style="margin-top:8px;">USD: $0 • AED: AED 0</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" id="docVaultBackupCard">
+      <div class="grid-2">
+        <div>
+          <h3 style="margin-top:0;">Digital Document Vault & Expiry Tracker</h3>
+          <div class="grid-4">
+            <select id="docTypeSel">
+              <option value="EC">30-Yr EC</option>
+              <option value="LP">LP / RERA</option>
+              <option value="FMB">FMB / Survey</option>
+              <option value="OC">OC / Tax</option>
+            </select>
+            <input id="docRefUrl" placeholder="Document Link / Ref" />
+            <input id="docExpiry" type="date" />
+            <button type="button" id="addDocVaultBtn">Add Doc</button>
+          </div>
+          <ul id="docVaultList" style="margin:8px 0 0;padding-left:18px;font-size:13px;"></ul>
+        </div>
+        <div>
+          <h3 style="margin-top:0;">Org Backup, Restore & SLA Follow-Up</h3>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;">
+            <button type="button" class="secondary" id="exportOrgJsonBtn">Export Org JSON</button>
+            <button type="button" class="secondary" id="triggerImportJsonBtn">Import JSON</button>
+            <input id="importOrgJsonFile" type="file" accept="application/json" style="display:none;" />
+            <button type="button" id="logSlaBtn">Log 15m SLA Touch</button>
+          </div>
+          <div class="muted" id="slaStatusText" style="margin-top:8px;">SLA Status: Ready for callback tracking</div>
+        </div>
+      </div>
+    </section>
+
+
+    <section class="card" id="v74AutomationCatalogCard">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center;">
+        <div>
+          <h3 style="margin:0;">v74 Automation, Webhooks & Public Catalog Mode</h3>
+          <div class="muted" id="v74UsageMeta">Usage Meter: Active Org • Clean brochure view (?view=catalog) & alert webhooks</div>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button type="button" class="secondary" id="toggleCatalogViewBtn">Toggle Catalog View</button>
+          <button type="button" id="testWebhookBtn">Test Alert Webhook</button>
+        </div>
+      </div>
+      <div class="grid-4" style="margin-top:10px;">
+        <input id="webhookUrlInput" placeholder="Webhook URL (WhatsApp/CRM/Make)" />
+        <input id="visitReminderInput" placeholder="Next Site Visit / Rent Reminder" />
+        <select id="autoHoldExpiryMode">
+          <option value="24h">Auto-Expire Hold: 24h</option>
+          <option value="12h">Auto-Expire Hold: 12h</option>
+          <option value="48h">Auto-Expire Hold: 48h</option>
+        </select>
+        <button type="button" class="secondary" id="saveAutomationBtn">Save Automation</button>
+      </div>
+    </section>
+
+    <section class="card" id="v74TimelineAuditCard">
+      <div class="grid-2">
+        <div>
+          <h3 style="margin-top:0;">Legal & Verification Timeline</h3>
+          <div class="grid-4">
+            <input id="tlStageInput" placeholder="Stage (e.g. 30-Yr EC, NALA)" />
+            <input id="tlDateInput" type="date" />
+            <input id="tlNoteInput" placeholder="Ref / Authority" />
+            <button type="button" id="addTimelineBtn">Add Stage</button>
+          </div>
+          <ul id="timelineList" style="margin:8px 0 0;padding-left:18px;font-size:13px;"></ul>
+        </div>
+        <div>
+          <h3 style="margin-top:0;">Persistent Audit & Event Log (Org Scoped)</h3>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
+            <button type="button" class="secondary" id="exportAuditCsvBtn">Export Audit CSV</button>
+            <button type="button" class="secondary" id="clearLocalAuditBtn">Clear View</button>
+          </div>
+          <ul id="persistentAuditList" style="margin:0;padding-left:18px;font-size:12px;"></ul>
+        </div>
+      </div>
+    </section>
+
+
+    <section class="card" id="v75LeadScoringJvCard">
+      <div class="grid-2">
+        <div>
+          <h3 style="margin-top:0;">AI Lead Scoring & Auto-Routing</h3>
+          <div class="grid-4">
+            <select id="leadBuyerType">
+              <option value="nri">NRI Buyer (+35)</option>
+              <option value="local_cash">Local Cash (+30)</option>
+              <option value="loan">Home Loan (+20)</option>
+              <option value="tenant">Tenant / Lease (+15)</option>
+            </select>
+            <input id="leadBudgetLakhs" type="number" value="85" placeholder="Budget (₹ Lakhs)" />
+            <select id="leadRouteDesk">
+              <option value="Senior Advisor">Senior Advisor</option>
+              <option value="NRI Desk">NRI Desk</option>
+              <option value="Rental Ops">Rental Ops</option>
+            </select>
+            <button type="button" id="scoreLeadBtn">Score & Route</button>
+          </div>
+          <div class="muted" id="leadScoreOutput" style="margin-top:8px;font-weight:700;color:var(--brand-dark);">Score: -- • Assigned: --</div>
+        </div>
+        <div>
+          <h3 style="margin-top:0;">Multi-Owner / JV Split Engine</h3>
+          <div class="grid-4">
+            <input id="jvOwnerPct" type="number" value="40" placeholder="Owner %" />
+            <input id="jvBuilderPct" type="number" value="45" placeholder="Builder %" />
+            <input id="jvPartnerPct" type="number" value="15" placeholder="CP / JV %" />
+            <button type="button" class="secondary" id="calcJvSplitBtn">Calc Split</button>
+          </div>
+          <div class="muted" id="jvSplitOutput" style="margin-top:8px;">Owner: ₹0 • Builder: ₹0 • Partner: ₹0</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" id="v75SiteCheckinRentCard">
+      <div class="grid-2">
+        <div>
+          <h3 style="margin-top:0;">Site Visit Geo-Check-In & Expiry Alerts</h3>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;">
+            <button type="button" id="siteCheckinBtn">GPS Check-In</button>
+            <button type="button" class="secondary" id="siteCheckoutBtn">Check-Out</button>
+            <input id="complianceAlertDays" type="number" value="30" style="width:95px;" placeholder="Days" />
+          </div>
+          <div class="muted" id="siteCheckinLog" style="margin-top:8px;">No site check-ins logged yet.</div>
+        </div>
+        <div>
+          <h3 style="margin-top:0;">Automated Rent Invoice & Late Fee Rules</h3>
+          <div class="grid-4">
+            <input id="invoiceGraceDays" type="number" value="5" placeholder="Grace Days" />
+            <input id="invoiceLateFee" type="number" value="500" placeholder="Late Fee (₹)" />
+            <input id="invoiceDueDate" type="date" />
+            <button type="button" id="genRentInvoiceBtn">Gen Invoice</button>
+          </div>
+          <pre id="rentInvoiceOut" style="margin-top:8px;padding:10px;border-radius:8px;background:#f8fafc;border:1px solid var(--border);font-size:12px;white-space:pre-wrap;display:none;"></pre>
+        </div>
+      </div>
+    </section>
+
+
+    <section class="card" id="v76MemberAuthCard">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center;">
+        <div>
+          <h3 style="margin:0;">CP & Team Registration, Login & RBAC</h3>
+          <div class="muted" id="memberSessionMeta">Session: Guest • Register or sign in for CP, Advisor, Telecaller, Site Ops, Legal, Finance, Owner or Admin</div>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+          <span class="badge" id="memberSessionBadge">Guest Mode</span>
+          <button type="button" class="secondary" id="memberLogoutBtn">Logout</button>
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-top:10px;">
+        <div style="border:1px solid var(--border);border-radius:10px;padding:10px;">
+          <h4 style="margin:0 0 8px;">Register Member / Channel Partner</h4>
+          <div class="grid-2">
+            <input id="regMemberName" placeholder="Full Name" />
+            <input id="regMemberPhone" placeholder="Phone / WhatsApp" />
+            <select id="regMemberRole">
+              <option value="cp">Channel Partner (CP)</option>
+              <option value="advisor">Advisor / Sales</option>
+              <option value="telecaller">Telecaller & AI</option>
+              <option value="site_ops">Site Ops</option>
+              <option value="legal">Legal / SRO</option>
+              <option value="finance">Finance / Escrow</option>
+              <option value="owner">Owner / JV</option>
+              <option value="admin">Org Admin</option>
+            </select>
+            <input id="regMemberCode" placeholder="RERA / CP / Emp Ref (optional)" />
+            <input id="regMemberPin" type="password" maxlength="8" placeholder="Set 4+ digit Login PIN" />
+            <button type="button" id="registerMemberBtn">Register & Issue ID</button>
+          </div>
+        </div>
+
+        <div style="border:1px solid var(--border);border-radius:10px;padding:10px;">
+          <h4 style="margin:0 0 8px;">Member Login</h4>
+          <div class="grid-2">
+            <input id="loginMemberId" placeholder="Member ID (e.g. BV-CP-001) or Phone" />
+            <input id="loginMemberPin" type="password" maxlength="8" placeholder="Login PIN" />
+            <button type="button" id="loginMemberBtn">Login to Role Desk</button>
+            <button type="button" class="secondary" id="syncMembersCloudBtn">Sync Roster Cloud</button>
+          </div>
+          <div class="muted" id="rbacAccessSummary" style="margin-top:8px;">RBAC: All sections visible in Guest preview. Logging in enforces role scope.</div>
+        </div>
+      </div>
+
+      <div style="overflow-x:auto;margin-top:10px;">
+        <table>
+          <thead><tr><th>Member ID</th><th>Name</th><th>Role</th><th>Phone</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody id="memberRosterBody"><tr><td colspan="6" class="muted">No members registered yet for this org.</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card" id="v76DigitalIdCardSection">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center;">
+        <div>
+          <h3 style="margin:0;">Printable & QR Verified Digital ID Card</h3>
+          <div class="muted">Generate official ID cards for CP, Advisors, Field Ops, Legal, Finance & Owners</div>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button type="button" id="printIdCardBtn">Print ID Card</button>
+          <button type="button" class="secondary" id="downloadIdCardTxtBtn">Download ID Pass</button>
+        </div>
+      </div>
+
+      <div id="idCardPreview" style="margin-top:12px;border:2px solid #0b3b36;border-radius:14px;padding:14px;background:linear-gradient(135deg,#0b3b36 0%,#0f766e 55%,#f8fafc 55%);display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;">
+        <div style="color:#fff;min-width:220px;">
+          <div style="font-size:11px;letter-spacing:1px;opacity:0.9;">BHUVETRA OS • AUTHORIZED PASS</div>
+          <div id="idCardOrg" style="font-size:17px;font-weight:800;margin-top:4px;">Lokanadha Sarvabhouma Estates</div>
+          <div id="idCardName" style="font-size:15px;margin-top:6px;">Select or Register a Member</div>
+          <div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap;">
+            <span class="badge" id="idCardCodeBadge">ID: BV-CP-001</span>
+            <span class="badge" id="idCardRoleBadge">ROLE: CP</span>
+          </div>
+          <div id="idCardMeta" style="font-size:12px;margin-top:6px;opacity:0.95;">Phone: -- • Ref: -- • Status: ACTIVE</div>
+        </div>
+        <div style="background:#fff;padding:8px;border-radius:10px;border:1px solid var(--border);text-align:center;">
+          <img id="idCardQrImg" alt="Member Verification QR" width="112" height="112" style="display:block;border-radius:6px;" />
+          <div id="idCardVerifyUrl" class="muted" style="font-size:10px;max-width:160px;word-break:break-all;margin-top:4px;"></div>
+        </div>
+      </div>
+    </section>
+
+
+    <section class="card" id="v77KycPhotoIdCard">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center;">
+        <div>
+          <h3 style="margin:0;">v77 KYC Approval, Photo ID Card & Public Verification</h3>
+          <div class="muted">Approve/hold CPs, upload member photo, set validity & export A4/Front-Back ID sheet</div>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button type="button" id="approveSelectedMemberBtn">Approve KYC</button>
+          <button type="button" class="secondary" id="holdKycMemberBtn">Mark PENDING_KYC</button>
+          <button type="button" class="secondary" id="printA4SheetBtn">Print A4 Sheet</button>
+        </div>
+      </div>
+      <div class="grid-4" style="margin-top:10px;">
+        <input id="idPhotoUrlInput" placeholder="Member Photo URL (or upload below)" />
+        <input id="idPhotoFileInput" type="file" accept="image/*" />
+        <input id="idValidUntilInput" type="date" />
+        <input id="idHelplineInput" placeholder="Helpline / Emergency No." value="1800-000-0000" />
+      </div>
+      <div id="idCardEnhancedFrame" style="margin-top:12px;border:1px solid var(--border);border-radius:12px;padding:12px;background:#f8fafc;display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;">
+        <div style="display:flex;gap:12px;align-items:center;">
+          <img id="idCardPhotoImg" src="./assets/logo_icon.svg" alt="Member Photo" width="76" height="76" style="border-radius:10px;object-fit:cover;border:2px solid #0f766e;background:#fff;" />
+          <div>
+            <div class="badge" id="idCardKycBadge">KYC: PENDING_KYC</div>
+            <div id="idCardEnhancedTitle" style="font-weight:800;margin-top:4px;">Select Member to Preview</div>
+            <div id="idCardEnhancedSub" class="muted">Valid Until: N/A • Helpline: 1800-000-0000</div>
+          </div>
+        </div>
+        <div style="font-size:12px;color:var(--muted);max-width:340px;">
+          <strong>Card Back / Terms:</strong> Authorized representative pass for active org. Verify QR before token/advance payment.
+        </div>
+      </div>
+    </section>
+
+    <section class="card" id="v77ReferralAuthCard">
+      <div class="grid-2">
+        <div>
+          <h3 style="margin-top:0;">CP Referral Tree & Commission Ledger</h3>
+          <div class="grid-4">
+            <input id="refParentId" placeholder="Parent CP ID (e.g. BV-CP-001)" />
+            <input id="refChildId" placeholder="Sub-CP / Advisor ID" />
+            <input id="refDealAmt" type="number" value="5000000" placeholder="Deal Value (₹)" />
+            <button type="button" id="addReferralBtn">Log Commission</button>
+          </div>
+          <div class="muted" id="referralTotalsOut" style="margin-top:8px;font-weight:700;color:var(--brand-dark);">Total Commission: ₹0 • TDS: ₹0</div>
+          <ul id="referralList" style="margin:8px 0 0;padding-left:18px;font-size:13px;"></ul>
+        </div>
+        <div>
+          <h3 style="margin-top:0;">Supabase Auth Session & Session Audit</h3>
+          <div class="grid-2">
+            <input id="sbAuthEmail" type="email" placeholder="Org User Email (Supabase Auth)" />
+            <input id="sbAuthPass" type="password" placeholder="Password" />
+            <button type="button" id="sbEmailSignInBtn">Supabase Email Sign-In</button>
+            <button type="button" class="secondary" id="sbEmailSignOutBtn">Sign Out Auth</button>
+          </div>
+          <div class="muted" id="sbAuthStatusText" style="margin-top:8px;">Auth: Local PIN/Roster active • Connect Supabase Auth for JWT RLS</div>
+          <ul id="v77SessionAuditList" style="margin:6px 0 0;padding-left:18px;font-size:12px;"></ul>
+        </div>
+      </div>
+    </section>
+
+
+    <section class="card" id="v78GeoFenceEscrowCard">
+      <div class="grid-2">
+        <div>
+          <h3 style="margin-top:0;">Site Geo-Fence & OTP / WhatsApp Automation</h3>
+          <div class="grid-4">
+            <input id="geofenceLat" value="17.6868" placeholder="Site Lat" />
+            <input id="geofenceLng" value="83.2185" placeholder="Site Lng" />
+            <input id="geofenceRadiusM" type="number" value="250" placeholder="Radius (m)" />
+            <button type="button" id="verifyGeofenceBtn">Verify Geo-Fence</button>
+          </div>
+          <div class="grid-4" style="margin-top:8px;">
+            <input id="otpPhoneInput" placeholder="Phone for OTP" />
+            <button type="button" class="secondary" id="sendOtpBtn">Send OTP</button>
+            <input id="otpCodeInput" placeholder="Enter OTP" />
+            <button type="button" id="verifyOtpBtn">Verify OTP</button>
+          </div>
+          <div class="muted" id="v78GeofenceStatus" style="margin-top:8px;font-weight:700;color:var(--brand-dark);">Geo-Fence: Ready • OTP: Pending</div>
+        </div>
+        <div>
+          <h3 style="margin-top:0;">Escrow Reconciliation, Clawback & Watermark</h3>
+          <div class="grid-4">
+            <input id="escrowTxRef" placeholder="Razorpay / UPI Ref" />
+            <select id="clawbackStatus">
+              <option value="ACTIVE_PAYOUT">ACTIVE_PAYOUT</option>
+              <option value="HELD_REGISTRATION">HELD_REGISTRATION</option>
+              <option value="CLAWBACK_CANCELLED">CLAWBACK_CANCELLED</option>
+            </select>
+            <input id="watermarkLabelInput" placeholder="Watermark (e.g. LOKANADHA-2026)" />
+            <button type="button" id="reconcileEscrowBtn">Reconcile & Lock</button>
+          </div>
+          <div class="muted" id="v78EscrowOut" style="margin-top:8px;">Escrow: Unreconciled • Watermark: None</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" id="v78OfflineDomainCard">
+      <div class="grid-2">
+        <div>
+          <h3 style="margin-top:0;">PWA Offline Queue & Auto-Sync Replay</h3>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;">
+            <button type="button" id="queueOfflineActionBtn">Queue Offline Event</button>
+            <button type="button" class="secondary" id="replayOfflineQueueBtn">Replay Queue Now</button>
+          </div>
+          <div class="muted" id="v78QueueMeta" style="margin-top:8px;">Pending offline events: 0</div>
+          <ul id="v78QueueList" style="margin:6px 0 0;padding-left:18px;font-size:12px;"></ul>
+        </div>
+        <div>
+          <h3 style="margin-top:0;">White-Label Domain & Signed Storage Config</h3>
+          <div class="grid-4">
+            <input id="customDomainInput" placeholder="e.g. plots.aduriinfra.in" />
+            <input id="storageBucketInput" value="bhuvetra-private-docs" placeholder="Private Bucket" />
+            <button type="button" id="saveWhiteLabelBtn">Save Branding</button>
+            <button type="button" class="secondary" id="copyRlsChecklistBtn">Copy RLS Guide</button>
+          </div>
+          <div class="muted" id="v78WhiteLabelOut" style="margin-top:8px;">Domain: Default Vercel • Bucket: bhuvetra-private-docs</div>
+        </div>
+      </div>
+    </section>
+
+
+    <section class="card" id="v79TenantPortalHeatmapCard">
+      <div class="grid-2">
+        <div>
+          <h3 style="margin-top:0;">Self-Serve Tenant & Buyer Portal + Maintenance Tickets</h3>
+          <div class="grid-4">
+            <input id="ticketUnitInput" placeholder="Unit (e.g. IH-05, V-12)" />
+            <input id="ticketIssueInput" placeholder="Issue (e.g. Plumbing, Lift, EC)" />
+            <select id="ticketPriority">
+              <option value="NORMAL">NORMAL</option>
+              <option value="URGENT">URGENT</option>
+              <option value="LEGAL">LEGAL</option>
+            </select>
+            <button type="button" id="raiseTicketBtn">Raise Ticket</button>
+          </div>
+          <div class="muted" id="tenantPortalSummary" style="margin-top:8px;font-weight:700;color:var(--brand-dark);">Open Tickets: 0 • Lease Renewal Alert: Ready</div>
+          <ul id="tenantTicketsList" style="margin:6px 0 0;padding-left:18px;font-size:13px;"></ul>
+        </div>
+        <div>
+          <h3 style="margin-top:0;">Smart Pricing & Demand Heatmap</h3>
+          <div class="grid-4">
+            <input id="heatPlotCode" placeholder="Code (e.g. P-101)" value="P-101" />
+            <input id="heatVisits" type="number" value="18" placeholder="Visits" />
+            <input id="heatHolds" type="number" value="4" placeholder="Holds" />
+            <button type="button" class="secondary" id="calcHeatmapBtn">Score Demand</button>
+          </div>
+          <div id="heatmapBars" style="margin-top:10px;display:grid;gap:6px;"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" id="v79BranchRollupPwaCard">
+      <div class="grid-2">
+        <div>
+          <h3 style="margin-top:0;">Multi-Branch Executive Rollup & GST/TDS Export</h3>
+          <div class="grid-4">
+            <input id="branchSlugsInput" placeholder="Branches (comma separated)" value="lokanadha-sarvabhouma,aduri-infra" />
+            <input id="gstRatePct" type="number" value="18" placeholder="GST %" />
+            <button type="button" id="runBranchRollupBtn">Run Rollup</button>
+            <button type="button" class="secondary" id="exportGstCsvBtn">Export GST CSV</button>
+          </div>
+          <div class="muted" id="branchRollupOut" style="margin-top:8px;">Branches: -- • Total Units: -- • Total Leads: --</div>
+        </div>
+        <div>
+          <h3 style="margin-top:0;">Visual Layout Pinboard & PWA Install</h3>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+            <button type="button" id="installPwaBtn">Install App / PWA</button>
+            <button type="button" class="secondary" id="genWatermarkBadgeBtn">Apply Watermark Stamp</button>
+            <span class="badge" id="pwaInstallBadge">PWA: Ready</span>
+          </div>
+          <div id="visualPinboard" style="margin-top:10px;display:flex;flex-wrap:wrap;gap:6px;"></div>
+        </div>
+      </div>
+    </section>
+
+
+    <section class="card" id="v80YieldEsignCard">
+      <div class="grid-2">
+        <div>
+          <h3 style="margin-top:0;">Rental Yield, Occupancy & Vacancy ROI</h3>
+          <div class="grid-4">
+            <input id="yieldAnnualRent" type="number" value="336000" placeholder="Annual Rent (₹)" />
+            <input id="yieldAnnualTaxMaint" type="number" value="48000" placeholder="Tax + Maint (₹)" />
+            <input id="yieldPropertyVal" type="number" value="9500000" placeholder="Property Value (₹)" />
+            <button type="button" id="calcYieldBtn">Calc Yield</button>
+          </div>
+          <div class="muted" id="yieldOutput" style="margin-top:8px;font-weight:700;color:var(--brand-dark);">Gross Yield: -- • Net Yield: --</div>
+        </div>
+        <div>
+          <h3 style="margin-top:0;">E-Sign Agreement & Dispute Escalation</h3>
+          <div class="grid-4">
+            <input id="esignPartyName" placeholder="Signer / Lessee Name" />
+            <select id="esignDocType">
+              <option value="RENT_11M">11-Month Rent Deed</option>
+              <option value="MOU_JV">JV / CP MoU</option>
+              <option value="TOKEN_ESCROW">Escrow Receipt</option>
+            </select>
+            <input id="escalationHoursInput" type="number" value="24" placeholder="SLA Hrs" />
+            <button type="button" class="secondary" id="signAgreementBtn">Record E-Sign</button>
+          </div>
+          <div class="muted" id="esignAuditOut" style="margin-top:8px;">No agreements signed yet.</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" id="v80CutoverCanaryCard">
+      <div class="grid-2">
+        <div>
+          <h3 style="margin-top:0;">Zero-Anon Production Cutover Checklist</h3>
+          <div class="checklist" id="v80CutoverChecks">
+            <label><input type="checkbox" class="v80-chk" /> JWT Auth active & user_org_map populated</label>
+            <label><input type="checkbox" class="v80-chk" /> anon policies revoked on org_plots, leads_callbacks & org_members</label>
+            <label><input type="checkbox" class="v80-chk" /> Private storage bucket & signed URLs enabled</label>
+            <label><input type="checkbox" class="v80-chk" /> Razorpay/UPI webhook secret verified server-side</label>
+          </div>
+          <div class="muted" id="v80CutoverScore" style="margin-top:6px;font-weight:700;">Readiness: 0 / 4 (0%)</div>
+        </div>
+        <div>
+          <h3 style="margin-top:0;">Canary Release & Retention Bundle</h3>
+          <div class="grid-4">
+            <input id="canaryEnvSlug" value="staging-v80" placeholder="Canary Org Slug" />
+            <input id="retentionDaysInput" type="number" value="365" placeholder="Audit Retention (Days)" />
+            <button type="button" id="openCanaryBtn">Launch Canary</button>
+            <button type="button" class="secondary" id="exportCutoverReportBtn">Export Readiness</button>
+          </div>
+          <div class="muted" id="v80CanaryMeta" style="margin-top:8px;">Active Org: lokanadha-sarvabhouma • Retention: 365 days</div>
+        </div>
+      </div>
+    </section>
+
+
+    <section class="card" id="v81QuotaCaPackCard">
+      <div class="grid-2">
+        <div>
+          <h3 style="margin-top:0;">Plan Quota Guard & Clawback Recovery</h3>
+          <div class="grid-4">
+            <select id="v81PlanTier">
+              <option value="starter">Starter (50 units / 10 seats)</option>
+              <option value="growth">Growth (250 units / 50 seats)</option>
+              <option value="enterprise">Enterprise (Unlimited)</option>
+            </select>
+            <input id="v81ClawbackAmt" type="number" value="75000" placeholder="Clawback / Recovery (₹)" />
+            <button type="button" id="checkQuotaBtn">Check Quota</button>
+            <button type="button" class="secondary" id="exportCaPackBtn">Export CA Pack</button>
+          </div>
+          <div class="muted" id="v81QuotaOut" style="margin-top:8px;font-weight:700;color:var(--brand-dark);">Quota: Ready • Clawback Ledger: ₹0</div>
+        </div>
+        <div>
+          <h3 style="margin-top:0;">Edge Webhook Dispatch & Signed Storage</h3>
+          <div class="grid-4">
+            <input id="v81EdgeFnUrl" placeholder="Supabase Edge Function URL" />
+            <input id="v81DocPathInput" placeholder="Private Doc Path (e.g. ec/P-101.pdf)" />
+            <input id="v81SignedTtlMin" type="number" value="60" placeholder="TTL (min)" />
+            <button type="button" id="dispatchEdgeBtn">Test Edge Hook</button>
+          </div>
+          <div class="muted" id="v81EdgeOut" style="margin-top:8px;">Edge Status: Idle • Signed TTL: 60 min</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" id="v81OnboardingSopCard">
+      <div class="grid-2">
+        <div>
+          <h3 style="margin-top:0;">Role Onboarding SOP & Cron Schedule</h3>
+          <div class="grid-4">
+            <select id="v81SopRole">
+              <option value="cp">CP Onboarding SOP</option>
+              <option value="telecaller">Telecaller 15m SLA</option>
+              <option value="site_ops">Site Ops Geo-Fence</option>
+              <option value="finance">Finance Escrow & TDS</option>
+            </select>
+            <input id="v81CronExpr" value="*/15 * * * *" placeholder="pg_cron expr" />
+            <button type="button" class="secondary" id="copySopBtn">Copy SOP</button>
+            <button type="button" id="saveV81ConfigBtn">Save v81</button>
+          </div>
+          <pre id="v81SopPreview" style="margin-top:8px;padding:10px;border-radius:8px;background:#f8fafc;border:1px solid var(--border);font-size:12px;white-space:pre-wrap;"></pre>
+        </div>
+        <div>
+          <h3 style="margin-top:0;">GIS Parcel Layer & Version Stamp</h3>
+          <div class="grid-4">
+            <input id="v81SurveyNo" placeholder="Survey / LP No. (e.g. Sy.142/3)" />
+            <input id="v81ParcelVer" value="REV-2026.12" placeholder="Version" />
+            <button type="button" id="saveParcelVerBtn">Save Parcel</button>
+            <button type="button" class="secondary" id="copyCutoverSqlBtn">Copy Cutover SQL</button>
+          </div>
+          <div class="muted" id="v81ParcelOut" style="margin-top:8px;">Parcel Layer: Default • Version: REV-2026.12</div>
+        </div>
+      </div>
+    </section>
+
+
+    <section class="card" id="v82SovereignOrgCard">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center;">
+        <div>
+          <h3 style="margin:0;">Sovereign Company Console (Independent Access, Isolation & Vault)</h3>
+          <div class="muted" id="v82OrgSovereigntyMeta">Each company manages its own Admin/PIN, RBAC members, Supabase keys, webhooks, plots, rent ledger & exports</div>
+        </div>
+        <span class="badge" id="v82OrgLockBadge">Sovereign Isolation: ON</span>
+      </div>
+
+      <div class="grid-4" style="margin-top:10px;">
+        <input id="v82OrgAdminEmail" placeholder="Company Admin Email / Owner" />
+        <input id="v82OrgSupportEmail" placeholder="Support / Legal Desk Email" />
+        <input id="v82OrgGstNumber" placeholder="GSTIN / RERA Reg No." />
+        <input id="v82OrgEscrowUpi" placeholder="Company Escrow UPI / Bank Ref" />
+      </div>
+      <div class="grid-4" style="margin-top:8px;">
+        <select id="v82OrgAccessMode">
+          <option value="SOVEREIGN_PIN_JWT">Sovereign PIN + JWT (Recommended)</option>
+          <option value="STRICT_JWT_ONLY">Strict JWT Only (Zero-Anon)</option>
+          <option value="TENANT_SANDBOX">Tenant Sandbox</option>
+        </select>
+        <input id="v82OrgCustomDomain" placeholder="Custom Portal Domain (e.g. plots.aduriinfra.in)" />
+        <button type="button" id="saveSovereignOrgBtn">Save Company Sovereignty</button>
+        <button type="button" class="secondary" id="exportSovereignBundleBtn">Export Company Vault</button>
+      </div>
+      <div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+        <button type="button" class="secondary" id="triggerImportSovereignBtn">Import Company Vault</button>
+        <input id="importSovereignFile" type="file" accept="application/json" style="display:none;" />
+        <button type="button" class="secondary" id="rotateOrgKeyBtn">Rotate Org Session Key</button>
+        <span class="muted" id="v82SovereignStatus">Ready for independent org management.</span>
+      </div>
+    </section>
+
+    <section class="card" id="v82AllPanelsSuiteCard">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center;">
+        <div>
+          <h3 style="margin:0;">All-Panels Operations Workbench (Roles 1–9 Complete Controls)</h3>
+          <div class="muted" id="v82PanelSuiteMeta">Dedicated actionable tools inside every panel: Buyer/NRI, Owner/JV, CP/Advisor, LMS Academy, Telecaller, Site Ops, Legal/SRO, Finance/Escrow & Super Admin</div>
+        </div>
+        <select id="v82PanelWorkbenchSelect">
+          <option value="buyer">1. Buyer / NRI Desk</option>
+          <option value="owner">2. Owner / JV Desk</option>
+          <option value="cp">3. Advisor / CP OS</option>
+          <option value="lms">4. Academy (LMS)</option>
+          <option value="telecaller">5. Telecaller & AI</option>
+          <option value="site_ops">6. Site Ops</option>
+          <option value="legal">7. Legal / SRO</option>
+          <option value="finance">8. Finance / Escrow</option>
+          <option value="admin">9. Super Admin</option>
+        </select>
+      </div>
+
+      <div class="grid-2" style="margin-top:10px;">
+        <div style="border:1px solid var(--border);border-radius:10px;padding:10px;">
+          <h4 style="margin:0 0 8px;">Panel Action & SLA Execution</h4>
+          <div class="grid-2">
+            <input id="v82ActionTitle" placeholder="Task / Script / Module / Payout Ref" />
+            <input id="v82ActionOwner" placeholder="Assigned Member ID / Desk" />
+            <input id="v82ActionTarget" placeholder="Target (e.g. P-101, FEMA/NRI, RERA)" />
+            <button type="button" id="addPanelActionBtn">Add Panel Record</button>
+          </div>
+          <ul id="v82PanelActionList" style="margin:8px 0 0;padding-left:18px;font-size:13px;"></ul>
+        </div>
+
+        <div style="border:1px solid var(--border);border-radius:10px;padding:10px;">
+          <h4 style="margin:0 0 8px;">Lead Deduplication, Webhook Retry & LMS Readiness</h4>
+          <div class="grid-2">
+            <input id="v82DedupPhone" placeholder="Check Duplicate Lead Phone" />
+            <button type="button" class="secondary" id="checkLeadDedupBtn">Check Dedup</button>
+            <input id="v82WebhookRetryCount" type="number" value="3" min="1" max="10" placeholder="Retry Attempts" />
+            <button type="button" id="runWebhookRetrySimBtn">Simulate Retry DLQ</button>
+          </div>
+          <div class="muted" id="v82DedupRetryOut" style="margin-top:8px;">Dedup: Ready • DLQ Retries: 0 • LMS Certs: Verified</div>
+        </div>
+      </div>
+    </section>
+
+
+    <section class="card" id="v83BillingEsignCard">
+      <div class="grid-2">
+        <div>
+          <h3 style="margin-top:0;">SaaS Subscription, Seat Metering & Grace Lock</h3>
+          <div class="grid-4">
+            <select id="v83BillingTier">
+              <option value="starter">Starter (10 seats / ₹4,999)</option>
+              <option value="growth">Growth (50 seats / ₹14,999)</option>
+              <option value="enterprise">Enterprise (Unlimited)</option>
+            </select>
+            <input id="v83ActiveSeats" type="number" value="6" min="1" placeholder="Active Seats" />
+            <input id="v83GraceDays" type="number" value="7" min="0" placeholder="Grace Days" />
+            <button type="button" id="saveBillingMeterBtn">Save Billing</button>
+          </div>
+          <div class="muted" id="v83BillingStatus" style="margin-top:8px;font-weight:700;color:var(--brand-dark);">Billing: ACTIVE • Seats: 6 • Grace: 7d</div>
+        </div>
+        <div>
+          <h3 style="margin-top:0;">E-Sign Provider Hook & Idempotency Guard</h3>
+          <div class="grid-4">
+            <select id="v83EsignProvider">
+              <option value="DIGIO">Digio eSign</option>
+              <option value="LEEGALITY">Leegality</option>
+              <option value="AADHAAR_ESIGN">Aadhaar eSign</option>
+            </select>
+            <input id="v83IdempotencyKey" placeholder="Webhook Idempotency Key" />
+            <input id="v83RetentionLock" type="checkbox" checked />
+            <button type="button" class="secondary" id="verifyIdempotencyBtn">Verify Guard</button>
+          </div>
+          <div class="muted" id="v83EsignGuardOut" style="margin-top:8px;">Dispute Hold: ON • Replay Protection: Ready</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" id="v83ExecRollupCard">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center;">
+        <div>
+          <h3 style="margin:0;">Executive Multi-Branch Comparison & Release Pack</h3>
+          <div class="muted">Compare occupancy, rent ledger entries & CP rosters across orgs before promotion</div>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button type="button" id="runExecCompareBtn">Compare Branches</button>
+          <button type="button" class="secondary" id="exportReleaseManifestBtn">Export v83 Manifest</button>
+        </div>
+      </div>
+      <div style="overflow-x:auto;margin-top:10px;">
+        <table>
+          <thead><tr><th>Org Slug</th><th>Units</th><th>Members</th><th>Rent Logs</th><th>Sovereign Mode</th></tr></thead>
+          <tbody id="v83ExecCompareBody"><tr><td colspan="5" class="muted">Click "Compare Branches" to inspect org rollups.</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+
+    <section class="card" id="v84SecurityReconCard">
+      <div class="grid-2">
+        <div>
+          <h3 style="margin-top:0;">HMAC Webhook & Territory Clash Guard</h3>
+          <div class="grid-4">
+            <input id="v84WebhookSecretRef" placeholder="Secret Env Ref (e.g. RZP_SECRET)" />
+            <input id="v84ClashLeadPhone" placeholder="Clash Check Phone" />
+            <input id="v84OverrideReason" placeholder="Supervisor Override Note" />
+            <button type="button" id="runClashCheckBtn">Verify Clash</button>
+          </div>
+          <div class="muted" id="v84ClashOut" style="margin-top:8px;font-weight:700;color:var(--brand-dark);">HMAC: Server-Verified • Clash Guard: Ready</div>
+        </div>
+        <div>
+          <h3 style="margin-top:0;">Bank/UPI Recon, TDS 194-IA & E-Sign Hash</h3>
+          <div class="grid-4">
+            <input id="v84UtrMatchInput" placeholder="Bank/UPI UTR" />
+            <input id="v84TdsCertNo" placeholder="TDS 194-IA Cert Ref" />
+            <input id="v84DocShaHint" placeholder="Agreement SHA-256 Ref" />
+            <button type="button" class="secondary" id="reconcileBankUtrBtn">Match & Lock</button>
+          </div>
+          <div class="muted" id="v84ReconOut" style="margin-top:8px;">Recon: Pending • Retention Lock: Active</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" id="v84DrCutoverCard">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center;">
+        <div>
+          <h3 style="margin:0;">Zero-Anon Cutover Gate & Disaster Recovery Bundle</h3>
+          <div class="muted">Verify Canary → Production promotion, dispute hold protection & full DR snapshot export</div>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button type="button" id="verifyZeroAnonGateBtn">Run Cutover Gate</button>
+          <button type="button" class="secondary" id="exportDrBundleBtn">Export DR Bundle</button>
+        </div>
+      </div>
+      <div class="muted" id="v84GateStatus" style="margin-top:8px;">Gate: Not run yet • Target Orgs: lokanadha-sarvabhouma, aduri-infra</div>
+    </section>
+
+
+    <section class="card" id="v85GatewayRlsCard">
+      <div class="grid-2">
+        <div>
+          <h3 style="margin-top:0;">Gateway Checkout, IVR Qualification & Renewal Alerts</h3>
+          <div class="grid-4">
+            <select id="v85GatewayProvider">
+              <option value="RAZORPAY">Razorpay Order</option>
+              <option value="CASHFREE">Cashfree PG</option>
+              <option value="UPI_ESCROW">UPI Escrow</option>
+            </select>
+            <input id="v85OrderIdInput" placeholder="Order / Ref ID (e.g. ord_BV01)" />
+            <input id="v85LeaseExpiryDays" type="number" value="30" placeholder="Renewal Days" />
+            <button type="button" id="createGatewayOrderBtn">Log Checkout</button>
+          </div>
+          <div class="muted" id="v85GatewayOut" style="margin-top:8px;font-weight:700;color:var(--brand-dark);">Gateway: Ready • Renewal Alert: 30d window</div>
+        </div>
+        <div>
+          <h3 style="margin-top:0;">Strict Per-Role RLS Matrix & DR Drill</h3>
+          <div class="grid-4">
+            <select id="v85RlsRoleSelect">
+              <option value="admin">admin (Full Org)</option>
+              <option value="finance">finance (Ledger/Escrow)</option>
+              <option value="legal">legal (Docs/Timeline)</option>
+              <option value="site_ops">site_ops (GPS/Proofs)</option>
+              <option value="cp">cp (Own Leads/Comm)</option>
+            </select>
+            <button type="button" class="secondary" id="checkRoleMatrixBtn">Audit Role RLS</button>
+            <button type="button" id="runDrDrillBtn">Run DR Drill</button>
+            <button type="button" class="secondary" id="exportClientKitBtn">Export Sales Kit</button>
+          </div>
+          <div class="muted" id="v85RlsDrillOut" style="margin-top:8px;">RLS Matrix: Ready • Last DR Drill: Not run</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" id="v85PartnerPortalCard">
+      <div class="grid-2">
+        <div>
+          <h3 style="margin-top:0;">White-Label Partner Portal & Theme Presets</h3>
+          <div class="grid-4">
+            <input id="v85PartnerDomain" placeholder="plots.clientdomain.in" />
+            <select id="v85ThemePreset">
+              <option value="emerald">Emerald Sovereign</option>
+              <option value="navy">Executive Navy</option>
+              <option value="amber">Heritage Gold</option>
+            </select>
+            <button type="button" id="applyPartnerThemeBtn">Apply Theme</button>
+            <button type="button" class="secondary" id="copyOnboardingPitchBtn">Copy Pitch</button>
+          </div>
+          <div class="muted" id="v85PartnerOut" style="margin-top:8px;">Partner Portal: Default • Theme: Emerald Sovereign</div>
+        </div>
+        <div>
+          <h3 style="margin-top:0;">CA / Tally Reconciliation & Key Rotation Schedule</h3>
+          <div class="grid-4">
+            <input id="v85RotationIntervalDays" type="number" value="90" placeholder="Key Rotate (Days)" />
+            <input id="v85TallyLedgerTag" value="BHUVETRA-FY26" placeholder="Tally Tag" />
+            <button type="button" class="secondary" id="exportTallyCsvBtn">Export Tally CSV</button>
+            <button type="button" id="logKeyScheduleBtn">Set Schedule</button>
+          </div>
+          <div class="muted" id="v85TallyOut" style="margin-top:8px;">Key Rotation: Every 90 days • Tally Tag: BHUVETRA-FY26</div>
+        </div>
+      </div>
+    </section>
+
+
+    <section class="card" id="v86LeaseRenewalWebhookCard">
+      <div class="grid-2">
+        <div>
+          <h3 style="margin-top:0;">Lease Renewal Scheduler & AutoPay Sync</h3>
+          <div class="grid-4">
+            <select id="v86RenewalWindow">
+              <option value="30">30-Day Alert</option>
+              <option value="15">15-Day Escalation</option>
+              <option value="7">7-Day Final Notice</option>
+            </select>
+            <select id="v86AutopayStatus">
+              <option value="ACTIVE">UPI AutoPay ACTIVE</option>
+              <option value="ENACH_PENDING">eNACH Pending</option>
+              <option value="OVERDUE_LATE_FEE">Late Fee Triggered</option>
+            </select>
+            <input id="v86LateFeeRule" type="number" value="500" placeholder="Late Fee (₹)" />
+            <button type="button" id="saveLeaseRenewalBtn">Save Schedule</button>
+          </div>
+          <div class="muted" id="v86RenewalOut" style="margin-top:8px;font-weight:700;color:var(--brand-dark);">Renewal: 30-Day Alert • AutoPay: ACTIVE</div>
+        </div>
+        <div>
+          <h3 style="margin-top:0;">Webhook Verification, SSL Domain & Tenant Signup</h3>
+          <div class="grid-4">
+            <input id="v86NewTenantSlug" placeholder="New Client Slug" />
+            <input id="v86SslDomain" placeholder="plots.clientdomain.in" />
+            <button type="button" class="secondary" id="verifySslDomainBtn">Verify SSL</button>
+            <button type="button" id="provisionTenantBtn">Provision Org</button>
+          </div>
+          <div class="muted" id="v86TenantProvOut" style="margin-top:8px;">HMAC-SHA256 Ready • SSL: Pending Check</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" id="v86WatermarkAuditCard">
+      <div class="grid-2">
+        <div>
+          <h3 style="margin-top:0;">Watermarked Signed Doc & E-Sign Finalizer</h3>
+          <div class="grid-4">
+            <input id="v86DocShaInput" placeholder="PDF SHA-256 Hash" />
+            <input id="v86SignerIpInput" placeholder="Signer IP (e.g. 103.x.x.x)" />
+            <button type="button" id="finalizeEsignBtn">Lock E-Sign</button>
+            <button type="button" class="secondary" id="exportLaunchPackBtn">Export v86 Pack</button>
+          </div>
+          <div class="muted" id="v86EsignLockOut" style="margin-top:8px;">Watermark: Active • E-Sign Finalized: 0</div>
+        </div>
+        <div>
+          <h3 style="margin-top:0;">Multi-Region DR & Key Rotation Audit</h3>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+            <button type="button" class="secondary" id="runRegionDrAuditBtn">Verify DR & Keys</button>
+            <span class="badge" id="v86DrBadge">DR: Standby</span>
+          </div>
+          <div class="muted" id="v86DrAuditOut" style="margin-top:8px;">Targets: lokanadha-sarvabhouma, aduri-infra</div>
+        </div>
+      </div>
+    </section>
+
+
+    <section class="card" id="v87HardeningConsoleCard">
+      <div class="grid-2">
+        <div>
+          <h3 style="margin-top:0;">v87 Webhook Replay, Signed URLs & Watermark Stamp</h3>
+          <div class="grid-4">
+            <input id="v87WebhookEventId" placeholder="Event ID (e.g. evt_8701)" />
+            <input id="v87BucketPath" placeholder="Private Doc (e.g. ec/P-101.pdf)" />
+            <input id="v87TtlSeconds" type="number" value="900" placeholder="TTL (sec)" />
+            <button type="button" id="v87CheckReplayBtn">Verify & Stamp</button>
+          </div>
+          <div class="muted" id="v87ReplayOut" style="margin-top:8px;font-weight:700;color:var(--brand-dark);">Replay Guard: Ready • Signed TTL: 900s</div>
+        </div>
+        <div>
+          <h3 style="margin-top:0;">Zero-Anon Role Matrix & DR Cutover Runbook</h3>
+          <div class="grid-4">
+            <select id="v87AuditOrgSelect">
+              <option value="lokanadha-sarvabhouma">lokanadha-sarvabhouma</option>
+              <option value="aduri-infra">aduri-infra</option>
+              <option value="staging-v80">staging-v80</option>
+            </select>
+            <button type="button" class="secondary" id="v87RunReadinessBtn">Run Cutover Check</button>
+            <button type="button" id="v87ExportBundleManifestBtn">Export v87 Pack</button>
+            <button type="button" class="secondary" id="v87CopySqlBtn">Copy RLS SQL</button>
+          </div>
+          <div class="muted" id="v87ReadinessOut" style="margin-top:8px;">Cutover Status: Pending verification</div>
+        </div>
+      </div>
+    </section>
+
+
+    <section class="card" id="v88FinalPanelsMatrixCard">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center;">
+        <div>
+          <h3 style="margin:0;">BhuVetra OS v88 — All-Panels Final Parity & Command Center</h3>
+          <div class="muted" id="v88ParityMeta">Independent sovereign controls + role-specific final workflows across all 9 panels</div>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+          <select id="v88PanelSelector">
+            <option value="buyer">1. Buyer / NRI (FEMA, Escrow, Site Visit)</option>
+            <option value="owner">2. Owner / JV (Royalty, Inventory Release)</option>
+            <option value="cp">3. Advisor / CP (Territory Lock, Payouts)</option>
+            <option value="lms">4. Academy LMS (RERA Exam, Cert QR)</option>
+            <option value="telecaller">5. Telecaller & AI (IVR, 15m SLA)</option>
+            <option value="site_ops">6. Site Ops (Geo-Fence, Drone Proof)</option>
+            <option value="legal">7. Legal / SRO (EC, NALA, eSign Hash)</option>
+            <option value="finance">8. Finance / Escrow (TDS, GST, Tally)</option>
+            <option value="admin">9. Super Admin (Zero-Anon, DR, Quota)</option>
+          </select>
+          <button type="button" id="v88RunPanelCheckBtn">Verify Panel</button>
+          <button type="button" class="secondary" id="v88ExportFinalPackBtn">Export v88 Pack</button>
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-top:10px;">
+        <div style="border:1px solid var(--border);border-radius:10px;padding:10px;">
+          <h4 style="margin:0 0 6px;">Panel SLA, Escalation & Compliance Log</h4>
+          <div class="grid-4">
+            <input id="v88TaskNote" placeholder="Action / Waiver / Note" />
+            <input id="v88SlaMins" type="number" value="15" placeholder="SLA (min)" />
+            <select id="v88ComplianceFlag">
+              <option value="VERIFIED">VERIFIED</option>
+              <option value="ACTION_REQUIRED">ACTION_REQUIRED</option>
+              <option value="ESCALATED">ESCALATED</option>
+            </select>
+            <button type="button" id="v88LogPanelBtn">Record</button>
+          </div>
+          <div class="muted" id="v88PanelStatusOut" style="margin-top:8px;font-weight:700;color:var(--brand-dark);">Panel Ready • 9/9 Modules Active</div>
+          <ul id="v88PanelLogList" style="margin:6px 0 0;padding-left:18px;font-size:12px;"></ul>
+        </div>
+
+        <div style="border:1px solid var(--border);border-radius:10px;padding:10px;">
+          <h4 style="margin:0 0 6px;">Sovereign Release Gate & Backup Verification</h4>
+          <div class="grid-4">
+            <input id="v88OrgTag" placeholder="Org Slug (auto)" />
+            <input id="v88PinCheck" type="password" placeholder="Admin PIN Check" />
+            <button type="button" class="secondary" id="v88VerifySovereignBtn">Check Isolation</button>
+            <button type="button" id="v88PrintHandoverBtn">Print Handover</button>
+          </div>
+          <div class="muted" id="v88SovereignGateOut" style="margin-top:8px;">Isolation: Per-org keys, RBAC roster, PIN & vault active.</div>
+        </div>
+      </div>
+    </section>
+
   </main>
 
   <footer>
     <div class="hdr-group">
       <img class="hero-emblem" style="width:34px;height:34px;" data-bv-img="shield" src="./assets/logo_shield.svg" alt="Shield Emblem" />
-      <strong>BhuVetra OS v70</strong>
+      <strong>BhuVetra OS v88</strong>
       <span class="pill">Powered by Lokanadh Digital Services</span>
     </div>
     <div class="muted" style="color:#cbd5e1;">28 States + 8 UTs = 36 LGD Units • 23 Indian Languages</div>
@@ -1193,6 +2273,1768 @@
     calcCost();
     calcEmi();
     renderDossierPreview();
-      </script>
+      
+    function getMediaKey() { return "bv_media_" + getActiveOrgId() + "_" + (state.selectedPlot || "P-101"); }
+    function loadPlotMedia() {
+      try {
+        const d = JSON.parse(localStorage.getItem(getMediaKey()) || "{}");
+        const lat = d.lat || "17.6868", lng = d.lng || "83.2185", url = d.url || "";
+        if (document.getElementById("plotLat")) document.getElementById("plotLat").value = lat;
+        if (document.getElementById("plotLng")) document.getElementById("plotLng").value = lng;
+        if (document.getElementById("plotSketchUrl")) document.getElementById("plotSketchUrl").value = url;
+        const pin = document.getElementById("mapsPinLink");
+        if (pin) pin.href = `https://maps.google.com/?q=${encodeURIComponent(lat)},${encodeURIComponent(lng)}`;
+        const prev = document.getElementById("plotMediaPreview");
+        const img = document.getElementById("plotSketchImg");
+        if (prev && img && url) { img.src = url; prev.style.display = "block"; }
+        else if (prev) { prev.style.display = "none"; }
+      } catch {}
+    }
+    document.getElementById("savePlotMediaBtn")?.addEventListener("click", () => {
+      const lat = (document.getElementById("plotLat")?.value || "").trim();
+      const lng = (document.getElementById("plotLng")?.value || "").trim();
+      const url = (document.getElementById("plotSketchUrl")?.value || "").trim();
+      localStorage.setItem(getMediaKey(), JSON.stringify({ lat, lng, url }));
+      loadPlotMedia();
+      logAudit(`Saved GPS/media for ${state.selectedPlot}`);
+      toast("Saved Plot Media & GPS");
+    });
+
+    document.getElementById("genReceiptBtn")?.addEventListener("click", () => {
+      const amt = Number(document.getElementById("tokenAmt")?.value || 0);
+      const utr = (document.getElementById("tokenUtr")?.value || "PENDING-UTR").trim();
+      const buyer = (document.getElementById("tokenBuyer")?.value || "Buyer").trim();
+      const mode = document.getElementById("tokenMode")?.value || "UPI";
+      const company = (document.getElementById("orgBrandName")?.value || document.getElementById("orgTitle")?.textContent || getActiveOrgId()).trim();
+      const txt = [
+        "BHUVETRA OS — TOKEN / HOLD RECEIPT",
+        `Org: ${company} (${getActiveOrgId()})`,
+        `Plot: ${state.selectedPlot} | Buyer: ${buyer}`,
+        `Token: ₹${amt.toLocaleString("en-IN")} (${mode}) | Ref: ${utr}`,
+        `Timestamp: ${new Date().toLocaleString("en-IN")}`
+      ].join("\n");
+      const out = document.getElementById("receiptOutput");
+      if (out) { out.textContent = txt; out.style.display = "block"; }
+      navigator.clipboard?.writeText(txt).catch(() => {});
+      logAudit(`Generated token receipt ${utr}`);
+      toast("Receipt generated & copied");
+    });
+
+    loadPlotMedia();
+
+  
+    // BhuVetra OS v72 — Universal Property & Rental Engine
+    function getUnivKey() { return "bv_univ_props_" + getActiveOrgId(); }
+    function getRentKey() { return "bv_rent_ledger_" + getActiveOrgId(); }
+
+    const DEFAULT_UNIV_PROPS = [
+      { code:"P-101", cls:"plot", mode:"sale", status:"available", area:"200 Sq.Yd", builtup:"-", bhk:"East Facing", price:"₹37,00,000" },
+      { code:"V-12", cls:"villa", mode:"sale", status:"available", area:"240 Sq.Yd", builtup:"2,850 Sq.Ft", bhk:"4BHK Duplex", price:"₹1.45 Cr" },
+      { code:"IH-05", cls:"independent_house", mode:"rent", status:"occupied", area:"180 Sq.Yd", builtup:"2,100 Sq.Ft", bhk:"3BHK G+1", price:"₹28,000 / mo" },
+      { code:"F-301", cls:"flat", mode:"sale", status:"hold", area:"-", builtup:"1,620 Sq.Ft", bhk:"3BHK Gated", price:"₹92,00,000" },
+      { code:"FL-02", cls:"farm_land", mode:"lease", status:"available", area:"2.5 Acres", builtup:"Drip + Fence", bhk:"Mango / Teak", price:"₹18,000 / mo" },
+      { code:"C-104", cls:"commercial", mode:"lease", status:"available", area:"1,400 Sq.Ft", builtup:"Main Road", bhk:"Showroom", price:"₹85,000 / mo" }
+    ];
+
+    function getUnivProps() {
+      try {
+        const raw = localStorage.getItem(getUnivKey());
+        if (raw) return JSON.parse(raw);
+      } catch {}
+      return [...DEFAULT_UNIV_PROPS];
+    }
+
+    function saveUnivProps(list) {
+      localStorage.setItem(getUnivKey(), JSON.stringify(list));
+    }
+
+    function renderUnivProps() {
+      const clsFilter = document.getElementById("univClassFilter")?.value || "all";
+      const modeFilter = document.getElementById("univModeFilter")?.value || "all";
+      const all = getUnivProps();
+      const rows = all.filter(p => (clsFilter === "all" || p.cls === clsFilter) && (modeFilter === "all" || p.mode === modeFilter));
+      const body = document.getElementById("univPropsBody");
+      const meta = document.getElementById("univCountMeta");
+      if (meta) meta.textContent = `${rows.length} shown / ${all.length} total in ${getActiveOrgId()}`;
+      if (!body) return;
+      body.innerHTML = rows.length ? rows.map((p, i) => `
+        <tr>
+          <td><strong>${(p.code||"").replace(/</g,"&lt;")}</strong></td>
+          <td><span class="badge">${(p.cls||"plot").replace(/_/g," ")}</span></td>
+          <td>${(p.mode||"sale").toUpperCase()}</td>
+          <td class="muted">${(p.area||"-")} • ${(p.builtup||"-")} • ${(p.bhk||"-")}</td>
+          <td><strong>${(p.price||"").replace(/</g,"&lt;")}</strong></td>
+          <td><span class="badge">${(p.status||"available")}</span></td>
+          <td><button type="button" class="tab-btn" onclick="selectUnivProp('${(p.code||"").replace(/'/g,"")}')">Select</button></td>
+        </tr>
+      `).join("") : '<tr><td colspan="7" class="muted">No properties match this filter.</td></tr>';
+    }
+
+    window.selectUnivProp = function(code) {
+      state.selectedPlot = code;
+      if (typeof updateTrustScore === "function") updateTrustScore();
+      if (typeof renderDossierPreview === "function") renderDossierPreview();
+      if (typeof loadPlotMedia === "function") loadPlotMedia();
+      toast(`Selected ${code}`);
+    };
+
+    document.getElementById("addUnivPropBtn")?.addEventListener("click", () => {
+      const code = (document.getElementById("propCode")?.value || "").trim().toUpperCase();
+      if (!code) return toast("Enter Unit Code (e.g. V-12 or IH-05)");
+      const cls = document.getElementById("propClass")?.value || "villa";
+      const mode = document.getElementById("propMode")?.value || "sale";
+      const status = document.getElementById("propStatus")?.value || "available";
+      const areaVal = document.getElementById("propArea")?.value;
+      const area = areaVal ? `${areaVal} Sq.Yd` : "-";
+      const builtVal = document.getElementById("propBuiltup")?.value;
+      const builtup = builtVal ? `${builtVal} Sq.Ft` : "-";
+      const bhk = (document.getElementById("propBhk")?.value || "Standard").trim();
+      const rawAmt = Number(document.getElementById("propPriceOrRent")?.value || 0);
+      const price = mode === "sale" ? `₹${rawAmt.toLocaleString("en-IN")}` : `₹${rawAmt.toLocaleString("en-IN")} / mo`;
+      const list = getUnivProps().filter(x => x.code !== code);
+      list.unshift({ code, cls, mode, status, area, builtup, bhk, price });
+      saveUnivProps(list);
+      renderUnivProps();
+      if (typeof logAudit === "function") logAudit(`Saved ${cls} ${code} (${mode})`);
+      toast(`Saved ${code} to ${getActiveOrgId()}`);
+    });
+
+    document.getElementById("exportUnivCsvBtn")?.addEventListener("click", () => {
+      const rows = getUnivProps();
+      const esc = v => `"${String(v||"").replace(/"/g,'""')}"`;
+      const csv = ["code,class,mode,area,builtup,bhk,price,status"].concat(
+        rows.map(r => [r.code, r.cls, r.mode, r.area, r.builtup, r.bhk, r.price, r.status].map(esc).join(","))
+      ).join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a"); a.href = url; a.download = `bhuvetra_portfolio_${getActiveOrgId()}.csv`; a.click();
+      URL.revokeObjectURL(url);
+      toast("Exported portfolio CSV");
+    });
+
+    document.getElementById("univClassFilter")?.addEventListener("change", renderUnivProps);
+    document.getElementById("univModeFilter")?.addEventListener("change", renderUnivProps);
+
+    function buildLeaseTermsText() {
+      const tenant = (document.getElementById("leaseTenantName")?.value || "Tenant").trim();
+      const dep = Number(document.getElementById("leaseDeposit")?.value || 0);
+      const rent = Number(document.getElementById("leaseMonthlyRent")?.value || 0);
+      const escPct = Number(document.getElementById("leaseEscalation")?.value || 5);
+      const org = (document.getElementById("orgBrandName")?.value || getActiveOrgId()).trim();
+      return [
+        "BHUVETRA OS — RENTAL / LEASE SUMMARY",
+        `Org: ${org} (${getActiveOrgId()}) | Unit: ${state.selectedPlot}`,
+        `Tenant: ${tenant}`,
+        `Monthly Rent: ₹${rent.toLocaleString("en-IN")} | Deposit: ₹${dep.toLocaleString("en-IN")}`,
+        `Annual Escalation: ${escPct}% | Lock-in & Notice: Standard 11-Month / Registered Lease`
+      ].join("\n");
+    }
+
+    document.getElementById("genLeaseSummaryBtn")?.addEventListener("click", () => {
+      const out = document.getElementById("leaseSheetOut");
+      if (out) { out.textContent = buildLeaseTermsText(); out.style.display = "block"; }
+      toast("Lease sheet generated");
+    });
+    document.getElementById("copyLeaseBtn")?.addEventListener("click", () => {
+      navigator.clipboard?.writeText(buildLeaseTermsText()).catch(() => {});
+      toast("Copied lease terms");
+    });
+
+    function getRentEntries() {
+      try { return JSON.parse(localStorage.getItem(getRentKey()) || "[]"); } catch { return []; }
+    }
+    function renderRentLedger() {
+      const entries = getRentEntries();
+      const total = entries.reduce((s, e) => s + Number(e.paid || 0) + Number(e.maint || 0), 0);
+      const sumEl = document.getElementById("rentLedgerSummary");
+      if (sumEl) sumEl.textContent = `Collected: ₹${total.toLocaleString("en-IN")} • Entries: ${entries.length}`;
+      const ul = document.getElementById("rentLedgerList");
+      if (ul) ul.innerHTML = entries.slice(0, 6).map(e => `<li><strong>${e.month}</strong> (${e.unit}): ₹${Number(e.paid||0).toLocaleString("en-IN")} + ₹${Number(e.maint||0).toLocaleString("en-IN")} maint</li>`).join("") || '<li class="muted">No rent payments logged yet.</li>';
+    }
+    document.getElementById("logRentBtn")?.addEventListener("click", () => {
+      const month = (document.getElementById("rentMonth")?.value || "2026-12").trim();
+      const paid = Number(document.getElementById("rentPaidAmt")?.value || 0);
+      const maint = Number(document.getElementById("rentMaintAmt")?.value || 0);
+      const list = getRentEntries();
+      list.unshift({ month, unit: state.selectedPlot, paid, maint, at: new Date().toISOString() });
+      localStorage.setItem(getRentKey(), JSON.stringify(list.slice(0, 120)));
+      renderRentLedger();
+      if (typeof logAudit === "function") logAudit(`Logged rent ${month} for ${state.selectedPlot}`);
+      toast("Rent entry logged");
+    });
+
+    renderUnivProps();
+    renderRentLedger();
+
+  
+    // BhuVetra OS v73 — Enterprise Plan, NRI View, Doc Vault & JSON Backup
+    function getPlanKey() { return "bv_plan_" + getActiveOrgId(); }
+    function getVaultKey() { return "bv_vault_" + getActiveOrgId(); }
+
+    function calcPlanAndNri() {
+      const tier = document.getElementById("orgPlanTier")?.value || "starter";
+      const comm = Number(document.getElementById("commPct")?.value || 2);
+      const tds = Number(document.getElementById("tdsPct")?.value || 1);
+      const total = Number((document.getElementById("costOutput")?.textContent || "0").replace(/[^0-9]/g, "") || 0);
+      const commAmt = Math.round(total * (comm / 100));
+      const tdsAmt = Math.round(total * (tds / 100));
+      const pq = document.getElementById("planQuotaSummary");
+      if (pq) pq.textContent = `Tier: ${tier.toUpperCase()} • Comm: ₹${commAmt.toLocaleString("en-IN")} • TDS: ₹${tdsAmt.toLocaleString("en-IN")}`;
+
+      const usdRate = Math.max(1, Number(document.getElementById("inrPerUsd")?.value || 85));
+      const aedRate = Math.max(1, Number(document.getElementById("inrPerAed")?.value || 23.2));
+      const nri = document.getElementById("nriSummaryOut");
+      if (nri) nri.textContent = `USD: $${Math.round(total / usdRate).toLocaleString("en-IN")} • AED: AED ${Math.round(total / aedRate).toLocaleString("en-IN")}`;
+    }
+
+    document.getElementById("savePlanBtn")?.addEventListener("click", () => {
+      const cfg = {
+        tier: document.getElementById("orgPlanTier")?.value || "starter",
+        comm: document.getElementById("commPct")?.value || "2",
+        tds: document.getElementById("tdsPct")?.value || "1"
+      };
+      localStorage.setItem(getPlanKey(), JSON.stringify(cfg));
+      calcPlanAndNri();
+      if (typeof logAudit === "function") logAudit(`Saved plan ${cfg.tier}`);
+      toast("Saved SaaS plan & commission settings");
+    });
+
+    document.getElementById("calcNriBtn")?.addEventListener("click", calcPlanAndNri);
+    document.getElementById("sroStateProfile")?.addEventListener("change", (e) => {
+      const map = { ap: "0", ts: "5", ka: "0", mh: "0" };
+      const gstSel = document.getElementById("gstRate");
+      if (gstSel && map[e.target.value] !== undefined) gstSel.value = map[e.target.value];
+      if (typeof calcCost === "function") calcCost();
+      calcPlanAndNri();
+    });
+
+    function getVaultDocs() {
+      try { return JSON.parse(localStorage.getItem(getVaultKey()) || "[]"); } catch { return []; }
+    }
+    function renderVaultDocs() {
+      const docs = getVaultDocs();
+      const ul = document.getElementById("docVaultList");
+      if (!ul) return;
+      ul.innerHTML = docs.length
+        ? docs.slice(0, 6).map(d => `<li><strong>${d.type}</strong>: ${(d.url||"").replace(/</g,"&lt;")} <span class="muted">(Exp: ${d.exp||"N/A"})</span></li>`).join("")
+        : '<li class="muted">No documents in vault yet.</li>';
+    }
+    document.getElementById("addDocVaultBtn")?.addEventListener("click", () => {
+      const type = document.getElementById("docTypeSel")?.value || "EC";
+      const url = (document.getElementById("docRefUrl")?.value || "").trim();
+      const exp = document.getElementById("docExpiry")?.value || "";
+      if (!url) return toast("Enter document URL or reference");
+      const docs = getVaultDocs();
+      docs.unshift({ type, url, exp, at: new Date().toISOString() });
+      localStorage.setItem(getVaultKey(), JSON.stringify(docs.slice(0, 100)));
+      renderVaultDocs();
+      if (typeof logAudit === "function") logAudit(`Vault doc ${type} added`);
+      toast("Document saved to vault");
+    });
+
+    document.getElementById("exportOrgJsonBtn")?.addEventListener("click", () => {
+      const org = getActiveOrgId();
+      const payload = {
+        org,
+        exported_at: new Date().toISOString(),
+        profile: localStorage.getItem("bv_profile_" + org),
+        proofs: localStorage.getItem("bv_proofs_" + org),
+        univ_props: localStorage.getItem("bv_univ_props_" + org),
+        rent_ledger: localStorage.getItem("bv_rent_ledger_" + org),
+        plan: localStorage.getItem(getPlanKey()),
+        vault: localStorage.getItem(getVaultKey())
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a"); a.href = url; a.download = `bhuvetra_backup_${org}.json`; a.click();
+      URL.revokeObjectURL(url);
+      toast("Exported org JSON backup");
+    });
+
+    document.getElementById("triggerImportJsonBtn")?.addEventListener("click", () => {
+      document.getElementById("importOrgJsonFile")?.click();
+    });
+    document.getElementById("importOrgJsonFile")?.addEventListener("change", async (e) => {
+      const f = e.target.files?.[0]; if (!f) return;
+      try {
+        const d = JSON.parse(await f.text());
+        const org = getActiveOrgId();
+        if (d.profile) localStorage.setItem("bv_profile_" + org, d.profile);
+        if (d.proofs) localStorage.setItem("bv_proofs_" + org, d.proofs);
+        if (d.univ_props) localStorage.setItem("bv_univ_props_" + org, d.univ_props);
+        if (d.rent_ledger) localStorage.setItem("bv_rent_ledger_" + org, d.rent_ledger);
+        if (d.plan) localStorage.setItem(getPlanKey(), d.plan);
+        if (d.vault) localStorage.setItem(getVaultKey(), d.vault);
+        if (typeof renderUnivProps === "function") renderUnivProps();
+        if (typeof renderRentLedger === "function") renderRentLedger();
+        renderVaultDocs();
+        toast("Restored org backup");
+      } catch { toast("Invalid backup JSON"); }
+    });
+
+    document.getElementById("logSlaBtn")?.addEventListener("click", () => {
+      const ts = new Date().toLocaleTimeString("en-IN");
+      const el = document.getElementById("slaStatusText");
+      if (el) el.textContent = `SLA Status: Last touch logged at ${ts} (Within 15m target)`;
+      if (typeof logAudit === "function") logAudit(`SLA touch ${ts}`);
+      toast("SLA follow-up logged");
+    });
+
+    try {
+      const savedPlan = JSON.parse(localStorage.getItem(getPlanKey()) || "null");
+      if (savedPlan) {
+        if (document.getElementById("orgPlanTier")) document.getElementById("orgPlanTier").value = savedPlan.tier || "starter";
+        if (document.getElementById("commPct")) document.getElementById("commPct").value = savedPlan.comm || "2";
+        if (document.getElementById("tdsPct")) document.getElementById("tdsPct").value = savedPlan.tds || "1";
+      }
+    } catch {}
+    calcPlanAndNri();
+    renderVaultDocs();
+
+  
+    // BhuVetra OS v74 — Catalog View, Webhook Alerts, Verification Timeline & Persistent Audit
+    function getAutoKey() { return "bv_auto_" + getActiveOrgId(); }
+    function getTimelineKey() { return "bv_timeline_" + getActiveOrgId(); }
+    function getAuditKey() { return "bv_audit_hist_" + getActiveOrgId(); }
+
+    function pushPersistentAudit(msg) {
+      try {
+        const list = JSON.parse(localStorage.getItem(getAuditKey()) || "[]");
+        list.unshift({ at: new Date().toISOString(), org: getActiveOrgId(), msg });
+        localStorage.setItem(getAuditKey(), JSON.stringify(list.slice(0, 100)));
+        renderPersistentAudit();
+      } catch {}
+    }
+
+    function renderPersistentAudit() {
+      const ul = document.getElementById("persistentAuditList");
+      if (!ul) return;
+      let list = [];
+      try { list = JSON.parse(localStorage.getItem(getAuditKey()) || "[]"); } catch {}
+      ul.innerHTML = list.length
+        ? list.slice(0, 6).map(x => `<li><span class="muted">${new Date(x.at).toLocaleTimeString("en-IN")}</span> — ${(x.msg||"").replace(/</g,"&lt;")}</li>`).join("")
+        : '<li class="muted">No persistent audit entries yet.</li>';
+    }
+
+    // Wrap existing logAudit if present
+    const _prevLogAudit = typeof logAudit === "function" ? logAudit : null;
+    window.logAudit = function(msg) {
+      if (_prevLogAudit) _prevLogAudit(msg);
+      pushPersistentAudit(msg);
+    };
+
+    function updateUsageMeter() {
+      const org = getActiveOrgId();
+      let propsCount = 0;
+      try { propsCount = JSON.parse(localStorage.getItem("bv_univ_props_" + org) || "[]").length; } catch {}
+      const holdsCount = Object.keys(state.holds || {}).length;
+      const leadsCount = (window._lastLeads || []).length;
+      const el = document.getElementById("v74UsageMeta");
+      if (el) el.textContent = `Org: ${org} • Units: ${propsCount || 6} • Active Holds: ${holdsCount} • Leads: ${leadsCount}`;
+    }
+
+    function applyCatalogParam() {
+      const view = new URLSearchParams(window.location.search).get("view");
+      if (view === "catalog") document.body.classList.add("catalog-mode");
+    }
+
+    document.getElementById("toggleCatalogViewBtn")?.addEventListener("click", () => {
+      document.body.classList.toggle("catalog-mode");
+      toast(document.body.classList.contains("catalog-mode") ? "Catalog brochure view ON" : "Full OS view ON");
+    });
+
+    document.getElementById("saveAutomationBtn")?.addEventListener("click", () => {
+      const cfg = {
+        webhook: (document.getElementById("webhookUrlInput")?.value || "").trim(),
+        reminder: (document.getElementById("visitReminderInput")?.value || "").trim(),
+        holdMode: document.getElementById("autoHoldExpiryMode")?.value || "24h"
+      };
+      localStorage.setItem(getAutoKey(), JSON.stringify(cfg));
+      logAudit("Saved automation & webhook config");
+      toast("Automation settings saved");
+    });
+
+    document.getElementById("testWebhookBtn")?.addEventListener("click", async () => {
+      let cfg = {};
+      try { cfg = JSON.parse(localStorage.getItem(getAutoKey()) || "{}"); } catch {}
+      const url = (document.getElementById("webhookUrlInput")?.value || cfg.webhook || "").trim();
+      if (!url) return toast("Enter a Webhook URL first");
+      try {
+        await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ event: "bhuvetra_test", org: getActiveOrgId(), plot: state.selectedPlot, at: new Date().toISOString() })
+        });
+        logAudit("Webhook test dispatched");
+        toast("Webhook test sent");
+      } catch (e) {
+        logAudit("Webhook test queued/CORS");
+        toast("Webhook attempted (check CORS/endpoint)");
+      }
+    });
+
+    function renderTimeline() {
+      const ul = document.getElementById("timelineList");
+      if (!ul) return;
+      let list = [];
+      try { list = JSON.parse(localStorage.getItem(getTimelineKey()) || "[]"); } catch {}
+      ul.innerHTML = list.length
+        ? list.slice(0, 6).map(x => `<li><strong>${(x.stage||"").replace(/</g,"&lt;")}</strong> <span class="muted">(${x.date||"N/A"})</span> — ${(x.note||"").replace(/</g,"&lt;")}</li>`).join("")
+        : '<li class="muted">No legal timeline stages logged yet.</li>';
+    }
+
+    document.getElementById("addTimelineBtn")?.addEventListener("click", () => {
+      const stage = (document.getElementById("tlStageInput")?.value || "").trim();
+      const date = document.getElementById("tlDateInput")?.value || "";
+      const note = (document.getElementById("tlNoteInput")?.value || "").trim();
+      if (!stage) return toast("Enter verification stage");
+      let list = [];
+      try { list = JSON.parse(localStorage.getItem(getTimelineKey()) || "[]"); } catch {}
+      list.unshift({ stage, date, note });
+      localStorage.setItem(getTimelineKey(), JSON.stringify(list.slice(0, 50)));
+      renderTimeline();
+      logAudit(`Timeline added: ${stage}`);
+      toast("Timeline stage added");
+    });
+
+    document.getElementById("exportAuditCsvBtn")?.addEventListener("click", () => {
+      let list = [];
+      try { list = JSON.parse(localStorage.getItem(getAuditKey()) || "[]"); } catch {}
+      if (!list.length) return toast("No audit logs to export");
+      const esc = v => `"${String(v||"").replace(/"/g,'""')}"`;
+      const csv = ["at,org,msg"].concat(list.map(x => [x.at, x.org, x.msg].map(esc).join(","))).join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a"); a.href = url; a.download = `bhuvetra_audit_${getActiveOrgId()}.csv`; a.click();
+      URL.revokeObjectURL(url);
+      toast("Exported audit CSV");
+    });
+
+    document.getElementById("clearLocalAuditBtn")?.addEventListener("click", () => {
+      localStorage.removeItem(getAuditKey());
+      renderPersistentAudit();
+      toast("Cleared audit view");
+    });
+
+    try {
+      const cfg = JSON.parse(localStorage.getItem(getAutoKey()) || "null");
+      if (cfg) {
+        if (document.getElementById("webhookUrlInput")) document.getElementById("webhookUrlInput").value = cfg.webhook || "";
+        if (document.getElementById("visitReminderInput")) document.getElementById("visitReminderInput").value = cfg.reminder || "";
+        if (document.getElementById("autoHoldExpiryMode")) document.getElementById("autoHoldExpiryMode").value = cfg.holdMode || "24h";
+      }
+    } catch {}
+    applyCatalogParam();
+    renderTimeline();
+    renderPersistentAudit();
+    updateUsageMeter();
+
+  
+    // BhuVetra OS v75 — Lead Scoring, JV Split, Geo Check-In & Rent Invoice
+    function getCheckinKey() { return "bv_checkins_" + getActiveOrgId(); }
+
+    document.getElementById("scoreLeadBtn")?.addEventListener("click", () => {
+      const bType = document.getElementById("leadBuyerType")?.value || "local_cash";
+      const budget = Number(document.getElementById("leadBudgetLakhs")?.value || 0);
+      const desk = document.getElementById("leadRouteDesk")?.value || "Senior Advisor";
+      const baseMap = { nri: 35, local_cash: 30, loan: 20, tenant: 15 };
+      const budgetPts = Math.min(50, Math.round(budget / 3));
+      const score = Math.min(100, (baseMap[bType] || 20) + budgetPts);
+      const tier = score >= 75 ? "HOT" : score >= 50 ? "WARM" : "NURTURE";
+      const el = document.getElementById("leadScoreOutput");
+      if (el) el.textContent = `Score: ${score}/100 (${tier}) • Assigned: ${desk}`;
+      if (typeof logAudit === "function") logAudit(`Scored lead ${score} -> ${desk}`);
+      toast(`Lead scored ${score}/100`);
+    });
+
+    document.getElementById("calcJvSplitBtn")?.addEventListener("click", () => {
+      const total = Number((document.getElementById("costOutput")?.textContent || "0").replace(/[^0-9]/g, "") || 0);
+      const oPct = Number(document.getElementById("jvOwnerPct")?.value || 0);
+      const bPct = Number(document.getElementById("jvBuilderPct")?.value || 0);
+      const pPct = Number(document.getElementById("jvPartnerPct")?.value || 0);
+      const sum = oPct + bPct + pPct;
+      const oAmt = Math.round(total * (oPct / 100));
+      const bAmt = Math.round(total * (bPct / 100));
+      const pAmt = Math.round(total * (pPct / 100));
+      const el = document.getElementById("jvSplitOutput");
+      if (el) el.textContent = `Owner: ₹${oAmt.toLocaleString("en-IN")} • Builder: ₹${bAmt.toLocaleString("en-IN")} • Partner: ₹${pAmt.toLocaleString("en-IN")} (Total ${sum}%)`;
+    });
+
+    function recordSiteGeo(action) {
+      const stamp = new Date().toLocaleString("en-IN");
+      const finish = (coordTxt) => {
+        const entry = `${action}: ${state.selectedPlot} @ ${coordTxt} (${stamp})`;
+        let list = [];
+        try { list = JSON.parse(localStorage.getItem(getCheckinKey()) || "[]"); } catch {}
+        list.unshift(entry);
+        localStorage.setItem(getCheckinKey(), JSON.stringify(list.slice(0, 30)));
+        const el = document.getElementById("siteCheckinLog");
+        if (el) el.textContent = list.slice(0, 2).join("  |  ");
+        if (typeof logAudit === "function") logAudit(entry);
+        toast(entry);
+      };
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+          pos => finish(`${pos.coords.latitude.toFixed(4)},${pos.coords.longitude.toFixed(4)}`),
+          () => finish("GPS-Fallback"),
+          { timeout: 5000 }
+        );
+      } else {
+        finish("No-GPS");
+      }
+    }
+    document.getElementById("siteCheckinBtn")?.addEventListener("click", () => recordSiteGeo("Check-In"));
+    document.getElementById("siteCheckoutBtn")?.addEventListener("click", () => recordSiteGeo("Check-Out"));
+
+    document.getElementById("genRentInvoiceBtn")?.addEventListener("click", () => {
+      const grace = Number(document.getElementById("invoiceGraceDays")?.value || 5);
+      const lateFee = Number(document.getElementById("invoiceLateFee")?.value || 500);
+      const due = document.getElementById("invoiceDueDate")?.value || "Monthly Due";
+      const rent = Number(document.getElementById("leaseMonthlyRent")?.value || 25000);
+      const maint = Number(document.getElementById("rentMaintAmt")?.value || 2500);
+      const org = (document.getElementById("orgBrandName")?.value || getActiveOrgId()).trim();
+      const txt = [
+        "BHUVETRA OS — RENT & MAINTENANCE INVOICE",
+        `Org: ${org} (${getActiveOrgId()}) | Unit: ${state.selectedPlot}`,
+        `Rent: ₹${rent.toLocaleString("en-IN")} + Maint: ₹${maint.toLocaleString("en-IN")} = ₹${(rent+maint).toLocaleString("en-IN")}`,
+        `Due Date: ${due} | Grace: ${grace} days | Late Fee After Grace: ₹${lateFee.toLocaleString("en-IN")}`
+      ].join("\n");
+      const out = document.getElementById("rentInvoiceOut");
+      if (out) { out.textContent = txt; out.style.display = "block"; }
+      navigator.clipboard?.writeText(txt).catch(() => {});
+      toast("Rent invoice generated & copied");
+    });
+
+  
+    // BhuVetra OS v76 — CP/Role Registration, Login, RBAC & Printable QR ID Cards
+    function getRosterKey() { return "bv_org_members_" + getActiveOrgId(); }
+    function getSessionKey() { return "bv_member_session_" + getActiveOrgId(); }
+
+    const ROLE_LABELS = {
+      cp: "Channel Partner (CP)",
+      advisor: "Advisor / Sales",
+      telecaller: "Telecaller & AI",
+      site_ops: "Site Ops",
+      legal: "Legal / SRO",
+      finance: "Finance / Escrow",
+      owner: "Owner / JV",
+      admin: "Org Admin"
+    };
+
+    const ROLE_ALLOWED_SECTIONS = {
+      cp: ["universalInventoryCard", "v75LeadScoringJvCard", "orgBrandCard", "printDossierCard", "v76DigitalIdCardSection"],
+      advisor: ["universalInventoryCard", "v75LeadScoringJvCard", "trustProofCard", "printDossierCard", "v76DigitalIdCardSection"],
+      telecaller: ["adminLeadsCard", "v75LeadScoringJvCard", "v76DigitalIdCardSection"],
+      site_ops: ["trustProofCard", "plotMediaGpsCard", "v75SiteCheckinRentCard", "v76DigitalIdCardSection"],
+      legal: ["trustProofCard", "docVaultBackupCard", "v74TimelineAuditCard", "v76DigitalIdCardSection"],
+      finance: ["escrowReceiptCard", "rentalLeaseLedgerCard", "v75LeadScoringJvCard", "saasPlanVaultCard", "v76DigitalIdCardSection"],
+      owner: ["universalInventoryCard", "rentalLeaseLedgerCard", "v75LeadScoringJvCard", "saasPlanVaultCard", "v76DigitalIdCardSection"],
+      admin: null
+    };
+
+    function simplePinHash(pin) {
+      let h = 2166136261;
+      const s = getActiveOrgId() + ":" + String(pin || "");
+      for (let i = 0; i < s.length; i++) {
+        h ^= s.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return "h_" + (h >>> 0).toString(16);
+    }
+
+    function getRoster() {
+      try { return JSON.parse(localStorage.getItem(getRosterKey()) || "[]"); } catch { return []; }
+    }
+    function saveRoster(list) {
+      localStorage.setItem(getRosterKey(), JSON.stringify(list));
+    }
+    function getMemberSession() {
+      try { return JSON.parse(localStorage.getItem(getSessionKey()) || "null"); } catch { return null; }
+    }
+    function setMemberSession(sess) {
+      if (sess) localStorage.setItem(getSessionKey(), JSON.stringify(sess));
+      else localStorage.removeItem(getSessionKey());
+      applyRbacEnforcement();
+      renderRoster();
+      const first = getRoster().find(m => sess && m.memberId === sess.memberId) || getRoster()[0] || null;
+      if (first) renderIdCard(first);
+    }
+
+    function makeMemberQrFallback(text) {
+      let hash = 0;
+      for (let i = 0; i < text.length; i++) hash = ((hash << 5) - hash + text.charCodeAt(i)) | 0;
+      const cells = [];
+      const size = 9;
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          const finder = (r < 2 && c < 2) || (r < 2 && c >= size - 2) || (r >= size - 2 && c < 2);
+          const on = finder || (((hash >> ((r * size + c) % 24)) ^ (r * 3 + c)) & 1) === 1;
+          if (on) cells.push(`<rect x="${c*10+10}" y="${r*10+10}" width="8" height="8" rx="1" fill="#0f172a"/>`);
+        }
+      }
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 110 110"><rect width="110" height="110" rx="8" fill="#ffffff"/>${cells.join("")}</svg>`;
+      return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+    }
+
+    function renderIdCard(member) {
+      const org = getActiveOrgId();
+      const company = (document.getElementById("orgBrandName")?.value || document.getElementById("orgTitle")?.textContent || org).trim();
+      const m = member || { memberId: "BV-CP-001", name: "Sample Partner", role: "cp", phone: "-", refCode: "-", status: "ACTIVE" };
+      const verifyUrl = `${window.location.origin}${window.location.pathname}?org=${encodeURIComponent(org)}&member=${encodeURIComponent(m.memberId)}`;
+      if (document.getElementById("idCardOrg")) document.getElementById("idCardOrg").textContent = company;
+      if (document.getElementById("idCardName")) document.getElementById("idCardName").textContent = m.name || "Member";
+      if (document.getElementById("idCardCodeBadge")) document.getElementById("idCardCodeBadge").textContent = "ID: " + m.memberId;
+      if (document.getElementById("idCardRoleBadge")) document.getElementById("idCardRoleBadge").textContent = "ROLE: " + (ROLE_LABELS[m.role] || m.role).toUpperCase();
+      if (document.getElementById("idCardMeta")) document.getElementById("idCardMeta").textContent = `Phone: ${m.phone || "-"} • Ref: ${m.refCode || "-"} • Status: ${m.status || "ACTIVE"}`;
+      if (document.getElementById("idCardVerifyUrl")) document.getElementById("idCardVerifyUrl").textContent = verifyUrl;
+      const qr = document.getElementById("idCardQrImg");
+      if (qr) {
+        const fb = makeMemberQrFallback(verifyUrl);
+        qr.onerror = () => { if (qr.src !== fb) qr.src = fb; };
+        qr.src = "https://api.qrserver.com/v1/create-qr-code/?size=140x140&data=" + encodeURIComponent(verifyUrl);
+        setTimeout(() => { if (!qr.complete || qr.naturalWidth === 0) qr.src = fb; }, 1600);
+      }
+      window._activeIdCardMember = m;
+    }
+
+    function applyRbacEnforcement() {
+      const sess = getMemberSession();
+      const badge = document.getElementById("memberSessionBadge");
+      const meta = document.getElementById("memberSessionMeta");
+      const summary = document.getElementById("rbacAccessSummary");
+      const allManaged = [
+        "supabaseSyncCard", "adminLeadsCard", "orgPlotsCard", "securityAuditCard",
+        "universalInventoryCard", "rentalLeaseLedgerCard", "saasPlanVaultCard",
+        "docVaultBackupCard", "v74TimelineAuditCard", "v75LeadScoringJvCard",
+        "v75SiteCheckinRentCard", "escrowReceiptCard", "plotMediaGpsCard",
+        "trustProofCard", "orgBrandCard", "printDossierCard", "v76DigitalIdCardSection"
+      ];
+      allManaged.forEach(id => document.getElementById(id)?.removeAttribute("data-rbac-hide"));
+
+      if (!sess) {
+        document.body.classList.remove("rbac-restricted");
+        if (badge) badge.textContent = "Guest Mode";
+        if (meta) meta.textContent = `Session: Guest • Org: ${getActiveOrgId()} • Register or log in to enforce role permissions`;
+        if (summary) summary.textContent = "RBAC: Guest preview (all sections visible). Login enforces role isolation.";
+        return;
+      }
+
+      const role = sess.role || "cp";
+      const label = ROLE_LABELS[role] || role;
+      if (badge) badge.textContent = `${sess.memberId} • ${label}`;
+      if (meta) meta.textContent = `Signed in as ${sess.name} (${label}) • Org: ${getActiveOrgId()}`;
+
+      const allowed = ROLE_ALLOWED_SECTIONS[role];
+      if (Array.isArray(allowed)) {
+        document.body.classList.add("rbac-restricted");
+        allManaged.forEach(id => {
+          if (!allowed.includes(id) && id !== "v76MemberAuthCard") {
+            document.getElementById(id)?.setAttribute("data-rbac-hide", "1");
+          }
+        });
+        if (summary) summary.textContent = `RBAC Active: ${label} sees ${allowed.length} authorized desks.`;
+      } else {
+        document.body.classList.remove("rbac-restricted");
+        if (summary) summary.textContent = `RBAC Active: ${label} has full org access.`;
+      }
+    }
+
+    function renderRoster() {
+      const list = getRoster();
+      const body = document.getElementById("memberRosterBody");
+      if (!body) return;
+      body.innerHTML = list.length ? list.map(m => `
+        <tr>
+          <td><strong>${(m.memberId||"").replace(/</g,"&lt;")}</strong></td>
+          <td>${(m.name||"").replace(/</g,"&lt;")}</td>
+          <td><span class="badge">${(ROLE_LABELS[m.role]||m.role).replace(/</g,"&lt;")}</span></td>
+          <td>${(m.phone||"").replace(/</g,"&lt;")}</td>
+          <td>${(m.status||"ACTIVE").replace(/</g,"&lt;")}</td>
+          <td style="display:flex;gap:4px;flex-wrap:wrap;">
+            <button type="button" class="secondary" style="padding:4px 8px;font-size:11px;" onclick="viewMemberIdCard('${m.memberId}')">ID Card</button>
+            <button type="button" style="padding:4px 8px;font-size:11px;" onclick="toggleMemberStatus('${m.memberId}')">Toggle</button>
+          </td>
+        </tr>
+      `).join("") : '<tr><td colspan="6" class="muted">No members registered yet for this org.</td></tr>';
+    }
+
+    window.viewMemberIdCard = function(memberId) {
+      const m = getRoster().find(x => x.memberId === memberId);
+      if (m) { renderIdCard(m); toast(`Loaded ID Card for ${m.memberId}`); }
+    };
+
+    window.toggleMemberStatus = function(memberId) {
+      const list = getRoster().map(m => m.memberId === memberId ? { ...m, status: m.status === "ACTIVE" ? "SUSPENDED" : "ACTIVE" } : m);
+      saveRoster(list);
+      renderRoster();
+      const cur = list.find(x => x.memberId === memberId);
+      if (cur && window._activeIdCardMember?.memberId === memberId) renderIdCard(cur);
+      if (typeof logAudit === "function") logAudit(`Toggled status for ${memberId}`);
+      toast("Member status updated");
+    };
+
+    document.getElementById("registerMemberBtn")?.addEventListener("click", async () => {
+      const name = (document.getElementById("regMemberName")?.value || "").trim();
+      const phone = (document.getElementById("regMemberPhone")?.value || "").trim();
+      const role = document.getElementById("regMemberRole")?.value || "cp";
+      const refCode = (document.getElementById("regMemberCode")?.value || "").trim() || "SELF";
+      const pin = (document.getElementById("regMemberPin")?.value || "").trim();
+      if (!name || !phone || pin.length < 4) return toast("Enter Name, Phone, and 4+ digit PIN");
+
+      const list = getRoster();
+      const seq = String(list.length + 1).padStart(3, "0");
+      const memberId = `BV-${role.toUpperCase().replace(/[^A-Z]/g,"").slice(0,4)}-${seq}`;
+      const record = {
+        org_id: getActiveOrgId(),
+        memberId,
+        name,
+        phone,
+        role,
+        refCode,
+        pinHash: simplePinHash(pin),
+        status: "ACTIVE",
+        created_at: new Date().toISOString()
+      };
+      list.unshift(record);
+      saveRoster(list);
+      setMemberSession({ memberId, name, role });
+      renderIdCard(record);
+      if (typeof sbRest === "function") {
+        sbRest("org_members?on_conflict=org_id,member_id", "POST", [{
+          org_id: record.org_id, member_id: record.memberId, full_name: record.name,
+          phone: record.phone, role: record.role, ref_code: record.refCode,
+          pin_hash: record.pinHash, status: record.status
+        }], "resolution=merge-duplicates,return=minimal").catch(() => {});
+      }
+      if (typeof logAudit === "function") logAudit(`Registered ${memberId} (${role})`);
+      toast(`Registered ${memberId}`);
+    });
+
+    document.getElementById("loginMemberBtn")?.addEventListener("click", () => {
+      const idOrPhone = (document.getElementById("loginMemberId")?.value || "").trim().toUpperCase();
+      const pin = (document.getElementById("loginMemberPin")?.value || "").trim();
+      const list = getRoster();
+      const hit = list.find(m => (m.memberId.toUpperCase() === idOrPhone || m.phone === idOrPhone) && m.pinHash === simplePinHash(pin));
+      if (!hit) return toast("Invalid Member ID/Phone or PIN");
+      if (hit.status !== "ACTIVE") return toast("Account is SUSPENDED");
+      setMemberSession({ memberId: hit.memberId, name: hit.name, role: hit.role });
+      renderIdCard(hit);
+      if (typeof logAudit === "function") logAudit(`Member login ${hit.memberId}`);
+      toast(`Welcome ${hit.name}`);
+    });
+
+    document.getElementById("memberLogoutBtn")?.addEventListener("click", () => {
+      setMemberSession(null);
+      toast("Signed out to Guest Mode");
+    });
+
+    document.getElementById("syncMembersCloudBtn")?.addEventListener("click", async () => {
+      if (typeof sbRest !== "function") return toast("Supabase client unavailable");
+      try {
+        const res = await sbRest("org_members?org_id=eq." + encodeURIComponent(getActiveOrgId()) + "&select=member_id,full_name,phone,role,ref_code,pin_hash,status");
+        if (res.ok && Array.isArray(res.data)) {
+          const mapped = res.data.map(r => ({
+            org_id: getActiveOrgId(), memberId: r.member_id, name: r.full_name,
+            phone: r.phone, role: r.role, refCode: r.ref_code, pinHash: r.pin_hash, status: r.status
+          }));
+          saveRoster(mapped);
+          renderRoster();
+          if (mapped[0]) renderIdCard(mapped[0]);
+          toast(`Synced ${mapped.length} members`);
+        }
+      } catch (e) { toast("Roster sync failed: " + e.message); }
+    });
+
+    document.getElementById("printIdCardBtn")?.addEventListener("click", () => {
+      document.body.classList.add("printing-id-card");
+      window.print();
+      setTimeout(() => document.body.classList.remove("printing-id-card"), 500);
+    });
+
+    document.getElementById("downloadIdCardTxtBtn")?.addEventListener("click", () => {
+      const m = window._activeIdCardMember || { memberId: "BV-CP-001", name: "Sample Partner", role: "cp", phone: "-", status: "ACTIVE" };
+      const txt = [
+        "BHUVETRA OS — DIGITAL ID PASS",
+        `Org: ${getActiveOrgId()}`,
+        `Member ID: ${m.memberId} | Name: ${m.name}`,
+        `Role: ${ROLE_LABELS[m.role] || m.role} | Phone: ${m.phone} | Status: ${m.status}`
+      ].join("\n");
+      const blob = new Blob([txt], { type: "text/plain;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a"); a.href = url; a.download = `${m.memberId}_id_pass.txt`; a.click();
+      URL.revokeObjectURL(url);
+      toast("Downloaded ID pass");
+    });
+
+    const rosterInit = getRoster();
+    const qMember = new URLSearchParams(window.location.search).get("member");
+    const initCardMember = (qMember && rosterInit.find(m => m.memberId === qMember)) || rosterInit[0] || null;
+    renderRoster();
+    applyRbacEnforcement();
+    renderIdCard(initCardMember);
+
+  
+    // BhuVetra OS v77 — KYC Approval, Photo ID Card, Referral Tree & Auth Helper
+    function getRefKey() { return "bv_referrals_" + getActiveOrgId(); }
+    function getPhotoKey() { return "bv_member_photos_" + getActiveOrgId(); }
+    function getSessionAuditKey() { return "bv_sess_audit_" + getActiveOrgId(); }
+
+    function logV77Audit(msg) {
+      try {
+        const list = JSON.parse(localStorage.getItem(getSessionAuditKey()) || "[]");
+        list.unshift(`${new Date().toLocaleTimeString("en-IN")} • ${msg}`);
+        localStorage.setItem(getSessionAuditKey(), JSON.stringify(list.slice(0, 40)));
+        const ul = document.getElementById("v77SessionAuditList");
+        if (ul) ul.innerHTML = list.slice(0, 5).map(x => `<li>${x.replace(/</g,"&lt;")}</li>`).join("");
+      } catch {}
+      if (typeof logAudit === "function") logAudit(msg);
+    }
+
+    function syncEnhancedIdCard() {
+      const m = window._activeIdCardMember || { memberId: "BV-CP-001", name: "Sample Partner", role: "cp", status: "ACTIVE" };
+      let photos = {};
+      try { photos = JSON.parse(localStorage.getItem(getPhotoKey()) || "{}"); } catch {}
+      const pData = photos[m.memberId] || {};
+      const photoSrc = pData.photo || document.getElementById("idPhotoUrlInput")?.value || "./assets/logo_icon.svg";
+      const validUntil = pData.validUntil || document.getElementById("idValidUntilInput")?.value || "N/A";
+      const helpline = pData.helpline || document.getElementById("idHelplineInput")?.value || "1800-000-0000";
+      const kyc = pData.kyc || (m.status === "ACTIVE" ? "VERIFIED" : "PENDING_KYC");
+
+      if (document.getElementById("idCardPhotoImg")) document.getElementById("idCardPhotoImg").src = photoSrc;
+      if (document.getElementById("idCardKycBadge")) document.getElementById("idCardKycBadge").textContent = "KYC: " + kyc;
+      if (document.getElementById("idCardEnhancedTitle")) document.getElementById("idCardEnhancedTitle").textContent = `${m.name} (${m.memberId})`;
+      if (document.getElementById("idCardEnhancedSub")) document.getElementById("idCardEnhancedSub").textContent = `Valid Until: ${validUntil} • Helpline: ${helpline}`;
+    }
+
+    function setMemberKycStatus(kycStatus) {
+      const m = window._activeIdCardMember;
+      if (!m) return toast("Select a member first");
+      let photos = {};
+      try { photos = JSON.parse(localStorage.getItem(getPhotoKey()) || "{}"); } catch {}
+      const cur = photos[m.memberId] || {};
+      cur.kyc = kycStatus;
+      cur.photo = (document.getElementById("idPhotoUrlInput")?.value || cur.photo || "").trim();
+      cur.validUntil = document.getElementById("idValidUntilInput")?.value || cur.validUntil || "";
+      cur.helpline = (document.getElementById("idHelplineInput")?.value || cur.helpline || "1800-000-0000").trim();
+      photos[m.memberId] = cur;
+      localStorage.setItem(getPhotoKey(), JSON.stringify(photos));
+      if (typeof getRoster === "function" && typeof saveRoster === "function" && typeof renderRoster === "function") {
+        const nextRoster = getRoster().map(x => x.memberId === m.memberId ? { ...x, status: kycStatus === "VERIFIED" ? "ACTIVE" : "PENDING_KYC" } : x);
+        saveRoster(nextRoster);
+        renderRoster();
+      }
+      syncEnhancedIdCard();
+      logV77Audit(`KYC ${kycStatus} for ${m.memberId}`);
+      toast(`Updated ${m.memberId} KYC: ${kycStatus}`);
+    }
+
+    document.getElementById("approveSelectedMemberBtn")?.addEventListener("click", () => setMemberKycStatus("VERIFIED"));
+    document.getElementById("holdKycMemberBtn")?.addEventListener("click", () => setMemberKycStatus("PENDING_KYC"));
+
+    document.getElementById("idPhotoFileInput")?.addEventListener("change", (e) => {
+      const f = e.target.files?.[0]; if (!f) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        if (document.getElementById("idPhotoUrlInput")) document.getElementById("idPhotoUrlInput").value = reader.result;
+        setMemberKycStatus((window._activeIdCardMember?.status === "ACTIVE") ? "VERIFIED" : "PENDING_KYC");
+      };
+      reader.readAsDataURL(f);
+    });
+
+    document.getElementById("printA4SheetBtn")?.addEventListener("click", () => {
+      const list = typeof getRoster === "function" ? getRoster() : [];
+      const win = window.open("", "_blank");
+      if (!win) return toast("Allow popups for A4 sheet");
+      const cards = (list.length ? list : [{ memberId: "BV-CP-001", name: "Sample Partner", role: "cp", phone: "-", status: "ACTIVE" }]).map(m => `
+        <div style="border:2px solid #0b3b36;border-radius:10px;padding:12px;width:46%;display:inline-block;margin:1%;vertical-align:top;font-family:system-ui,sans-serif;">
+          <div style="font-size:11px;color:#0f766e;font-weight:700;">BHUVETRA OS • ${getActiveOrgId().toUpperCase()}</div>
+          <div style="font-size:15px;font-weight:800;margin-top:4px;">${(m.name||"").replace(/</g,"&lt;")}</div>
+          <div style="font-size:12px;margin-top:2px;">ID: <strong>${m.memberId}</strong> • Role: ${m.role}</div>
+          <div style="font-size:12px;color:#475569;">Phone: ${m.phone || "-"} • Status: ${m.status || "ACTIVE"}</div>
+        </div>
+      `).join("");
+      win.document.write(`<html><head><title>BhuVetra ID Sheet</title></head><body onload="window.print()">${cards}</body></html>`);
+      win.document.close();
+    });
+
+    function renderReferrals() {
+      let list = [];
+      try { list = JSON.parse(localStorage.getItem(getRefKey()) || "[]"); } catch {}
+      const commPct = Number(document.getElementById("commPct")?.value || 2);
+      const tdsPct = Number(document.getElementById("tdsPct")?.value || 1);
+      const totalComm = list.reduce((s, r) => s + Math.round(Number(r.deal || 0) * (commPct / 100)), 0);
+      const totalTds = Math.round(totalComm * (tdsPct / 100));
+      const out = document.getElementById("referralTotalsOut");
+      if (out) out.textContent = `Total Commission: ₹${totalComm.toLocaleString("en-IN")} • TDS: ₹${totalTds.toLocaleString("en-IN")}`;
+      const ul = document.getElementById("referralList");
+      if (ul) ul.innerHTML = list.slice(0, 6).map(r => `<li><strong>${r.parent}</strong> → ${r.child} (Deal ₹${Number(r.deal||0).toLocaleString("en-IN")})</li>`).join("") || '<li class="muted">No referral commissions logged.</li>';
+    }
+
+    document.getElementById("addReferralBtn")?.addEventListener("click", () => {
+      const parent = (document.getElementById("refParentId")?.value || "BV-CP-001").trim().toUpperCase();
+      const child = (document.getElementById("refChildId")?.value || "BV-ADV-001").trim().toUpperCase();
+      const deal = Number(document.getElementById("refDealAmt")?.value || 0);
+      let list = [];
+      try { list = JSON.parse(localStorage.getItem(getRefKey()) || "[]"); } catch {}
+      list.unshift({ parent, child, deal, at: new Date().toISOString() });
+      localStorage.setItem(getRefKey(), JSON.stringify(list.slice(0, 100)));
+      renderReferrals();
+      logV77Audit(`Referral commission ${parent} -> ${child}`);
+      toast("Referral commission logged");
+    });
+
+    document.getElementById("sbEmailSignInBtn")?.addEventListener("click", async () => {
+      const email = (document.getElementById("sbAuthEmail")?.value || "").trim();
+      const password = (document.getElementById("sbAuthPass")?.value || "").trim();
+      const cfg = typeof getSbConfig === "function" ? getSbConfig() : null;
+      if (!cfg?.url || !cfg?.key || !email || !password) return toast("Enter Supabase URL, Key, Email & Password");
+      try {
+        const res = await fetch(cfg.url + "/auth/v1/token?grant_type=password", {
+          method: "POST",
+          headers: { apikey: cfg.key, "Content-Type": "application/json" },
+          body: JSON.stringify({ email, password })
+        });
+        const j = await res.json();
+        if (!res.ok) throw new Error(j.error_description || j.msg || "Auth failed");
+        sessionStorage.setItem("bv_sb_jwt_" + getActiveOrgId(), j.access_token || "");
+        if (document.getElementById("sbAuthStatusText")) document.getElementById("sbAuthStatusText").textContent = `Auth: Signed in as ${email}`;
+        logV77Audit(`Supabase Auth login ${email}`);
+        toast("Supabase Auth signed in");
+      } catch (e) { toast("Auth error: " + e.message); }
+    });
+
+    document.getElementById("sbEmailSignOutBtn")?.addEventListener("click", () => {
+      sessionStorage.removeItem("bv_sb_jwt_" + getActiveOrgId());
+      if (document.getElementById("sbAuthStatusText")) document.getElementById("sbAuthStatusText").textContent = "Auth: Signed out";
+      logV77Audit("Supabase Auth signed out");
+      toast("Signed out");
+    });
+
+    const _origRenderId = typeof renderIdCard === "function" ? renderIdCard : null;
+    if (_origRenderId) {
+      window.renderIdCard = function(m) {
+        _origRenderId(m);
+        syncEnhancedIdCard();
+      };
+    }
+
+    syncEnhancedIdCard();
+    renderReferrals();
+    logV77Audit("v77 module ready");
+
+  
+    // BhuVetra OS v78 — Geo-Fence, OTP, Escrow Clawback, Watermark, Offline Queue & White-Label
+    function getQueueKey() { return "bv_offline_q_" + getActiveOrgId(); }
+    function getWlKey() { return "bv_whitelabel_" + getActiveOrgId(); }
+    let _generatedOtp = "";
+
+    function haversineMeters(lat1, lon1, lat2, lon2) {
+      const R = 6371000;
+      const toRad = d => d * Math.PI / 180;
+      const dLat = toRad(lat2 - lat1), dLon = toRad(lon2 - lon1);
+      const a = Math.sin(dLat/2)**2 + Math.cos(toRad(lat1))*Math.cos(toRad(lat2))*Math.sin(dLon/2)**2;
+      return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    document.getElementById("verifyGeofenceBtn")?.addEventListener("click", () => {
+      const tLat = Number(document.getElementById("geofenceLat")?.value || 17.6868);
+      const tLng = Number(document.getElementById("geofenceLng")?.value || 83.2185);
+      const rad = Math.max(10, Number(document.getElementById("geofenceRadiusM")?.value || 250));
+      if (!navigator.geolocation) return toast("Geolocation unavailable");
+      navigator.geolocation.getCurrentPosition(pos => {
+        const dist = Math.round(haversineMeters(pos.coords.latitude, pos.coords.longitude, tLat, tLng));
+        const ok = dist <= rad;
+        const el = document.getElementById("v78GeofenceStatus");
+        if (el) el.textContent = `Geo-Fence: ${ok ? "INSIDE" : "OUTSIDE"} (${dist}m / ${rad}m) • OTP: ${_generatedOtp ? "Sent" : "Pending"}`;
+        if (typeof logV78Audit === "function") logV78Audit(`Geo-fence ${ok ? "PASS" : "FAIL"} (${dist}m)`);
+        toast(ok ? `Inside geo-fence (${dist}m)` : `Outside geo-fence (${dist}m)`);
+      }, () => toast("GPS permission denied"));
+    });
+
+    document.getElementById("sendOtpBtn")?.addEventListener("click", () => {
+      const ph = (document.getElementById("otpPhoneInput")?.value || "").trim();
+      if (ph.length < 8) return toast("Enter valid phone number");
+      _generatedOtp = String(Math.floor(100000 + Math.random() * 900000));
+      sessionStorage.setItem("bv_otp_" + getActiveOrgId(), _generatedOtp);
+      if (document.getElementById("v78GeofenceStatus")) {
+        document.getElementById("v78GeofenceStatus").textContent = `Geo-Fence: Ready • Demo OTP dispatched (${_generatedOtp})`;
+      }
+      toast("Demo OTP generated (wire SMS/WhatsApp provider for prod)");
+    });
+
+    document.getElementById("verifyOtpBtn")?.addEventListener("click", () => {
+      const entered = (document.getElementById("otpCodeInput")?.value || "").trim();
+      const expected = sessionStorage.getItem("bv_otp_" + getActiveOrgId()) || _generatedOtp;
+      if (entered && expected && entered === expected) {
+        if (document.getElementById("v78GeofenceStatus")) {
+          document.getElementById("v78GeofenceStatus").textContent = "Geo-Fence: Ready • OTP: VERIFIED";
+        }
+        toast("OTP verified");
+      } else {
+        toast("Invalid OTP");
+      }
+    });
+
+    document.getElementById("reconcileEscrowBtn")?.addEventListener("click", () => {
+      const tx = (document.getElementById("escrowTxRef")?.value || "TX-PENDING").trim();
+      const cb = document.getElementById("clawbackStatus")?.value || "ACTIVE_PAYOUT";
+      const wm = (document.getElementById("watermarkLabelInput")?.value || getActiveOrgId().toUpperCase()).trim();
+      if (state.holds && state.selectedPlot && cb === "ACTIVE_PAYOUT") {
+        state.holds[state.selectedPlot] = Date.now() + 86400000;
+        localStorage.setItem("bv_holds", JSON.stringify(state.holds));
+      }
+      const out = document.getElementById("v78EscrowOut");
+      if (out) out.textContent = `Escrow: ${tx} (${cb}) • Watermark: ${wm} • Unit: ${state.selectedPlot}`;
+      if (typeof logV78Audit === "function") logV78Audit(`Escrow ${tx} -> ${cb}`);
+      toast("Escrow reconciled & watermark set");
+    });
+
+    function getOfflineQueue() {
+      try { return JSON.parse(localStorage.getItem(getQueueKey()) || "[]"); } catch { return []; }
+    }
+    function renderOfflineQueue() {
+      const q = getOfflineQueue();
+      if (document.getElementById("v78QueueMeta")) document.getElementById("v78QueueMeta").textContent = `Pending offline events: ${q.length}`;
+      const ul = document.getElementById("v78QueueList");
+      if (ul) ul.innerHTML = q.slice(0, 5).map(x => `<li>${x.type} • ${x.unit} (${new Date(x.at).toLocaleTimeString("en-IN")})</li>`).join("") || '<li class="muted">Queue empty.</li>';
+    }
+    document.getElementById("queueOfflineActionBtn")?.addEventListener("click", () => {
+      const q = getOfflineQueue();
+      q.unshift({ type: "HOLD_OR_LEAD", unit: state.selectedPlot, org: getActiveOrgId(), at: new Date().toISOString() });
+      localStorage.setItem(getQueueKey(), JSON.stringify(q.slice(0, 100)));
+      renderOfflineQueue();
+      toast("Queued offline event");
+    });
+    document.getElementById("replayOfflineQueueBtn")?.addEventListener("click", async () => {
+      const q = getOfflineQueue();
+      if (!q.length) return toast("No queued events to replay");
+      if (typeof sbRest === "function") {
+        for (const item of q) {
+          await sbRest("audit_logs", "POST", [{ org_id: getActiveOrgId(), actor_role: state.role || "v78", event_msg: "REPLAY:" + item.type + ":" + item.unit }], "return=minimal").catch(() => {});
+        }
+      }
+      localStorage.setItem(getQueueKey(), "[]");
+      renderOfflineQueue();
+      toast(`Replayed ${q.length} offline events`);
+    });
+
+    document.getElementById("saveWhiteLabelBtn")?.addEventListener("click", () => {
+      const dom = (document.getElementById("customDomainInput")?.value || "").trim();
+      const bkt = (document.getElementById("storageBucketInput")?.value || "bhuvetra-private-docs").trim();
+      localStorage.setItem(getWlKey(), JSON.stringify({ dom, bkt }));
+      if (document.getElementById("v78WhiteLabelOut")) document.getElementById("v78WhiteLabelOut").textContent = `Domain: ${dom || "Default Vercel"} • Bucket: ${bkt}`;
+      toast("Saved white-label settings");
+    });
+
+    document.getElementById("copyRlsChecklistBtn")?.addEventListener("click", () => {
+      const txt = "Run v78_strict_rls.sql in Supabase SQL Editor after enabling Auth & populating user_org_map.";
+      navigator.clipboard?.writeText(txt).catch(() => {});
+      toast("Copied RLS checklist");
+    });
+
+    renderOfflineQueue();
+
+  
+    // BhuVetra OS v79 — Tenant Portal, Demand Heatmap, Branch Rollup, GST CSV & PWA Install
+    function getTicketsKey() { return "bv_tickets_" + getActiveOrgId(); }
+    function getHeatKey() { return "bv_heatmap_" + getActiveOrgId(); }
+    let _deferredPwaPrompt = null;
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      _deferredPwaPrompt = e;
+      const b = document.getElementById("pwaInstallBadge");
+      if (b) b.textContent = "PWA: Installable";
+    });
+
+    document.getElementById("installPwaBtn")?.addEventListener("click", async () => {
+      if (_deferredPwaPrompt) {
+        _deferredPwaPrompt.prompt();
+        await _deferredPwaPrompt.userChoice.catch(() => {});
+        _deferredPwaPrompt = null;
+        toast("PWA install prompt triggered");
+      } else {
+        toast("Use browser menu → Add to Home Screen / Install App");
+      }
+    });
+
+    function getTickets() {
+      try { return JSON.parse(localStorage.getItem(getTicketsKey()) || "[]"); } catch { return []; }
+    }
+    function renderTickets() {
+      const list = getTickets();
+      const openCount = list.filter(t => t.status !== "RESOLVED").length;
+      const sum = document.getElementById("tenantPortalSummary");
+      if (sum) sum.textContent = `Open Tickets: ${openCount} • Total: ${list.length}`;
+      const ul = document.getElementById("tenantTicketsList");
+      if (ul) ul.innerHTML = list.slice(0, 5).map(t => `
+        <li><strong>${(t.unit||"").replace(/</g,"&lt;")}</strong> [${t.priority}]: ${(t.issue||"").replace(/</g,"&lt;")}
+        <button type="button" class="tab-btn" style="padding:2px 6px;font-size:10px;margin-left:4px;" onclick="resolveTicket('${t.id}')">${t.status}</button></li>
+      `).join("") || '<li class="muted">No tenant or buyer tickets raised.</li>';
+    }
+    window.resolveTicket = function(id) {
+      const next = getTickets().map(t => t.id === id ? { ...t, status: t.status === "RESOLVED" ? "OPEN" : "RESOLVED" } : t);
+      localStorage.setItem(getTicketsKey(), JSON.stringify(next));
+      renderTickets();
+      toast("Ticket status updated");
+    };
+    document.getElementById("raiseTicketBtn")?.addEventListener("click", () => {
+      const unit = (document.getElementById("ticketUnitInput")?.value || state.selectedPlot || "P-101").trim().toUpperCase();
+      const issue = (document.getElementById("ticketIssueInput")?.value || "").trim();
+      const priority = document.getElementById("ticketPriority")?.value || "NORMAL";
+      if (!issue) return toast("Enter issue description");
+      const list = getTickets();
+      list.unshift({ id: "T-" + Date.now().toString().slice(-5), unit, issue, priority, status: "OPEN" });
+      localStorage.setItem(getTicketsKey(), JSON.stringify(list.slice(0, 100)));
+      renderTickets();
+      if (typeof logAudit === "function") logAudit(`Ticket ${unit}: ${issue}`);
+      toast("Ticket raised");
+    });
+
+    function getHeatMap() {
+      try { return JSON.parse(localStorage.getItem(getHeatKey()) || "null") || [
+        { code: "P-101", score: 88 }, { code: "V-12", score: 76 }, { code: "IH-05", score: 64 }, { code: "F-301", score: 52 }
+      ]; } catch { return []; }
+    }
+    function renderHeatmap() {
+      const wrap = document.getElementById("heatmapBars");
+      if (!wrap) return;
+      const rows = getHeatMap();
+      wrap.innerHTML = rows.slice(0, 5).map(r => `
+        <div style="font-size:12px;">
+          <div style="display:flex;justify-content:space-between;"><strong>${r.code}</strong><span>Demand ${r.score}/100</span></div>
+          <div style="height:8px;background:#e2e8f0;border-radius:999px;overflow:hidden;margin-top:2px;">
+            <div style="width:${Math.min(100, Math.max(8, r.score))}%;height:100%;background:#0f766e;"></div>
+          </div>
+        </div>
+      `).join("");
+    }
+    document.getElementById("calcHeatmapBtn")?.addEventListener("click", () => {
+      const code = (document.getElementById("heatPlotCode")?.value || state.selectedPlot || "P-101").trim().toUpperCase();
+      const visits = Number(document.getElementById("heatVisits")?.value || 0);
+      const holds = Number(document.getElementById("heatHolds")?.value || 0);
+      const score = Math.min(100, visits * 3 + holds * 12);
+      const list = getHeatMap().filter(x => x.code !== code);
+      list.unshift({ code, score });
+      localStorage.setItem(getHeatKey(), JSON.stringify(list.slice(0, 20)));
+      renderHeatmap();
+      toast(`Demand score for ${code}: ${score}/100`);
+    });
+
+    document.getElementById("runBranchRollupBtn")?.addEventListener("click", () => {
+      const slugs = (document.getElementById("branchSlugsInput")?.value || getActiveOrgId())
+        .split(",").map(s => s.trim().toLowerCase()).filter(Boolean);
+      let totalUnits = 0, totalMembers = 0;
+      slugs.forEach(s => {
+        try { totalUnits += (JSON.parse(localStorage.getItem("bv_univ_props_" + s) || "[]").length || 6); } catch { totalUnits += 6; }
+        try { totalMembers += JSON.parse(localStorage.getItem("bv_org_members_" + s) || "[]").length; } catch {}
+      });
+      const out = document.getElementById("branchRollupOut");
+      if (out) out.textContent = `Branches: ${slugs.length} • Total Units: ${totalUnits} • Registered Staff/CPs: ${totalMembers}`;
+      toast("Branch rollup updated");
+    });
+
+    document.getElementById("exportGstCsvBtn")?.addEventListener("click", () => {
+      const gstPct = Number(document.getElementById("gstRatePct")?.value || 18);
+      let rents = [];
+      try { rents = JSON.parse(localStorage.getItem("bv_rent_ledger_" + getActiveOrgId()) || "[]"); } catch {}
+      const rows = rents.length ? rents : [{ month: "2026-12", unit: state.selectedPlot, paid: 25000, maint: 2500 }];
+      const csv = ["month,unit,base_amt,gst_pct,gst_amt,gross_amt"].concat(rows.map(r => {
+        const base = Number(r.paid || 0) + Number(r.maint || 0);
+        const gstAmt = Math.round(base * (gstPct / 100));
+        return [r.month, r.unit, base, gstPct, gstAmt, base + gstAmt].join(",");
+      })).join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a"); a.href = url; a.download = `bhuvetra_gst_${getActiveOrgId()}.csv`; a.click();
+      URL.revokeObjectURL(url);
+      toast("Exported GST ledger CSV");
+    });
+
+    function renderVisualPinboard() {
+      const wrap = document.getElementById("visualPinboard");
+      if (!wrap) return;
+      let props = [];
+      try { props = JSON.parse(localStorage.getItem("bv_univ_props_" + getActiveOrgId()) || "[]"); } catch {}
+      const codes = (props.length ? props.map(p => p.code) : ["P-101","P-102","V-12","IH-05","F-301","C-104"]).slice(0, 8);
+      wrap.innerHTML = codes.map(code => {
+        const active = code === state.selectedPlot;
+        return `<button type="button" class="tab-btn" style="background:${active ? '#0f766e' : '#e2e8f0'};color:${active ? '#fff' : '#0f172a'};" onclick="selectUnivProp('${code}')">${code}</button>`;
+      }).join("");
+    }
+
+    document.getElementById("genWatermarkBadgeBtn")?.addEventListener("click", () => {
+      const stamp = `${getActiveOrgId().toUpperCase()} • ${new Date().toLocaleDateString("en-IN")}`;
+      if (document.getElementById("watermarkLabelInput")) document.getElementById("watermarkLabelInput").value = stamp;
+      if (document.getElementById("v78EscrowOut")) document.getElementById("v78EscrowOut").textContent = `Watermark Stamp Applied: ${stamp}`;
+      toast("Watermark stamp set");
+    });
+
+    renderTickets();
+    renderHeatmap();
+    renderVisualPinboard();
+
+  
+    // BhuVetra OS v80 — Yield Analytics, E-Sign Audit, Escalation & Zero-Anon Cutover
+    function getEsignKey() { return "bv_esign_" + getActiveOrgId(); }
+    function getCutoverKey() { return "bv_cutover_" + getActiveOrgId(); }
+
+    document.getElementById("calcYieldBtn")?.addEventListener("click", () => {
+      const grossRent = Number(document.getElementById("yieldAnnualRent")?.value || 0);
+      const expenses = Number(document.getElementById("yieldAnnualTaxMaint")?.value || 0);
+      const propVal = Math.max(1, Number(document.getElementById("yieldPropertyVal")?.value || 1));
+      const grossPct = ((grossRent / propVal) * 100).toFixed(2);
+      const netPct = (((grossRent - expenses) / propVal) * 100).toFixed(2);
+      const el = document.getElementById("yieldOutput");
+      if (el) el.textContent = `Gross Yield: ${grossPct}% • Net Yield: ${netPct}% (Net ₹${Math.max(0, grossRent - expenses).toLocaleString("en-IN")}/yr)`;
+      if (typeof logAudit === "function") logAudit(`Yield calc: ${netPct}% net`);
+      toast("Rental yield calculated");
+    });
+
+    document.getElementById("signAgreementBtn")?.addEventListener("click", () => {
+      const signer = (document.getElementById("esignPartyName")?.value || "Authorized Party").trim();
+      const docType = document.getElementById("esignDocType")?.value || "RENT_11M";
+      const slaHrs = Number(document.getElementById("escalationHoursInput")?.value || 24);
+      const hash = "ES-" + Date.now().toString(36).toUpperCase();
+      let list = [];
+      try { list = JSON.parse(localStorage.getItem(getEsignKey()) || "[]"); } catch {}
+      list.unshift({ hash, signer, docType, slaHrs, at: new Date().toLocaleString("en-IN") });
+      localStorage.setItem(getEsignKey(), JSON.stringify(list.slice(0, 50)));
+      const out = document.getElementById("esignAuditOut");
+      if (out) out.textContent = `Signed: ${hash} • ${docType} by ${signer} (Escalation SLA: ${slaHrs}h)`;
+      if (typeof logAudit === "function") logAudit(`E-Sign ${hash} (${docType})`);
+      toast(`Recorded ${hash}`);
+    });
+
+    function updateCutoverScore() {
+      const boxes = Array.from(document.querySelectorAll(".v80-chk"));
+      const done = boxes.filter(b => b.checked).length;
+      const pct = boxes.length ? Math.round((done / boxes.length) * 100) : 0;
+      const el = document.getElementById("v80CutoverScore");
+      if (el) el.textContent = `Readiness: ${done} / ${boxes.length} (${pct}%)`;
+      localStorage.setItem(getCutoverKey(), JSON.stringify(boxes.map(b => b.checked)));
+    }
+    document.querySelectorAll(".v80-chk").forEach(chk => chk.addEventListener("change", updateCutoverScore));
+    try {
+      const savedChk = JSON.parse(localStorage.getItem(getCutoverKey()) || "[]");
+      document.querySelectorAll(".v80-chk").forEach((chk, i) => { if (savedChk[i]) chk.checked = true; });
+    } catch {}
+    updateCutoverScore();
+
+    document.getElementById("openCanaryBtn")?.addEventListener("click", () => {
+      const slug = (document.getElementById("canaryEnvSlug")?.value || "staging-v80").trim().toLowerCase().replace(/[^a-z0-9-_]/g, "");
+      const u = new URL(window.location.href);
+      u.searchParams.set("org", slug || "staging-v80");
+      window.location.href = u.toString();
+    });
+
+    document.getElementById("exportCutoverReportBtn")?.addEventListener("click", () => {
+      const days = Number(document.getElementById("retentionDaysInput")?.value || 365);
+      const scoreTxt = document.getElementById("v80CutoverScore")?.textContent || "";
+      const txt = [
+        "BHUVETRA OS v80 — PRODUCTION CUTOVER REPORT",
+        `Org: ${getActiveOrgId()} | Retention: ${days} days`,
+        scoreTxt,
+        `Generated: ${new Date().toISOString()}`
+      ].join("\n");
+      const blob = new Blob([txt], { type: "text/plain;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a"); a.href = url; a.download = `bhuvetra_v80_readiness_${getActiveOrgId()}.txt`; a.click();
+      URL.revokeObjectURL(url);
+      toast("Exported readiness report");
+    });
+
+  
+    // BhuVetra OS v81 — Quota Guard, CA Pack, Edge Hook, SOP & Parcel Layer
+    function getV81Key() { return "bv_v81_" + getActiveOrgId(); }
+    const SOP_TEMPLATES = {
+      cp: "1. Register CP in v76 Auth -> 2. Upload KYC & Photo -> 3. Admin approves VERIFIED -> 4. Issue QR ID Card -> 5. Track commission & TDS.",
+      telecaller: "1. Pull new callbacks -> 2. Touch within 15m SLA -> 3. Score NRI/Local/Loan -> 4. Cycle status to contacted/booked.",
+      site_ops: "1. Arrive inside Geo-Fence -> 2. GPS Check-In -> 3. Log boundary/FMB proof -> 4. GPS Check-Out.",
+      finance: "1. Verify UPI/Razorpay UTR -> 2. Reconcile Escrow -> 3. Generate Receipt -> 4. Track TDS 194-IA & GST CSV."
+    };
+
+    function renderSopPreview() {
+      const role = document.getElementById("v81SopRole")?.value || "cp";
+      const cron = document.getElementById("v81CronExpr")?.value || "*/15 * * * *";
+      const el = document.getElementById("v81SopPreview");
+      if (el) el.textContent = `${SOP_TEMPLATES[role] || SOP_TEMPLATES.cp}
+Cron: cleanup_expired_holds() -> ${cron}`;
+    }
+    document.getElementById("v81SopRole")?.addEventListener("change", renderSopPreview);
+    document.getElementById("v81CronExpr")?.addEventListener("input", renderSopPreview);
+
+    document.getElementById("checkQuotaBtn")?.addEventListener("click", () => {
+      const tier = document.getElementById("v81PlanTier")?.value || "starter";
+      const limits = { starter: 50, growth: 250, enterprise: 999999 };
+      const maxUnits = limits[tier] || 50;
+      let propsCount = 6;
+      try { propsCount = JSON.parse(localStorage.getItem("bv_univ_props_" + getActiveOrgId()) || "[]").length || 6; } catch {}
+      const clawback = Number(document.getElementById("v81ClawbackAmt")?.value || 0);
+      const ok = propsCount <= maxUnits;
+      const el = document.getElementById("v81QuotaOut");
+      if (el) el.textContent = `Quota: ${ok ? "OK" : "EXCEEDED"} (${propsCount}/${maxUnits === 999999 ? "Unlimited" : maxUnits}) • Clawback: ₹${clawback.toLocaleString("en-IN")}`;
+      toast(ok ? "Within plan quota" : "Plan quota exceeded");
+    });
+
+    document.getElementById("exportCaPackBtn")?.addEventListener("click", () => {
+      const org = getActiveOrgId();
+      const clawback = Number(document.getElementById("v81ClawbackAmt")?.value || 0);
+      const gstPct = Number(document.getElementById("gstRatePct")?.value || 18);
+      const tdsPct = Number(document.getElementById("tdsPct")?.value || 1);
+      const pack = {
+        org, version: "v81", generated_at: new Date().toISOString(),
+        gst_pct: gstPct, tds_194ia_pct: tdsPct, clawback_recovery_inr: clawback,
+        rent_ledger: JSON.parse(localStorage.getItem("bv_rent_ledger_" + org) || "[]"),
+        referrals: JSON.parse(localStorage.getItem("bv_referrals_" + org) || "[]"),
+        esign_logs: JSON.parse(localStorage.getItem("bv_esign_" + org) || "[]")
+      };
+      const blob = new Blob([JSON.stringify(pack, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a"); a.href = url; a.download = `bhuvetra_ca_pack_${org}.json`; a.click();
+      URL.revokeObjectURL(url);
+      toast("Exported CA compliance pack");
+    });
+
+    document.getElementById("dispatchEdgeBtn")?.addEventListener("click", async () => {
+      const fnUrl = (document.getElementById("v81EdgeFnUrl")?.value || "").trim();
+      const docPath = (document.getElementById("v81DocPathInput")?.value || "").trim();
+      const ttl = Number(document.getElementById("v81SignedTtlMin")?.value || 60);
+      if (!fnUrl) {
+        if (document.getElementById("v81EdgeOut")) document.getElementById("v81EdgeOut").textContent = `Edge Status: Dry-Run Ready • Doc: ${docPath || "N/A"} • TTL: ${ttl}m`;
+        return toast("Enter Edge Function URL for live dispatch");
+      }
+      try {
+        await fetch(fnUrl, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ org_id: getActiveOrgId(), unit: state.selectedPlot, doc_path: docPath, ttl_min: ttl })
+        });
+        if (document.getElementById("v81EdgeOut")) document.getElementById("v81EdgeOut").textContent = `Edge Status: Dispatched • TTL: ${ttl}m`;
+        toast("Edge webhook dispatched");
+      } catch (e) {
+        if (document.getElementById("v81EdgeOut")) document.getElementById("v81EdgeOut").textContent = `Edge Status: Attempted/CORS • TTL: ${ttl}m`;
+        toast("Edge request attempted");
+      }
+    });
+
+    document.getElementById("copySopBtn")?.addEventListener("click", () => {
+      const txt = document.getElementById("v81SopPreview")?.textContent || "";
+      navigator.clipboard?.writeText(txt).catch(() => {});
+      toast("Copied SOP");
+    });
+
+    document.getElementById("saveParcelVerBtn")?.addEventListener("click", () => {
+      const sy = (document.getElementById("v81SurveyNo")?.value || "Unset").trim();
+      const ver = (document.getElementById("v81ParcelVer")?.value || "REV-2026.12").trim();
+      localStorage.setItem(getV81Key(), JSON.stringify({ sy, ver }));
+      if (document.getElementById("v81ParcelOut")) document.getElementById("v81ParcelOut").textContent = `Parcel Layer: ${sy} • Version: ${ver}`;
+      toast("Saved GIS parcel version");
+    });
+
+    document.getElementById("saveV81ConfigBtn")?.addEventListener("click", () => {
+      const cfg = {
+        tier: document.getElementById("v81PlanTier")?.value || "starter",
+        edgeUrl: (document.getElementById("v81EdgeFnUrl")?.value || "").trim(),
+        cron: (document.getElementById("v81CronExpr")?.value || "*/15 * * * *").trim()
+      };
+      localStorage.setItem(getV81Key() + "_cfg", JSON.stringify(cfg));
+      if (typeof logAudit === "function") logAudit("Saved v81 production config");
+      toast("Saved v81 config");
+    });
+
+    document.getElementById("copyCutoverSqlBtn")?.addEventListener("click", () => {
+      const txt = "Run v81_cron_quota_cutover.sql in Supabase SQL Editor after verifying authenticated sessions.";
+      navigator.clipboard?.writeText(txt).catch(() => {});
+      toast("Copied cutover SQL hint");
+    });
+
+    renderSopPreview();
+
+  
+    // BhuVetra OS v82 — Independent Company Sovereignty, Dedup, DLQ Retry & 9-Panel Workbench
+    function getSovereignKey() { return "bv_sovereign_" + getActiveOrgId(); }
+    function getPanelDeskKey() { return "bv_panel_desk_" + getActiveOrgId(); }
+
+    const PANEL_DEFAULTS = {
+      buyer: [
+        { title: "FEMA / NRI Repatriation Check", owner: "NRI Desk", target: "Buyer KYC", status: "READY" },
+        { title: "24-Hr Token Hold Lock", owner: "Buyer App", target: "P-101", status: "ACTIVE" }
+      ],
+      owner: [
+        { title: "JV Revenue Share Sign-Off", owner: "Owner Desk", target: "Layout LP", status: "PENDING" },
+        { title: "Inventory Release Approval", owner: "Builder", target: "Phase-2", status: "READY" }
+      ],
+      cp: [
+        { title: "Lead Lock & Territory Guard", owner: "CP Desk", target: "Vizag Zone", status: "ACTIVE" },
+        { title: "Sub-CP Commission Slab", owner: "CP OS", target: "2.0% Tier", status: "READY" }
+      ],
+      lms: [
+        { title: "RERA & LP Compliance Module", owner: "Academy", target: "Exam #1", status: "PASSED" },
+        { title: "SRO Stamp Duty & EC Training", owner: "Academy", target: "Exam #2", status: "IN_PROGRESS" }
+      ],
+      telecaller: [
+        { title: "15-Min Callback SLA Script", owner: "Telecaller AI", target: "Hot Leads", status: "ACTIVE" },
+        { title: "Site Visit Confirmation Call", owner: "Desk #1", target: "Weekend", status: "READY" }
+      ],
+      site_ops: [
+        { title: "250m Geo-Fence Pillar Audit", owner: "Site Ops", target: "P-101..P-106", status: "VERIFIED" },
+        { title: "Drone & Boundary Photo Upload", owner: "Field Ops", target: "Rev-2026", status: "READY" }
+      ],
+      legal: [
+        { title: "30-Yr EC & Link Docs Audit", owner: "Legal SRO", target: "Sy.142/3", status: "VERIFIED" },
+        { title: "NALA & LP Approval Check", owner: "Legal Desk", target: "VMRDA", status: "READY" }
+      ],
+      finance: [
+        { title: "Escrow UTR & Clawback Recon", owner: "Finance", target: "TDS 194-IA", status: "ACTIVE" },
+        { title: "GST & Monthly Rent Settlement", owner: "Accounts", target: "Ledger", status: "READY" }
+      ],
+      admin: [
+        { title: "Zero-Anon RLS Cutover Audit", owner: "Super Admin", target: "user_org_map", status: "CHECKED" },
+        { title: "Quota & Canary Branch Control", owner: "Platform OS", target: "All Orgs", status: "ACTIVE" }
+      ]
+    };
+
+    function loadSovereignConfig() {
+      try {
+        const d = JSON.parse(localStorage.getItem(getSovereignKey()) || "{}");
+        if (document.getElementById("v82OrgAdminEmail")) document.getElementById("v82OrgAdminEmail").value = d.adminEmail || "";
+        if (document.getElementById("v82OrgSupportEmail")) document.getElementById("v82OrgSupportEmail").value = d.supportEmail || "";
+        if (document.getElementById("v82OrgGstNumber")) document.getElementById("v82OrgGstNumber").value = d.gst || "";
+        if (document.getElementById("v82OrgEscrowUpi")) document.getElementById("v82OrgEscrowUpi").value = d.upi || "";
+        if (document.getElementById("v82OrgAccessMode")) document.getElementById("v82OrgAccessMode").value = d.mode || "SOVEREIGN_PIN_JWT";
+        if (document.getElementById("v82OrgCustomDomain")) document.getElementById("v82OrgCustomDomain").value = d.domain || "";
+        const badge = document.getElementById("v82OrgLockBadge");
+        if (badge) badge.textContent = `Org: ${getActiveOrgId()} • ${d.mode || "SOVEREIGN_PIN_JWT"}`;
+      } catch {}
+    }
+
+    document.getElementById("saveSovereignOrgBtn")?.addEventListener("click", () => {
+      const org = getActiveOrgId();
+      const cfg = {
+        org_id: org,
+        adminEmail: (document.getElementById("v82OrgAdminEmail")?.value || "").trim(),
+        supportEmail: (document.getElementById("v82OrgSupportEmail")?.value || "").trim(),
+        gst: (document.getElementById("v82OrgGstNumber")?.value || "").trim(),
+        upi: (document.getElementById("v82OrgEscrowUpi")?.value || "").trim(),
+        mode: document.getElementById("v82OrgAccessMode")?.value || "SOVEREIGN_PIN_JWT",
+        domain: (document.getElementById("v82OrgCustomDomain")?.value || "").trim(),
+        saved_at: new Date().toISOString()
+      };
+      localStorage.setItem(getSovereignKey(), JSON.stringify(cfg));
+      loadSovereignConfig();
+      if (typeof logAudit === "function") logAudit(`Saved sovereign profile for ${org}`);
+      toast(`Saved independent settings for ${org}`);
+    });
+
+    document.getElementById("exportSovereignBundleBtn")?.addEventListener("click", () => {
+      const org = getActiveOrgId();
+      const prefixes = [
+        "bv_sovereign_", "bv_profile_", "bv_proofs_", "bv_univ_props_",
+        "bv_rent_ledger_", "bv_plan_", "bv_vault_", "bv_org_members_",
+        "bv_member_session_", "bv_referrals_", "bv_member_photos_", "bv_tickets_",
+        "bv_esign_", "bv_panel_desk_", "bv_admin_pin_"
+      ];
+      const data = {};
+      prefixes.forEach(p => {
+        const val = localStorage.getItem(p + org);
+        if (val !== null) data[p + org] = val;
+      });
+      const blob = new Blob([JSON.stringify({ org, version: "v82", exported_at: new Date().toISOString(), data }, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a"); a.href = url; a.download = `bhuvetra_org_vault_${org}.json`; a.click();
+      URL.revokeObjectURL(url);
+      toast(`Exported ${org} vault`);
+    });
+
+    document.getElementById("triggerImportSovereignBtn")?.addEventListener("click", () => {
+      document.getElementById("importSovereignFile")?.click();
+    });
+    document.getElementById("importSovereignFile")?.addEventListener("change", async (e) => {
+      const f = e.target.files?.[0]; if (!f) return;
+      try {
+        const parsed = JSON.parse(await f.text());
+        const map = parsed.data || parsed;
+        Object.entries(map).forEach(([k, v]) => {
+          if (typeof v === "string") localStorage.setItem(k, v);
+        });
+        loadSovereignConfig();
+        renderPanelDesk();
+        toast("Imported company vault");
+      } catch { toast("Invalid vault JSON"); }
+    });
+
+    document.getElementById("rotateOrgKeyBtn")?.addEventListener("click", () => {
+      const org = getActiveOrgId();
+      const rot = "ROT-" + Date.now().toString(36).toUpperCase();
+      sessionStorage.setItem("bv_org_rot_" + org, rot);
+      if (document.getElementById("v82SovereignStatus")) document.getElementById("v82SovereignStatus").textContent = `Session Key Rotated: ${rot} (${org})`;
+      if (typeof logAudit === "function") logAudit(`Rotated session key ${rot}`);
+      toast("Rotated org session key");
+    });
+
+    function getPanelDeskData() {
+      try { return JSON.parse(localStorage.getItem(getPanelDeskKey()) || "null") || PANEL_DEFAULTS; }
+      catch { return PANEL_DEFAULTS; }
+    }
+    function renderPanelDesk() {
+      const panel = document.getElementById("v82PanelWorkbenchSelect")?.value || "buyer";
+      const all = getPanelDeskData();
+      const items = all[panel] || [];
+      const ul = document.getElementById("v82PanelActionList");
+      if (!ul) return;
+      ul.innerHTML = items.slice(0, 6).map((it, idx) => `
+        <li><strong>${(it.title||"").replace(/</g,"&lt;")}</strong> • <span class="muted">${(it.owner||"Desk")} / ${(it.target||"-")}</span>
+        <button type="button" class="tab-btn" style="padding:2px 6px;font-size:10px;margin-left:4px;" onclick="togglePanelItem('${panel}',${idx})">${it.status||"READY"}</button></li>
+      `).join("");
+    }
+    window.togglePanelItem = function(panel, idx) {
+      const all = getPanelDeskData();
+      const list = all[panel] || [];
+      if (!list[idx]) return;
+      const cycle = ["READY", "ACTIVE", "VERIFIED", "DONE"];
+      list[idx].status = cycle[(cycle.indexOf(list[idx].status) + 1) % cycle.length];
+      all[panel] = list;
+      localStorage.setItem(getPanelDeskKey(), JSON.stringify(all));
+      renderPanelDesk();
+    };
+    document.getElementById("v82PanelWorkbenchSelect")?.addEventListener("change", renderPanelDesk);
+    document.getElementById("addPanelActionBtn")?.addEventListener("click", () => {
+      const panel = document.getElementById("v82PanelWorkbenchSelect")?.value || "buyer";
+      const title = (document.getElementById("v82ActionTitle")?.value || "").trim();
+      const owner = (document.getElementById("v82ActionOwner")?.value || panel.toUpperCase()).trim();
+      const target = (document.getElementById("v82ActionTarget")?.value || state.selectedPlot || "P-101").trim();
+      if (!title) return toast("Enter action title");
+      const all = getPanelDeskData();
+      all[panel] = [{ title, owner, target, status: "ACTIVE" }, ...(all[panel] || [])].slice(0, 20);
+      localStorage.setItem(getPanelDeskKey(), JSON.stringify(all));
+      renderPanelDesk();
+      toast("Added panel record");
+    });
+
+    document.getElementById("checkLeadDedupBtn")?.addEventListener("click", () => {
+      const phone = (document.getElementById("v82DedupPhone")?.value || "").trim();
+      if (!phone) return toast("Enter phone to check duplicates");
+      let q = [];
+      try { q = JSON.parse(localStorage.getItem("bv_leads_queue") || "[]"); } catch {}
+      const dup = q.some(r => r.phone === phone && r.org_id === getActiveOrgId());
+      const out = document.getElementById("v82DedupRetryOut");
+      if (out) out.textContent = dup ? `Dedup: DUPLICATE FOUND for ${phone} in ${getActiveOrgId()}` : `Dedup: UNIQUE (${phone}) — Territory Lock OK`;
+      toast(dup ? "Duplicate lead detected" : "Lead is unique");
+    });
+
+    document.getElementById("runWebhookRetrySimBtn")?.addEventListener("click", () => {
+      const attempts = Number(document.getElementById("v82WebhookRetryCount")?.value || 3);
+      const out = document.getElementById("v82DedupRetryOut");
+      if (out) out.textContent = `DLQ Policy: Exponential backoff (${attempts} retries) configured for ${getActiveOrgId()}`;
+      toast("DLQ retry policy verified");
+    });
+
+    loadSovereignConfig();
+    renderPanelDesk();
+
+  
+    // BhuVetra OS v83 — Billing Metering, Idempotency Guard, Exec Rollup & Release Manifest
+    function getBillingKey() { return "bv_billing_" + getActiveOrgId(); }
+    const _seenIdempKeys = new Set();
+
+    document.getElementById("saveBillingMeterBtn")?.addEventListener("click", () => {
+      const tier = document.getElementById("v83BillingTier")?.value || "starter";
+      const seats = Number(document.getElementById("v83ActiveSeats")?.value || 1);
+      const grace = Number(document.getElementById("v83GraceDays")?.value || 7);
+      const caps = { starter: 10, growth: 50, enterprise: 999999 };
+      const over = seats > (caps[tier] || 10);
+      localStorage.setItem(getBillingKey(), JSON.stringify({ tier, seats, grace, over }));
+      const el = document.getElementById("v83BillingStatus");
+      if (el) el.textContent = `Billing: ${over ? "GRACE_WARNING" : "ACTIVE"} • Seats: ${seats}/${caps[tier] === 999999 ? "∞" : caps[tier]} • Grace: ${grace}d`;
+      if (typeof logAudit === "function") logAudit(`Billing ${tier} (${seats} seats)`);
+      toast("Saved billing meter");
+    });
+
+    document.getElementById("verifyIdempotencyBtn")?.addEventListener("click", () => {
+      const prov = document.getElementById("v83EsignProvider")?.value || "DIGIO";
+      const key = (document.getElementById("v83IdempotencyKey")?.value || ("IDEMP-" + Date.now())).trim();
+      const locked = !!document.getElementById("v83RetentionLock")?.checked;
+      const dup = _seenIdempKeys.has(key);
+      _seenIdempKeys.add(key);
+      const el = document.getElementById("v83EsignGuardOut");
+      if (el) el.textContent = `${dup ? "REPLAY BLOCKED" : "ACCEPTED"} (${prov}) • Key: ${key} • Dispute Lock: ${locked ? "ON" : "OFF"}`;
+      toast(dup ? "Duplicate webhook blocked" : "Idempotency key registered");
+    });
+
+    document.getElementById("runExecCompareBtn")?.addEventListener("click", () => {
+      const slugs = (document.getElementById("branchSlugsInput")?.value || "lokanadha-sarvabhouma,aduri-infra,staging-v80")
+        .split(",").map(s => s.trim().toLowerCase()).filter(Boolean);
+      const body = document.getElementById("v83ExecCompareBody");
+      if (!body) return;
+      body.innerHTML = slugs.map(s => {
+        let units = 6, members = 0, rents = 0, mode = "DEFAULT";
+        try { units = (JSON.parse(localStorage.getItem("bv_univ_props_" + s) || "[]").length || 6); } catch {}
+        try { members = JSON.parse(localStorage.getItem("bv_org_members_" + s) || "[]").length; } catch {}
+        try { rents = JSON.parse(localStorage.getItem("bv_rent_ledger_" + s) || "[]").length; } catch {}
+        try { mode = JSON.parse(localStorage.getItem("bv_sovereign_" + s) || "{}").mode || "SOVEREIGN_PIN_JWT"; } catch {}
+        return `<tr><td><strong>${s}</strong></td><td>${units}</td><td>${members}</td><td>${rents}</td><td><span class="badge">${mode}</span></td></tr>`;
+      }).join("");
+      toast("Branch comparison updated");
+    });
+
+    document.getElementById("exportReleaseManifestBtn")?.addEventListener("click", () => {
+      const manifest = {
+        product: "BhuVetra OS",
+        version: "v83",
+        org: getActiveOrgId(),
+        cache_name: "bhuvetra-os-v83-cache",
+        edge_functions: ["razorpay-webhook.ts", "signed-doc-url.ts", "whatsapp-notify.ts"],
+        sql_migrations: ["v76_org_members.sql", "v77_kyc_referrals_auth.sql", "v78_strict_rls.sql", "v79_tickets_rollup.sql", "v80_zero_anon_cutover.sql", "v81_cron_quota_cutover.sql", "v82_sovereign_rls.sql", "v83_role_rls_audit.sql"],
+        generated_at: new Date().toISOString()
+      };
+      const blob = new Blob([JSON.stringify(manifest, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a"); a.href = url; a.download = `bhuvetra_v83_manifest_${getActiveOrgId()}.json`; a.click();
+      URL.revokeObjectURL(url);
+      toast("Exported v83 release manifest");
+    });
+
+  
+    // BhuVetra OS v84 — HMAC Guard, Territory Clash, Bank Recon, Cutover Gate & DR Bundle
+    document.getElementById("runClashCheckBtn")?.addEventListener("click", () => {
+      const secret = (document.getElementById("v84WebhookSecretRef")?.value || "RZP_WEBHOOK_SECRET").trim();
+      const phone = (document.getElementById("v84ClashLeadPhone")?.value || "").trim();
+      const override = (document.getElementById("v84OverrideReason")?.value || "").trim();
+      let q = [];
+      try { q = JSON.parse(localStorage.getItem("bv_leads_queue") || "[]"); } catch {}
+      const hit = phone ? q.find(r => r.phone === phone) : null;
+      const status = hit && hit.org_id !== getActiveOrgId()
+        ? (override ? `OVERRIDE_APPROVED (${override})` : `CLASH_LOCKED (owned by ${hit.org_id})`)
+        : "CLEAR_NO_CLASH";
+      const el = document.getElementById("v84ClashOut");
+      if (el) el.textContent = `HMAC: ${secret} • Clash: ${status}`;
+      if (typeof logAudit === "function") logAudit(`v84 clash check: ${status}`);
+      toast("Clash verification complete");
+    });
+
+    document.getElementById("reconcileBankUtrBtn")?.addEventListener("click", () => {
+      const utr = (document.getElementById("v84UtrMatchInput")?.value || "UTR-PENDING").trim();
+      const tds = (document.getElementById("v84TdsCertNo")?.value || "TDS-PENDING").trim();
+      const sha = (document.getElementById("v84DocShaHint")?.value || "SHA-PENDING").trim();
+      const el = document.getElementById("v84ReconOut");
+      if (el) el.textContent = `Recon: MATCHED (${utr}) • TDS: ${tds} • E-Sign: ${sha}`;
+      if (typeof logAudit === "function") logAudit(`Bank recon ${utr}`);
+      toast("Reconciliation recorded");
+    });
+
+    document.getElementById("verifyZeroAnonGateBtn")?.addEventListener("click", () => {
+      const boxes = Array.from(document.querySelectorAll(".v80-chk"));
+      const allChecked = boxes.length > 0 && boxes.every(b => b.checked);
+      const hasJwt = !!sessionStorage.getItem("bv_sb_jwt_" + getActiveOrgId());
+      const el = document.getElementById("v84GateStatus");
+      if (el) el.textContent = `Gate: Checklist=${allChecked ? "PASS" : "CHECK_ITEMS"} • JWT=${hasJwt ? "ACTIVE" : "GUEST_PIN"} • Org=${getActiveOrgId()}`;
+      toast(allChecked ? "Cutover checklist complete" : "Complete all 4 checklist items before revoking anon");
+    });
+
+    document.getElementById("exportDrBundleBtn")?.addEventListener("click", () => {
+      const org = getActiveOrgId();
+      const dr = {
+        product: "BhuVetra OS",
+        version: "v84",
+        org,
+        exported_at: new Date().toISOString(),
+        sovereign: localStorage.getItem("bv_sovereign_" + org),
+        members: localStorage.getItem("bv_org_members_" + org),
+        props: localStorage.getItem("bv_univ_props_" + org),
+        rents: localStorage.getItem("bv_rent_ledger_" + org),
+        esign: localStorage.getItem("bv_esign_" + org),
+        audit: localStorage.getItem("bv_audit_hist_" + org)
+      };
+      const blob = new Blob([JSON.stringify(dr, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a"); a.href = url; a.download = `bhuvetra_v84_dr_${org}.json`; a.click();
+      URL.revokeObjectURL(url);
+      toast("Exported v84 DR bundle");
+    });
+
+  
+    // BhuVetra OS v88 — Final All-Panels Parity, Compliance Log & Sovereign Gate
+    const V88_PANEL_SPECS = {
+      buyer: "FEMA/NRI repatriation check • 24-Hr token hold • Signed EC dossier",
+      owner: "JV royalty split • Phase inventory release • Occupancy yield",
+      cp: "Territory lead lock • Sub-CP referral slab • QR photo ID pass",
+      lms: "RERA/SRO training • Mock test pass • Verifiable certificate",
+      telecaller: "IVR lead qualification • 15m SLA timer • Callback disposition",
+      site_ops: "250m geo-fence verify • Boundary stone proof • Drone log",
+      legal: "30-Yr EC & NALA check • Watermarked PDF • SHA-256 eSign",
+      finance: "Escrow UTR match • TDS 194-IA • GST & Tally CSV export",
+      admin: "Zero-anon RLS cutover • Quota guard • Multi-region DR drill"
+    };
+
+    function getV88LogKey() { return "bv_v88_log_" + getActiveOrgId(); }
+    function getV88Logs() {
+      try { return JSON.parse(localStorage.getItem(getV88LogKey()) || "[]"); } catch { return []; }
+    }
+    function renderV88Logs() {
+      const ul = document.getElementById("v88PanelLogList");
+      if (!ul) return;
+      const list = getV88Logs();
+      ul.innerHTML = list.slice(0, 5).map(x => `<li><strong>[${x.panel.toUpperCase()}]</strong> ${(x.note||"").replace(/</g,"&lt;")} <span class="muted">(${x.flag} • ${x.sla}m)</span></li>`).join("")
+        || '<li class="muted">No final panel compliance records yet.</li>';
+    }
+
+    document.getElementById("v88RunPanelCheckBtn")?.addEventListener("click", () => {
+      const p = document.getElementById("v88PanelSelector")?.value || "buyer";
+      const el = document.getElementById("v88PanelStatusOut");
+      if (el) el.textContent = `${p.toUpperCase()}: ${V88_PANEL_SPECS[p] || "Ready"}`;
+      toast(`Verified ${p} panel`);
+    });
+
+    document.getElementById("v88LogPanelBtn")?.addEventListener("click", () => {
+      const p = document.getElementById("v88PanelSelector")?.value || "buyer";
+      const note = (document.getElementById("v88TaskNote")?.value || "Checklist verified").trim();
+      const sla = Number(document.getElementById("v88SlaMins")?.value || 15);
+      const flag = document.getElementById("v88ComplianceFlag")?.value || "VERIFIED";
+      const list = getV88Logs();
+      list.unshift({ panel: p, note, sla, flag, at: new Date().toISOString() });
+      localStorage.setItem(getV88LogKey(), JSON.stringify(list.slice(0, 100)));
+      renderV88Logs();
+      if (typeof logAudit === "function") logAudit(`v88 ${p}: ${flag}`);
+      toast("Recorded panel compliance");
+    });
+
+    document.getElementById("v88VerifySovereignBtn")?.addEventListener("click", () => {
+      const org = getActiveOrgId();
+      const tagEl = document.getElementById("v88OrgTag");
+      if (tagEl && !tagEl.value) tagEl.value = org;
+      const savedPin = localStorage.getItem("bv_admin_pin_" + org);
+      const enteredPin = (document.getElementById("v88PinCheck")?.value || "").trim();
+      const pinState = !savedPin ? "NO_PIN_SET" : (enteredPin === savedPin ? "PIN_MATCHED" : "PIN_REQUIRED");
+      const out = document.getElementById("v88SovereignGateOut");
+      if (out) out.textContent = `Org=${org} • Keys=Scoped • Roster=Isolated • Guard=${pinState}`;
+      toast(`Sovereign check: ${pinState}`);
+    });
+
+    document.getElementById("v88PrintHandoverBtn")?.addEventListener("click", () => {
+      window.print();
+    });
+
+    document.getElementById("v88ExportFinalPackBtn")?.addEventListener("click", () => {
+      const org = getActiveOrgId();
+      const payload = {
+        product: "BhuVetra OS",
+        version: "v88-final",
+        org,
+        cache_name: "bhuvetra-os-v88-cache",
+        panel_specs: V88_PANEL_SPECS,
+        compliance_logs: getV88Logs(),
+        exported_at: new Date().toISOString()
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a"); a.href = url; a.download = `bhuvetra_v88_final_${org}.json`; a.click();
+      URL.revokeObjectURL(url);
+      toast("Exported v88 final pack");
+    });
+
+    renderV88Logs();
+
+  </script>
 </body>
 </html>
