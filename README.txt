@@ -1,7 +1,7 @@
-BhuVetra OS v91 — Final Launch-Ready Package
+BhuVetra OS v94 — Clean Audited Launch Package
 ==============================================
-1. Single static Launch Bar (bvLaunchBarV91) — all duplicate bars removed
-2. Merged single <style> block & mobile-first layout
-3. Non-overlapping org_plots actions row + dedicated sync notice
-4. Network-first Service Worker (bhuvetra-os-v91-cache) with auto old-cache cleanup
-5. Clean Telugu labels on core card headers
+1. Deduplicated getShareOrgUrl, renderDossierPreview, and calcEmi
+2. Automatic Supabase JWT Bearer injection for Zero-Anon RLS workspaces
+3. Single v94 Launch Bar & updated Network-First Service Worker (bhuvetra-os-v94-cache)
+4. Multi-tenant support for lokanadha-sarvabhouma and aduri-infra
+5. Edge Functions templates for Razorpay webhook, E-Sign, WhatsApp & Signed URLs

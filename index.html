@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BhuVetra OS v93 — Complete Audited Launch Suite</title>
+  <title>BhuVetra OS v94 — Clean Audited Launch Suite</title>
   <link rel="icon" type="image/svg+xml" href="./assets/logo_icon.svg" />
 <style>
 
@@ -167,7 +167,7 @@
   </header>
 
   <main>
-    <section class="card bv-launch-bar" id="bvLaunchBarV91">
+    <section class="card bv-launch-bar" id="bvLaunchBarV94">
       <div class="muted"><strong style="color:var(--brand-dark);">v91 Launch:</strong> <span id="bvOrgSlugLbl">lokanadha-sarvabhouma</span> • <span id="bvSuiteModeLblV91">Full Suite</span></div>
       <div style="display:flex;gap:6px;flex-wrap:wrap;">
         <button type="button" id="bvCompactBtnV91">Compact View</button>
@@ -1510,7 +1510,7 @@
   <footer>
     <div class="hdr-group">
       <img class="hero-emblem" style="width:34px;height:34px;" data-bv-img="shield" src="./assets/logo_shield.svg" alt="Shield Emblem" />
-      <strong>BhuVetra OS v93</strong>
+      <strong>BhuVetra OS v94</strong>
       <span class="pill">Powered by Lokanadh Digital Services</span>
     </div>
     <div class="muted" style="color:#cbd5e1;">28 States + 8 UTs = 36 LGD Units • 23 Indian Languages</div>
@@ -2020,40 +2020,9 @@
 
     applyOrgBranding(); applyLang(); renderRoles(); populateStates(); syncAllLgd(); renderPlots(); calcCost(); renderDD(); loadOrgProfileAndProofs();
 
-    function getShareOrgUrl() {
-      const u = new URL(window.location.href);
-      u.searchParams.set("org", getActiveOrgId());
-      if (state.selectedPlot) u.searchParams.set("plot", state.selectedPlot);
-      return u.toString();
-    }
+    
 
-    function renderDossierPreview() {
-      const org = getActiveOrgId();
-      const company = document.getElementById("orgBrandName")?.value || document.getElementById("orgTitle")?.textContent || org;
-      const zone = document.getElementById("activeZoneText")?.textContent || "";
-      const cost = document.getElementById("costOutput")?.textContent || "";
-      const trust = document.getElementById("trustScoreBadge")?.textContent || "";
-      const exp = state.holds[state.selectedPlot];
-      let holdStatus = "Available";
-      if (exp && exp > Date.now()) {
-        const remHrs = Math.max(0, Math.ceil((exp - Date.now()) / 3600000));
-        holdStatus = `HOLD ACTIVE (~${remHrs}h left)`;
-      }
-      const shareUrl = getShareOrgUrl();
-      const box = document.getElementById("dossierSummaryText");
-      if (box) {
-        box.innerHTML = `
-          <div><strong>${company.replace(/</g,"&lt;")}</strong> • <span class="badge">${state.selectedPlot}</span> <span class="badge">${holdStatus}</span></div>
-          <div class="muted" style="margin-top:4px;">${zone.replace(/</g,"&lt;")}</div>
-          <div style="margin-top:4px;">Est. Cost: <strong>${cost}</strong> • ${trust.replace(/</g,"&lt;")}</div>
-          <div class="muted" style="margin-top:4px; word-break:break-all;">Verify Link: ${shareUrl.replace(/</g,"&lt;")}</div>
-        `;
-      }
-      const qr = document.getElementById("dossierQrImg");
-      if (qr) {
-        qr.src = "https://api.qrserver.com/v1/create-qr-code/?size=140x140&data=" + encodeURIComponent(shareUrl);
-      }
-    }
+    
 
     document.getElementById("printDossierBtn")?.addEventListener("click", () => {
       renderDossierPreview();
@@ -2177,20 +2146,7 @@
       window.location.href = u.toString();
     });
 
-    function calcEmi() {
-      const costTxt = (document.getElementById("costOutput")?.textContent || "0").replace(/[^0-9]/g, "");
-      const total = Number(costTxt || 0);
-      const downPct = Math.min(95, Math.max(0, Number(document.getElementById("emiDownPct")?.value || 30)));
-      const years = Math.max(1, Number(document.getElementById("emiYears")?.value || 5));
-      const roi = Math.max(0, Number(document.getElementById("emiRate")?.value || 9.5));
-      const downAmt = Math.round(total * (downPct / 100));
-      const principal = Math.max(0, total - downAmt);
-      const n = years * 12;
-      const r = roi / 1200;
-      const emi = r === 0 ? Math.round(principal / n) : Math.round((principal * r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1));
-      const el = document.getElementById("emiOutput");
-      if (el) el.textContent = `Monthly EMI: ₹${emi.toLocaleString("en-IN")} • Down Payment: ₹${downAmt.toLocaleString("en-IN")}`;
-    }
+    
     document.getElementById("calcEmiBtn")?.addEventListener("click", calcEmi);
     ["emiDownPct", "emiYears", "emiRate"].forEach(id => document.getElementById(id)?.addEventListener("input", calcEmi));
 
@@ -4522,6 +4478,45 @@ Cron: cleanup_expired_holds() -> ${cron}`;
         const msg = ev?.reason?.message || "Network/Auth notice";
         if (typeof toast === "function") toast(msg.slice(0, 70));
       });
+    })();
+
+  
+    // BhuVetra OS v94 — JWT Bearer Injection & Org-Scoped Export Metadata
+    (function enableJwtBearerAndV94Cleanups() {
+      const origSbRest = window.sbRest;
+      if (typeof origSbRest === "function") {
+        window.sbRest = async function(path, method = "GET", body = null, prefer = null) {
+          const cfg = typeof getSbConfig === "function" ? getSbConfig() : null;
+          if (!cfg || !cfg.url || !cfg.key) return { ok: false, offline: true };
+          const org = typeof getActiveOrgId === "function" ? getActiveOrgId() : "lokanadha-sarvabhouma";
+          const jwt = sessionStorage.getItem("bv_sb_jwt_" + org) || "";
+          const cleanKey = cfg.key.trim().replace(/^EyJ/, "eyJ");
+          const headers = { "apikey": cleanKey, "Content-Type": "application/json" };
+          const bearer = jwt || (cleanKey.split(".").length === 3 ? cleanKey : "");
+          if (bearer) headers["Authorization"] = "Bearer " + bearer;
+          if (prefer) headers["Prefer"] = prefer;
+          const res = await fetch(cfg.url + "/rest/v1/" + path, {
+            method,
+            headers,
+            body: body ? JSON.stringify(body) : null
+          });
+          if (!res.ok) {
+            const errTxt = await res.text().catch(() => "");
+            let msg = "Supabase HTTP " + res.status;
+            if (errTxt) {
+              try {
+                const j = JSON.parse(errTxt);
+                msg += " (" + (j.message || j.hint || j.error || errTxt.slice(0, 80)) + ")";
+              } catch {
+                msg += " (" + errTxt.slice(0, 80) + ")";
+              }
+            }
+            throw new Error(msg);
+          }
+          const txt = await res.text();
+          return { ok: true, data: txt ? JSON.parse(txt) : null };
+        };
+      }
     })();
 
   </script>
