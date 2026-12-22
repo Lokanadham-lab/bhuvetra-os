@@ -6369,11 +6369,8 @@ renderPanel = function() {
       ['Offline Storage OK', Boolean(localStorage.getItem('bhuvetra_os_state_v20'))]
     ];
     const okCnt = checks.filter(([, ok]) => ok).length;
-    const summary = checks.map(([k, ok]) => `${ok ? '✅' : '⚠️'} ${k}`).join('
-');
-    alert(`Launch Preflight (${okCnt}/${checks.length} Ready)
-
-${summary}`);
+    const summary = checks.map(([k, ok]) => `${ok ? '✅' : '⚠️'} ${k}`).join('\n');
+    alert(`Launch Preflight (${okCnt}/${checks.length} Ready)\n\n${summary}`);
   };
 
   const _prev = typeof renderPanel === 'function' ? renderPanel : null;
@@ -6468,4 +6465,87 @@ ${summary}`);
       }
     };
   }
+})();
+
+// =====================================================================
+// BhuVetra OS v69 — Blank-Screen Fix, Syntax/Runtime Guard & Safe Boot
+// =====================================================================
+(function bhuvetraV69SafeBootGuard() {
+  function showBootFallback(errMsg) {
+    const navEl = document.getElementById('panelNav');
+    const host = document.getElementById('panelContent');
+    const panels = (typeof PANELS !== 'undefined' && Array.isArray(PANELS)) ? PANELS : [
+      { id: 'buyer', label: '1. Buyer / NRI App' },
+      { id: 'owner', label: '2. Owner / JV' },
+      { id: 'advisor', label: '3. Advisor / CP OS' },
+      { id: 'academy', label: '4. Academy (LMS)' },
+      { id: 'telecaller', label: '5. Telecaller & AI' },
+      { id: 'siteops', label: '6. Site Ops' },
+      { id: 'legal', label: '7. Legal & Registry' },
+      { id: 'builder', label: '8. Builder Admin' },
+      { id: 'superadmin', label: '9. Super Admin OS' }
+    ];
+
+    if (navEl && !navEl.children.length) {
+      navEl.innerHTML = panels.map(p =>
+        `<button type="button" class="panel-btn" onclick="if(window.switchPanel){switchPanel('${p.id}');}else{location.hash='${p.id}';location.reload();}">${p.label}</button>`
+      ).join('');
+    }
+
+    if (host && !host.innerHTML.trim()) {
+      host.innerHTML = `<div class="card" style="border-left:4px solid #DC2626;">
+        <h3>⚠️ Safe Recovery Mode (v69)</h3>
+        <p style="font-size:0.86rem;color:#334155;margin-bottom:8px;">
+          యాప్ పూర్తిగా లోడ్ అవ్వడంలో ఆటంకం కలిగింది. కింది బటన్‌లతో సురక్షితంగా రీలోడ్ చేయండి:
+        </p>
+        ${errMsg ? `<div class="result-box" style="border-left-color:#DC2626;margin-bottom:10px;"><code>${String(errMsg).slice(0, 220)}</code></div>` : ''}
+        <div class="input-row">
+          <button type="button" class="btn btn-primary" onclick="location.reload()">↻ Reload Page</button>
+          <button type="button" class="btn btn-gold" onclick="if(window.bvHardResetLocalSession){bvHardResetLocalSession();}else{localStorage.clear();location.reload();}">🧹 Clear Cache &amp; Reset</button>
+        </div>
+      </div>`;
+    }
+  }
+
+  window.addEventListener('error', (ev) => {
+    const msg = ev?.message || 'Script error';
+    if (msg.includes('CSS.escape')) return;
+    const host = document.getElementById('panelContent');
+    if (!host || !host.innerHTML.trim()) {
+      showBootFallback(msg);
+    }
+  });
+
+  window.addEventListener('unhandledrejection', (ev) => {
+    const host = document.getElementById('panelContent');
+    if (!host || !host.innerHTML.trim()) {
+      showBootFallback(ev?.reason?.message || String(ev?.reason || 'Promise rejection'));
+    }
+  });
+
+  function ensureRendered() {
+    const navEl = document.getElementById('panelNav');
+    const host = document.getElementById('panelContent');
+    const needsNav = navEl && !navEl.children.length;
+    const needsPanel = host && !host.innerHTML.trim();
+    if (!needsNav && !needsPanel) return;
+
+    try {
+      if (typeof renderNav === 'function') renderNav();
+      if (typeof renderPanel === 'function') renderPanel();
+    } catch (e) {
+      showBootFallback(e?.message || String(e));
+    }
+
+    if ((navEl && !navEl.children.length) || (host && !host.innerHTML.trim())) {
+      showBootFallback('Panel render returned empty.');
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => setTimeout(ensureRendered, 120));
+  } else {
+    setTimeout(ensureRendered, 120);
+  }
+  setTimeout(ensureRendered, 900);
 })();
