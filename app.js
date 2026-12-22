@@ -5218,3 +5218,954 @@ renderPanel = function() {
     setTimeout(v61Heal, 100);
   }
 })();
+
+// =====================================================================
+// BhuVetra OS v62 — Complete Real Estate Academy (LMS) Training Curriculum
+// Covers 12 Core Modules across 4 Levels (Beginner -> Field -> Legal -> Mastery)
+// =====================================================================
+(function bhuvetraV62AcademyLms() {
+  const ACADEMY_MODULES = [
+    {
+      id: 'mod_01', level: 1, category: 'Mindset & Foundation',
+      title: '1. Dream vs Goal Setting & Real Estate Career Mindset',
+      duration: '25 mins',
+      topics: [
+        'Dream vs SMART Goal Setting (30/90/365 రోజుల టార్గెట్లు)',
+        'Willpower, Single Focus & Daily Prospecting Discipline',
+        'Time Investment Management (High-value vs Low-value tasks)',
+        'Ethical Wealth Advisory Mindset (కమీషన్ కంటే నమ్మకం ముఖ్యం)'
+      ]
+    },
+    {
+      id: 'mod_02', level: 1, category: 'Real Estate Basics',
+      title: '2. Indian Real Estate Ecosystem & Property Categories',
+      duration: '30 mins',
+      topics: [
+        'Open Plots (HMDA / VMRDA / DTCP / CRDA Layouts)',
+        'Flats / Apartments, Villas & Independent Houses',
+        'Commercial Properties, Retail Shops & Rental Yield',
+        'Agricultural / Farm Lands & Land Measurements (Sq.Ft, Sq.Yd/గజం, Cent, Guntha, Acre)'
+      ]
+    },
+    {
+      id: 'mod_03', level: 1, category: 'Government & LGD',
+      title: '3. LGD Hierarchy, Revenue Records & Verification Portals',
+      duration: '35 mins',
+      topics: [
+        'State → District → Mandal → Revenue Village → GP → Ward',
+        'AP MeeBhoomi (Adangal / Pahani / 1B / FMB Sketch)',
+        'AP & TS IGRS (Encumbrance Certificate & SRO Market Value)',
+        'Survey Number Matching & Boundary Stone Verification'
+      ]
+    },
+    {
+      id: 'mod_04', level: 2, category: 'Legal & Compliance',
+      title: '4. RERA Act, Layout Approvals & NALA Conversion',
+      duration: '40 mins',
+      topics: [
+        'RERA Project & Agent Registration Rules (AP RERA / TS RERA)',
+        'VMRDA / DTCP / HMDA LP Number & Master Plan Check',
+        'NALA (Non-Agricultural Land Assessment) Conversion',
+        'Prohibited Lands (22A / Assigned / FTL / Buffer Zones)'
+      ]
+    },
+    {
+      id: 'mod_05', level: 2, category: 'Legal Due Diligence',
+      title: '5. 30-Year EC, Link Documents & Title Chain Audit',
+      duration: '45 mins',
+      topics: [
+        '13-Yr vs 30-Yr Encumbrance Certificate (EC) reading',
+        'Mother Deed, Sale Deed, Gift Deed & Partition Deed Chain',
+        'Family Heirship / Legal Heir & Joint Owner Consent',
+        'Bank Mortgage / APF Release NOC Verification'
+      ]
+    },
+    {
+      id: 'mod_06', level: 2, category: 'Taxation & Finance',
+      title: '6. Stamp Duty, Registration, GST, TDS & Capital Gains',
+      duration: '35 mins',
+      topics: [
+        'State SRO Stamp Duty & Registration Charges (36 States/UTs)',
+        'GST Rules for Under-Construction vs Open Plots / Ready Homes',
+        'TDS Sec 194-IA (1% on ₹50L+ property) & TDS Sec 194-H (CP Commission)',
+        'Home Loans, LTV, CIBIL Score, EMI & LTCG/STCG Basics'
+      ]
+    },
+    {
+      id: 'mod_07', level: 3, category: 'Sales & Prospecting',
+      title: '7. Lead Generation, Qualification & Buyer Need Analysis',
+      duration: '40 mins',
+      topics: [
+        'Local + Digital Lead Generation (WhatsApp, YouTube, Meta, Referrals)',
+        'Buyer Goal Discovery (Investment vs Self-Use vs Rental Income)',
+        'Budget, Loan Eligibility & Micro-Market Selection',
+        'Lead Locking (45–90 Days) & Duplicate Conflict Guard'
+      ]
+    },
+    {
+      id: 'mod_08', level: 3, category: 'Field Execution',
+      title: '8. Site Visit Excellence, Pitching & Live Video Tours',
+      duration: '35 mins',
+      topics: [
+        'Site Visit Preparation & Physical Check-in (GPS Proof)',
+        'Effective Project Presentation (Approach Road, Infra, Appreciation)',
+        'Conducting Live Video Tours for NRI & Outstation Buyers',
+        'Vastu Facing Demand (East/North/Corner) & Plot Comparison'
+      ]
+    },
+    {
+      id: 'mod_09', level: 3, category: 'Closing & Negotiation',
+      title: '9. Objection Handling, Negotiation & Atomic Hold Closing',
+      duration: '40 mins',
+      topics: [
+        'Handling Common Objections (Price High, Distance, Market Timing)',
+        'Using Cost Sheet & SRO Comparison to Build Trust',
+        '24-Hour Atomic Hold Locking & Verified QR Hold Slip',
+        'Token to Agreement to Registration Follow-up'
+      ]
+    },
+    {
+      id: 'mod_10', level: 4, category: 'NRI & Wealth Desk',
+      title: '10. NRI Real Estate Rules, FEMA, PoA & Escrow Safety',
+      duration: '30 mins',
+      topics: [
+        'NRE / NRO Account Payments & FEMA Compliance',
+        'Apostille / Consularized Power of Attorney (PoA)',
+        'Milestone-Based Escrow Payments & Repatriation Basics',
+        'High-Value Client Management & Repeat Referrals'
+      ]
+    },
+    {
+      id: 'mod_11', level: 4, category: 'Team & Business OS',
+      title: '11. Channel Partner Team Building, Brokerage & Clawback',
+      duration: '30 mins',
+      topics: [
+        'Direct Primary vs Resale vs Rental Brokerage Structures',
+        'Multi-Tier CP Team Management & Daily Target Tracking',
+        'SLA Discipline (10-Min Follow-up Rule) & CRM Hygiene',
+        'Cancellation Refunds & Commission Clawback Ethics'
+      ]
+    },
+    {
+      id: 'mod_12', level: 4, category: 'Digital Tools & AI',
+      title: '12. Using BhuVetra OS, AI Scripts & Digital Branding',
+      duration: '25 mins',
+      topics: [
+        'Using All 9 Role-Isolated Panels & Multi-Tenant Org Isolation',
+        'Printable Property Brochures, QR ID Cards & WhatsApp Templates',
+        'AI Voice-Note Call Summaries & Property Match Engine',
+        'Long-Term Passive Income & Asset Building Mindset'
+      ]
+    }
+  ];
+
+  window.BV_ACADEMY_MODULES = ACADEMY_MODULES;
+
+  if (!state.academyModulesDone || typeof state.academyModulesDone !== 'object') {
+    state.academyModulesDone = {};
+  }
+  if (typeof state.academyLevelFilter !== 'string') state.academyLevelFilter = 'all';
+
+  window.bvToggleAcademyModule = (modId) => {
+    state.academyModulesDone[modId] = !state.academyModulesDone[modId];
+    // Auto-sync the 4 legacy LMS levels based on completion
+    for (let lvl = 1; lvl <= 4; lvl++) {
+      const modsInLvl = ACADEMY_MODULES.filter(m => m.level === lvl);
+      const allDone = modsInLvl.length > 0 && modsInLvl.every(m => Boolean(state.academyModulesDone[m.id]));
+      state.lmsProgress['level' + lvl] = allDone;
+    }
+    saveState(true);
+    renderPanel();
+  };
+
+  window.bvSetAcademyFilter = (lvl) => {
+    state.academyLevelFilter = String(lvl || 'all');
+    saveState(false);
+    renderPanel();
+  };
+
+  window.bvRenderAcademyCurriculumHtml = () => {
+    const doneMap = state.academyModulesDone || {};
+    const total = ACADEMY_MODULES.length;
+    const completed = ACADEMY_MODULES.filter(m => Boolean(doneMap[m.id])).length;
+    const pct = Math.round((completed / total) * 100);
+    const f = state.academyLevelFilter || 'all';
+    const filtered = f === 'all' ? ACADEMY_MODULES : ACADEMY_MODULES.filter(m => String(m.level) === f);
+
+    const pills = [
+      ['all', `All (${total})`],
+      ['1', 'Level 1: Basics & Mindset'],
+      ['2', 'Level 2: Legal & Tax'],
+      ['3', 'Level 3: Sales & Closing'],
+      ['4', 'Level 4: NRI & Mastery']
+    ].map(([k, lbl]) =>
+      `<button type="button" class="btn ${f === k ? 'btn-navy' : 'btn-gold'}" style="padding:5px 10px;font-size:0.78rem;" onclick="bvSetAcademyFilter('${k}')">${lbl}</button>`
+    ).join('');
+
+    const cards = filtered.map(m => {
+      const isDone = Boolean(doneMap[m.id]);
+      return `<div class="card" style="border-left:4px solid ${isDone ? '#0E9F6E' : '#0F2A44'};">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;">
+          <div>
+            <span class="badge badge-navy">Level ${m.level} • ${m.category}</span>
+            <span class="badge badge-gold">⏱ ${m.duration}</span>
+          </div>
+          <span class="badge ${isDone ? 'badge-green' : 'badge-red'}">${isDone ? '✓ Completed' : 'Pending'}</span>
+        </div>
+        <h3 style="margin-top:8px;">${m.title}</h3>
+        <ul style="margin:8px 0 12px 18px;font-size:0.84rem;line-height:1.55;color:#334155;">
+          ${m.topics.map(t => `<li>${t}</li>`).join('')}
+        </ul>
+        <button type="button" class="btn ${isDone ? 'btn-navy' : 'btn-primary'}" style="padding:6px 12px;font-size:0.8rem;" onclick="bvToggleAcademyModule('${m.id}')">
+          ${isDone ? '↩ Mark Pending' : '✓ Mark Completed'}
+        </button>
+      </div>`;
+    }).join('');
+
+    return `<div id="bvV62AcademyCurriculum" style="margin-top:14px;">
+      <div class="card" style="margin-bottom:14px;border-left:4px solid #D4AF37;background:#FFFBEB;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+          <div>
+            <h3 style="margin-bottom:4px;">🎓 BhuVetra Real Estate Academy — Complete 12-Module Syllabus</h3>
+            <small style="color:#475569;">Mindset • RERA/EC/Legal • Taxation • Sales &amp; Closing • NRI Desk • BhuVetra OS Mastery</small>
+          </div>
+          <div style="text-align:right;">
+            <strong style="font-size:1.05rem;color:#0F2A44;">${completed} / ${total} Completed (${pct}%)</strong><br/>
+            <div style="width:180px;height:8px;background:#E2E8F0;border-radius:999px;overflow:hidden;margin-top:4px;">
+              <div style="width:${pct}%;height:100%;background:#0E9F6E;"></div>
+            </div>
+          </div>
+        </div>
+        <div class="input-row" style="margin-top:10px;">${pills}</div>
+      </div>
+      <div class="grid">${cards}</div>
+    </div>`;
+  };
+
+  function ensureAcademyCurriculum() {
+    const host = document.getElementById('panelContent');
+    if (!host) return;
+    const meta = (typeof PANELS !== 'undefined' ? PANELS : []).find(p => p.id === state.currentPanel) || PANELS[0];
+    if (meta.id !== 'academy') return;
+    if (typeof isPanelUnlocked === 'function' && !isPanelUnlocked('academy')) return;
+    if (document.getElementById('bvV62AcademyCurriculum')) return;
+    host.insertAdjacentHTML('beforeend', window.bvRenderAcademyCurriculumHtml());
+  }
+
+  const _prevRender = typeof renderPanel === 'function' ? renderPanel : null;
+  if (_prevRender) {
+    renderPanel = function() {
+      _prevRender();
+      ensureAcademyCurriculum();
+    };
+  }
+  setTimeout(ensureAcademyCurriculum, 120);
+})();
+
+// =====================================================================
+// BhuVetra OS v63 — Zero-to-Master Real Estate Academy (16 Modules +
+// Practice Quizzes + Field Playbooks) & All-Panel Feature Upgrade
+// =====================================================================
+(function bhuvetraV63ZeroToMaster() {
+  const MASTER_MODULES = [
+    {
+      id: 'm01', level: 1, track: 'Foundation & Mindset', duration: '35m',
+      title: '1. Dream vs Goal Setting, Willpower & Zero-to-Hero Mindset',
+      objective: 'Zero experience ఉన్న వ్యక్తి కూడా భయం లేకుండా రియల్ ఎస్టేట్ వృత్తిలో నిలబడేలా స్పష్టత.',
+      lessons: [
+        'Dream vs Goal (SMART targets: 30/90/365 రోజుల ప్లాన్)',
+        'Willpower, Single Focus & Distraction Control',
+        'Time Investment Management (80/20 high-income activities)',
+        'Debt/EMI Relief & Ethical Wealth Advisory Mindset'
+      ],
+      quiz: { q: '200 Sq.Yd అంటే ఎన్ని Sq.Ft.?', opts: ['1,200', '1,800', '2,400'], ans: 1 }
+    },
+    {
+      id: 'm02', level: 1, track: 'Measurements & Geography', duration: '40m',
+      title: '2. Indian Land Measurements & LGD Hierarchy Mastery',
+      objective: 'గజం, సెంటు, గుంట, ఎకరం, హెక్టారు మరియు LGD స్థాయిలపై తప్పులు లేని అవగాహన.',
+      lessons: [
+        '1 Sq.Yd = 9 Sq.Ft • 1 Cent = 435.6 Sq.Ft • 1 Acre = 43,560 Sq.Ft (100 Cents)',
+        '1 Guntha = 1,089 Sq.Ft • 1 Ankanam = 72 Sq.Ft (AP/Rayalaseema)',
+        'LGD Tree: State/UT → District → Mandal → Revenue Village → GP → City/Ward',
+        'Pincode, Survey Number & Boundary Pillar Verification'
+      ],
+      quiz: { q: '1 Acre లో ఎన్ని Cents ఉంటాయి?', opts: ['40', '100', '484'], ans: 1 }
+    },
+    {
+      id: 'm03', level: 1, track: 'Property Asset Classes', duration: '35m',
+      title: '3. Plots, Flats, Villas, Commercial, Farm Lands & Rentals',
+      objective: 'ప్రతి కస్టమర్ అవసరానికి సరైన ఆస్తి రకాన్ని గుర్తించడం.',
+      lessons: [
+        'Open Plots (VMRDA/HMDA/DTCP/APCRDA) vs Gated Community Flats',
+        'Villas & Independent Houses — Maintenance, Amenities & Resale',
+        'Commercial Shops/Showrooms — Lease Lock-in & Yield Calculation',
+        'Farm Lands & Mango/Cashew Orchards — Water, Fencing & Access'
+      ],
+      quiz: { q: 'Commercial ఆస్తులలో ప్రధానంగా చూసే కొలమానం ఏది?', opts: ['Rental Yield & Lock-in', 'Only Paint Color', 'Lift Brand'], ans: 0 }
+    },
+    {
+      id: 'm04', level: 2, track: 'Revenue & Govt Portals', duration: '45m',
+      title: '4. MeeBhoomi, Adangal/1B, Pahani, FMB & IGRS EC',
+      objective: 'ప్రభుత్వ రికార్డులలో టైటిల్ నిజాయితీని స్వయంగా తనిఖీ చేయడం.',
+      lessons: [
+        'AP MeeBhoomi: Adangal, 1B, FMB Sketch & Ownership Match',
+        'TS Revenue/IGRS Records & Market Value Check',
+        '13-Yr vs 30-Yr Encumbrance Certificate (EC) Reading',
+        'Red Flags: 22A Prohibited Lands, Assigned Lands, FTL/Buffer Zones'
+      ],
+      quiz: { q: 'టైటిల్ తనిఖీలో 30-Yr EC ఎందుకు ముఖ్యం?', opts: ['పాత తాకట్టు/లావాదేవీలు తెలుసుకోవడానికి', 'టాక్స్ తగ్గించడానికి', 'ఫోటో కోసం'], ans: 0 }
+    },
+    {
+      id: 'm05', level: 2, track: 'Approvals & RERA', duration: '40m',
+      title: '5. RERA Act, LP Approvals, NALA & Link Documents',
+      objective: 'చట్టపరమైన అనుమతులు లేని ప్రాజెక్టులను ఫిల్టర్ చేయడం.',
+      lessons: [
+        'AP RERA / TS RERA Registration & Quarterly Progress (QPR)',
+        'LP Number, Layout Master Plan & Open Space Norms',
+        'NALA Conversion Order & Land-Use Change Rules',
+        'Mother Deed → Sale/Gift/Partition Link Chain Audit'
+      ],
+      quiz: { q: 'వ్యవసాయ భూమిని నాన్-అగ్రికల్చర్‌గా మార్చేది ఏది?', opts: ['NALA Conversion', 'GST Bill', 'Utility Receipt'], ans: 0 }
+    },
+    {
+      id: 'm06', level: 2, track: 'Taxation & Banking', duration: '40m',
+      title: '6. Stamp Duty, Registration, GST, TDS (194-IA/194-H) & Loans',
+      objective: 'డీల్ క్లోజింగ్ ముందు పన్నులు, లోన్ APF మరియు EMI లెక్కలు.',
+      lessons: [
+        'SRO Matrix: Stamp Duty, Registration & Transfer Duty',
+        'TDS 194-IA (1% on ₹50L+ property) & Form 26QB basics',
+        'CP Commission TDS 194-H & GST Compliance',
+        'Bank APF, LTV Ratio, CIBIL Score & EMI Affordability (45% Rule)'
+      ],
+      quiz: { q: '₹50 లక్షలు దాటిన ఆస్తిపై సాధారణ TDS 194-IA ఎంత?', opts: ['1%', '10%', '18%'], ans: 0 }
+    },
+    {
+      id: 'm07', level: 3, track: 'Lead Engine & CRM', duration: '35m',
+      title: '7. Zero-Budget Lead Generation, Qualification & Lock Guard',
+      objective: 'రోజూ క్వాలిఫైడ్ లీడ్స్ సంపాదించి డూప్లికేట్ ఘర్షణలు లేకుండా లాక్ చేయడం.',
+      lessons: [
+        'Organic Telugu Content (YouTube Shorts, Reels, WhatsApp Broadcasts)',
+        'Referral Loops, Apartment/Office Tie-ups & Local Networking',
+        'BANT/Need Discovery: Budget, Timeline, Loan, Purpose',
+        '45–90 Day Lead Lock & Conflict Prevention'
+      ],
+      quiz: { q: 'లీడ్ లాక్ గార్డ్ వల్ల ప్రధాన లాభం ఏమిటి?', opts: ['డూప్లికేట్ కమీషన్ వివాదాలు తగ్గుతాయి', 'ధర పెరుగుతుంది', 'EC అవసరం ఉండదు'], ans: 0 }
+    },
+    {
+      id: 'm08', level: 3, track: 'Calling & AI Scripts', duration: '35m',
+      title: '8. Telecalling Mastery, 10-Min SLA & AI Voice Notes',
+      objective: 'మొదటి కాల్‌లోనే నమ్మకం కలిగించి సైట్ విజిట్ బుక్ చేయడం.',
+      lessons: [
+        'First 15 Seconds Hook (Telugu & English Scripts)',
+        '10-Minute SLA Response Rule & Follow-up Cadence',
+        'Call Logging, Objection Tagging & AI Voice-Note Summaries',
+        'WhatsApp Cost Sheet & Brochure Sharing Etiquette'
+      ],
+      quiz: { q: 'హాట్ లీడ్‌కు ఆదర్శవంతమైన SLA స్పందన సమయం?', opts: ['10 నిమిషాలలోపు', '7 రోజులు', 'నెలాఖరులో'], ans: 0 }
+    },
+    {
+      id: 'm09', level: 3, track: 'Site Visits & NRI Tours', duration: '40m',
+      title: '9. Site Visit Execution, GPS Proof & NRI Live Video Tours',
+      objective: 'ఫీల్డ్‌లో మరియు ఆన్‌లైన్‌లో ప్రొఫెషనల్ సైట్ ప్రెజెంటేషన్.',
+      lessons: [
+        'Pre-Visit Checklist: Layout Map, Price Sheet, EC Copy, Water',
+        'GPS Geo-Fence Check-in & Boundary Photo Proof',
+        'Live Video Tour Structure for NRI / Outstation Buyers',
+        'Vastu Demand (East/North/Corner) & 3-Plot Comparison'
+      ],
+      quiz: { q: 'NRI బయ్యర్లకు అత్యంత నమ్మకం కలిగించేది ఏది?', opts: ['Live GPS Video Tour & Verified Docs', 'ఫోన్ లో మాటలు మాత్రమే', 'ఆలస్యంగా రిప్లై'], ans: 0 }
+    },
+    {
+      id: 'm10', level: 3, track: 'Closing & Atomic Hold', duration: '40m',
+      title: '10. Objection Handling, Negotiation & 24-Hr Atomic Hold',
+      objective: 'అభ్యంతరాలను పరిష్కరించి సురక్షితంగా డీల్ క్లోజ్ చేయడం.',
+      lessons: [
+        'Price High / Distance / Market Wait Objections — Frame Answers',
+        'Value-Stacking: Legal Shield + Appreciation + Escrow',
+        '24-Hour Atomic Hold Execution & QR Slip Printing',
+        'Token → Agreement → Registration Milestone Tracking'
+      ],
+      quiz: { q: 'Atomic Hold ఎందుకు ఉపయోగిస్తారు?', opts: ['ఒకే ప్లాట్ డబుల్ బుకింగ్ ఆపడానికి', 'బ్రోకరేజ్ పెంచడానికి', 'EC దాచడానికి'], ans: 0 }
+    },
+    {
+      id: 'm11', level: 4, track: 'NRI & Cross-Border', duration: '35m',
+      title: '11. NRI FEMA Rules, NRE/NRO Escrow & Apostille PoA',
+      objective: 'NRI లావాదేవీలను చట్టబద్ధంగా, వేగంగా పూర్తి చేయడం.',
+      lessons: [
+        'FEMA Guidelines for NRI Plot/Flat Purchases',
+        'NRE / NRO Banking Channels & Escrow Verification',
+        'Power of Attorney (PoA) — Apostille / Consularization',
+        'Repatriation Rules & Tax Clearance Basics'
+      ],
+      quiz: { q: 'విదేశాల నుంచి PoA చెల్లుబాటు కావాలంటే ఏం అవసరం?', opts: ['Apostille / Consularization', 'సింపుల్ సంతకం', 'ఏదీ అవసరం లేదు'], ans: 0 }
+    },
+    {
+      id: 'm12', level: 4, track: 'Owner & JV Structuring', duration: '35m',
+      title: '12. Landowner Deals, JV Ratios (60:40) & Co-Owner Consent',
+      objective: 'భూ యజమానులతో పారదర్శక Joint Venture / Resale ఒప్పందాలు.',
+      lessons: [
+        'Outright Sale vs Joint Development (JDA/JV) Models',
+        'Sharing Ratios, Area Allocation & Supplemental Agreements',
+        'Joint Family Co-Owner Consent & Dispute Prevention',
+        'Capital Gains Planning (LTCG/STCG & Reinvestment)'
+      ],
+      quiz: { q: 'JV లో ముందుగా నిర్ధారించుకోవాల్సింది ఏది?', opts: ['అన్ని Co-Owners సమ్మతి & షేర్ నిష్పత్తి', 'బ్రోచర్ కలర్', 'సోషల్ మీడియా పోస్ట్'], ans: 0 }
+    },
+    {
+      id: 'm13', level: 4, track: 'Legal, Escrow & Disputes', duration: '35m',
+      title: '13. Registry Slots, e-Sign, Refunds & Clawback Ethics',
+      objective: 'డీల్ తర్వాత వచ్చే వివాదాలు, రీఫండ్లు మరియు క్లాబ్యాక్ నిర్వహణ.',
+      lessons: [
+        'SRO Slot Booking, e-KYC & Mutation Follow-up',
+        '30-Day Document Expiry Alerts & Renewal Vault',
+        'Cancellation, Plot Swap & Refund Policy Calculation',
+        'Commission Clawback Rules & Audit Trail'
+      ],
+      quiz: { q: 'రిజిస్ట్రేషన్ తర్వాత తప్పనిసరిగా చేయాల్సిన తదుపరి దశ?', opts: ['Mutation / పేరు మార్పు', 'ఫైల్ మూసేయడం', 'EC మర్చిపోవడం'], ans: 0 }
+    },
+    {
+      id: 'm14', level: 4, track: 'Team & Agency Scaling', duration: '35m',
+      title: '14. Building a Channel Partner Agency & Multi-Tier Payouts',
+      objective: 'ఒంటరి ఏజెంట్ నుంచి మల్టీ-టీమ్ రియల్ ఎస్టేట్ సంస్థగా ఎదగడం.',
+      lessons: [
+        'Recruiting Wealth Advisors, Telecallers & Site Ops',
+        'ID Card Issuance, Role Isolation & Access Control',
+        'Commission Ledgers, Payout Cycles & Retention',
+        'RERA QPR & Inventory Audit Exports'
+      ],
+      quiz: { q: 'టీమ్ స్కేలింగ్‌లో అత్యంత కీలకమైనది?', opts: ['Role Isolation & Audit Trail', 'అందరికీ ఒకే పాస్‌వర్డ్', 'రికార్డులు లేకపోవడం'], ans: 0 }
+    },
+    {
+      id: 'm15', level: 4, track: 'Ecosystem & Operations', duration: '30m',
+      title: '15. Document Logistics, Commercial Hubs & AI Automation',
+      objective: 'ఆపరేషనల్ వేగాన్ని పెంచే డిజిటల్/ఎకోసిస్టమ్ వర్క్‌ఫ్లోలు.',
+      lessons: [
+        'RuroSwift Document Pickup & Chain-of-Custody',
+        'Commercial Property Ecosystems (Stamprivo / Hynorq)',
+        'Supabase Cloud Snapshot & Relational Sync',
+        'JSON Backup, Restore & Disaster Recovery'
+      ],
+      quiz: { q: 'డేటా సేఫ్టీ కోసం వారానికోసారి ఏం చేయాలి?', opts: ['JSON Backup & Cloud Sync', 'క్యాష్ డిలీట్', 'లాగ్అవుట్ మర్చిపోవడం'], ans: 0 }
+    },
+    {
+      id: 'm16', level: 5, track: 'Capstone Mastery', duration: '45m',
+      title: '16. Capstone Field Audit: Zero-to-Master Certification Exam',
+      objective: 'లైవ్ ప్రాజెక్ట్‌పై పూర్తి లీగల్, ఫైనాన్స్ & సేల్స్ ఆడిట్ ప్రాక్టీస్.',
+      lessons: [
+        'End-to-End Case Study: Plot + Flat + Rental Deal',
+        'Mock Legal Checklist (8/8 items) & SRO Duty Verification',
+        'Mock Client Pitch + Atomic Hold Slip Generation',
+        'Final QR Certificate Eligibility Check'
+      ],
+      quiz: { q: 'Master Advisor సర్టిఫికెట్‌కు ఏది అవసరం?', opts: ['మాడ్యూల్స్ పూర్తి & ప్రాక్టీస్ చెక్‌లిస్ట్', 'ఒక్క క్లిక్', 'ఏదీ అవసరం లేదు'], ans: 0 }
+    }
+  ];
+
+  window.BV_MASTER_MODULES = MASTER_MODULES;
+  if (!state.masterQuizScores || typeof state.masterQuizScores !== 'object') {
+    state.masterQuizScores = {};
+  }
+  if (typeof state.masterTrackFilter !== 'string') state.masterTrackFilter = 'all';
+
+  window.bvAnswerModuleQuiz = (modId, chosenIdx) => {
+    const mod = MASTER_MODULES.find(m => m.id === modId);
+    if (!mod) return;
+    const correct = Number(chosenIdx) === Number(mod.quiz.ans);
+    state.masterQuizScores[modId] = correct ? 'PASS' : 'RETRY';
+    if (correct) {
+      state.academyModulesDone = state.academyModulesDone || {};
+      state.academyModulesDone[modId] = true;
+    }
+    saveState(true);
+    renderPanel();
+    alert(correct ? '✅ సరైన సమాధానం! మాడ్యూల్ Completed గా మార్క్ అయింది.' : '❌ మళ్లీ ప్రయత్నించండి — లెసన్ పాయింట్స్ ఒకసారి చదవండి.');
+  };
+
+  window.bvSetMasterTrack = (tr) => {
+    state.masterTrackFilter = String(tr || 'all');
+    saveState(false);
+    renderPanel();
+  };
+
+  window.bvRenderZeroToMasterHtml = () => {
+    const doneMap = state.academyModulesDone || {};
+    const quizMap = state.masterQuizScores || {};
+    const total = MASTER_MODULES.length;
+    const doneCnt = MASTER_MODULES.filter(m => Boolean(doneMap[m.id])).length;
+    const passCnt = MASTER_MODULES.filter(m => quizMap[m.id] === 'PASS').length;
+    const pct = Math.round((doneCnt / total) * 100);
+    const f = state.masterTrackFilter || 'all';
+    const list = f === 'all' ? MASTER_MODULES : MASTER_MODULES.filter(m => String(m.level) === f);
+
+    const pills = [
+      ['all', `All 16 Modules`],
+      ['1', 'L1: Foundation'],
+      ['2', 'L2: Legal & Tax'],
+      ['3', 'L3: Sales & Closing'],
+      ['4', 'L4: NRI & Agency'],
+      ['5', 'L5: Capstone']
+    ].map(([k, lbl]) =>
+      `<button type="button" class="btn ${f === k ? 'btn-navy' : 'btn-gold'}" style="padding:5px 10px;font-size:0.78rem;" onclick="bvSetMasterTrack('${k}')">${lbl}</button>`
+    ).join('');
+
+    const cards = list.map(m => {
+      const ok = Boolean(doneMap[m.id]);
+      const qStatus = quizMap[m.id] || 'NOT_TAKEN';
+      return `<div class="card" style="border-left:4px solid ${ok ? '#0E9F6E' : '#0F2A44'};">
+        <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+          <span class="badge badge-navy">L${m.level} • ${m.track}</span>
+          <span class="badge ${qStatus === 'PASS' ? 'badge-green' : 'badge-gold'}">Quiz: ${qStatus} • ${m.duration}</span>
+        </div>
+        <h3 style="margin-top:8px;">${m.title}</h3>
+        <p style="font-size:0.82rem;color:#475569;margin-bottom:6px;"><strong>Objective:</strong> ${m.objective}</p>
+        <ul style="margin:6px 0 10px 18px;font-size:0.83rem;line-height:1.5;color:#334155;">
+          ${m.lessons.map(l => `<li>${l}</li>`).join('')}
+        </ul>
+        <div class="result-box" style="margin-top:6px;">
+          <strong>Quick Check:</strong> ${m.quiz.q}
+          <div class="input-row" style="margin-top:6px;">
+            ${m.quiz.opts.map((opt, idx) => `<button type="button" class="btn btn-navy" style="padding:4px 9px;font-size:0.76rem;" onclick="bvAnswerModuleQuiz('${m.id}', ${idx})">${opt}</button>`).join('')}
+          </div>
+        </div>
+      </div>`;
+    }).join('');
+
+    return `<div id="bvV63ZeroToMaster" style="margin-top:14px;">
+      <div class="card" style="margin-bottom:14px;border-left:4px solid #0E9F6E;background:#F0FDF4;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+          <div>
+            <h3 style="margin-bottom:4px;">🏆 Zero-to-Master Real Estate Academy (16 Modules + Quiz)</h3>
+            <small style="color:#475569;">పూర్తి సబ్జెక్టు లేని వారిని కూడా Master Real Estate Professional గా తీర్చిదిద్దే సిలబస్.</small>
+          </div>
+          <div style="text-align:right;">
+            <strong>Completed: ${doneCnt}/${total} (${pct}%) • Quiz Pass: ${passCnt}/${total}</strong>
+          </div>
+        </div>
+        <div class="input-row" style="margin-top:10px;">${pills}</div>
+      </div>
+      <div class="grid">${cards}</div>
+    </div>`;
+  };
+
+  // All-Panel Gap Review & Quick Readiness Summary (Super Admin)
+  window.bvRenderAllPanelAuditHtml = () => {
+    const panelsAudit = [
+      ['1. Buyer / NRI App', 'LGD Cascade, Atomic Hold, Cost/SRO, EMI, NRI Checklist, Video Tour, Call/WA/Enquiry'],
+      ['2. Owner / JV', 'Listing/JV Share, Media Upload, Offers, Joint Consent, Capital Gain, ID Cards'],
+      ['3. Advisor / CP OS', 'Lead Lock Guard, TDS 194-H, Targets, Team Tree, Escrow Reconciliation'],
+      ['4. Academy (LMS)', '16 Zero-to-Master Modules + Quiz + QR Certificate'],
+      ['5. Telecaller & AI', '10-Min SLA Escalation, AI Voice Notes, WA Templates, Hold Expiry Alerts'],
+      ['6. Site Ops', 'GPS Geo-Fence Check-in, RuroSwift Pickup Hook'],
+      ['7. Legal & Registry', '30-Yr EC/Due-Diligence, APF, 30d Expiry Alerts, e-Sign Slots, Refunds'],
+      ['8. Builder Admin', 'Inventory CRUD, Escrow Milestones, Cancellation/Clawback, RERA QPR CSV'],
+      ['9. Super Admin OS', 'Multi-Tenant Org Isolation, Auth JWT, Audit Log, Fraud Shield, JSON Backup']
+    ];
+    return `<div id="bvV63PanelAudit" class="card" style="margin-top:14px;border-left:4px solid #D4AF37;">
+      <h3>📋 All 9 Panels Readiness Matrix (v63)</h3>
+      ${panelsAudit.map(([p, f]) => `<div class="list-row"><strong>${p}:</strong> <small>${f}</small> <span class="badge badge-green">ACTIVE</span></div>`).join('')}
+    </div>`;
+  };
+
+  const _prev = typeof renderPanel === 'function' ? renderPanel : null;
+  if (_prev) {
+    renderPanel = function() {
+      _prev();
+      const host = document.getElementById('panelContent');
+      if (!host) return;
+      const meta = (typeof PANELS !== 'undefined' ? PANELS : []).find(p => p.id === state.currentPanel) || PANELS[0];
+      if (meta.id === 'academy' && isPanelUnlocked('academy') && !document.getElementById('bvV63ZeroToMaster')) {
+        host.insertAdjacentHTML('beforeend', window.bvRenderZeroToMasterHtml());
+      }
+      if (meta.id === 'superadmin' && isPanelUnlocked('superadmin') && !document.getElementById('bvV63PanelAudit')) {
+        host.insertAdjacentHTML('beforeend', window.bvRenderAllPanelAuditHtml());
+      }
+    };
+  }
+  setTimeout(() => {
+    if (state.currentPanel === 'academy' && isPanelUnlocked('academy')) renderPanel();
+  }, 140);
+})();
+
+// =====================================================================
+// BhuVetra OS v64 — Admin-Controlled Academy Access & Training Media/PDF
+// Features:
+// 1. Admin/Org Access Control per Module (Locked vs Unlocked via Super Admin)
+// 2. Upload Training Media (PDF / Video / Audio / Image) or External URL
+//    to Supabase Storage (`venture-media/academy/...`) with local fallback
+// 3. Learner-facing Read-Only viewer inside 4. Academy (LMS)
+// =====================================================================
+(function bhuvetraV64AcademyAccessAndMedia() {
+  if (!state.academyAccess || typeof state.academyAccess !== 'object') {
+    state.academyAccess = {
+      defaultOpen: false,
+      unlockedModules: { m01: true, m02: true, m03: true } // First 3 preview modules open by default
+    };
+  }
+  if (!Array.isArray(state.academyMedia)) {
+    state.academyMedia = [
+      {
+        id: 'AM-01',
+        moduleId: 'm01',
+        title: 'Module 1 — Goal Setting & Mindset Guide (Sample)',
+        mediaType: 'pdf',
+        url: 'https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf',
+        uploadedBy: 'admin',
+        date: '2026-12-22'
+      }
+    ];
+  }
+
+  window.bvToggleModuleAccess = (modId) => {
+    state.academyAccess.unlockedModules = state.academyAccess.unlockedModules || {};
+    state.academyAccess.unlockedModules[modId] = !state.academyAccess.unlockedModules[modId];
+    saveState(true);
+    renderPanel();
+  };
+
+  window.bvSetAllModulesAccess = (allowAll) => {
+    const mods = window.BV_MASTER_MODULES || [];
+    state.academyAccess.unlockedModules = {};
+    for (const m of mods) {
+      state.academyAccess.unlockedModules[m.id] = Boolean(allowAll);
+    }
+    state.academyAccess.defaultOpen = Boolean(allowAll);
+    saveState(true);
+    renderPanel();
+  };
+
+  window.bvUploadAcademyMedia = async () => {
+    const modId = (document.getElementById('amModId')?.value || 'm01').trim();
+    const title = (document.getElementById('amTitle')?.value || '').trim();
+    const extUrl = (document.getElementById('amExtUrl')?.value || '').trim();
+    const fileInput = document.getElementById('amFile');
+    const file = fileInput?.files?.[0] || null;
+    const statusEl = document.getElementById('amStatus');
+
+    if (!title) return alert('ట్రైనింగ్ ఫైల్ టైటిల్ ఇవ్వండి.');
+    if (!file && !extUrl) return alert('PDF/Video/Audio/Image ఫైల్ ఎంచుకోండి లేదా లింక్ ఇవ్వండి.');
+
+    let finalUrl = extUrl;
+    let mediaType = 'link';
+    if (extUrl && extUrl.toLowerCase().endsWith('.pdf')) mediaType = 'pdf';
+
+    if (file) {
+      if (file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf')) mediaType = 'pdf';
+      else if (file.type.startsWith('video/')) mediaType = 'video';
+      else if (file.type.startsWith('audio/')) mediaType = 'audio';
+      else if (file.type.startsWith('image/')) mediaType = 'image';
+
+      const { url, anonKey } = typeof getSupabaseConfig === 'function' ? getSupabaseConfig() : {};
+      if (statusEl) statusEl.textContent = 'Uploading training file to Supabase Storage...';
+      let uploaded = false;
+      if (url && anonKey) {
+        try {
+          const cleanName = `academy/${modId}_${Date.now()}_${file.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
+          const headers = typeof window.getSupaAuthHeaders === 'function'
+            ? window.getSupaAuthHeaders({ 'Content-Type': file.type || 'application/octet-stream', 'x-upsert': 'true' })
+            : { apikey: anonKey, Authorization: `Bearer ${anonKey}`, 'Content-Type': file.type || 'application/octet-stream', 'x-upsert': 'true' };
+          const upRes = await fetch(`${url}/storage/v1/object/venture-media/${cleanName}`, {
+            method: 'POST', headers, body: file
+          });
+          if (upRes.ok) {
+            finalUrl = `${url}/storage/v1/object/public/venture-media/${cleanName}`;
+            uploaded = true;
+          }
+        } catch (_) {}
+      }
+      if (!uploaded) {
+        if (file.size <= 2500000) {
+          finalUrl = await new Promise((resolve) => {
+            const r = new FileReader();
+            r.onload = () => resolve(String(r.result || ''));
+            r.readAsDataURL(file);
+          });
+          if (statusEl) statusEl.textContent = 'Saved locally (PDF/Media). For cloud sharing ensure Supabase bucket "venture-media" is public.';
+        } else {
+          if (statusEl) statusEl.textContent = '';
+          return alert('ఫైల్ పెద్దగా ఉంది (2.5MB+ ). Supabase Storage బకెట్ సెటప్ చేయండి లేదా Google Drive / YouTube లింక్ ఇవ్వండి.');
+        }
+      } else if (statusEl) {
+        statusEl.textContent = 'Uploaded to Supabase Storage successfully!';
+      }
+    }
+
+    state.academyMedia.unshift({
+      id: 'AM-' + String(Date.now()).slice(-4),
+      moduleId: modId,
+      title,
+      mediaType,
+      url: finalUrl,
+      uploadedBy: (typeof authState !== 'undefined' && authState.activeRoleSession?.user) || 'admin',
+      date: new Date().toISOString().slice(0, 10)
+    });
+    saveState(true);
+    renderPanel();
+  };
+
+  window.bvDeleteAcademyMedia = (id) => {
+    if (!confirm('ఈ ట్రైనింగ్ ఫైల్‌ను తొలగించాలా?')) return;
+    state.academyMedia = (state.academyMedia || []).filter(m => m.id !== id);
+    saveState(true);
+    renderPanel();
+  };
+
+  window.bvRenderAcademyAdminCardHtml = () => {
+    const mods = window.BV_MASTER_MODULES || [];
+    const acc = state.academyAccess?.unlockedModules || {};
+    const mediaList = state.academyMedia || [];
+
+    const accessPills = mods.map(m => {
+      const open = Boolean(acc[m.id]);
+      return `<button type="button" class="btn ${open ? 'btn-primary' : 'btn-navy'}" style="padding:4px 8px;font-size:0.75rem;" onclick="bvToggleModuleAccess('${m.id}')">
+        ${open ? '🔓' : '🔒'} ${m.id.toUpperCase()}
+      </button>`;
+    }).join('');
+
+    const mediaRows = mediaList.map(m => `<div class="list-row">
+      <strong>[${m.moduleId.toUpperCase()}] ${m.title}</strong> <span class="badge badge-navy">${m.mediaType.toUpperCase()}</span>
+      <br/><small>${m.date} • By ${m.uploadedBy}</small>
+      <div class="input-row" style="margin-top:4px;">
+        <a class="btn btn-primary" style="text-decoration:none;padding:3px 9px;font-size:0.75rem;" href="${m.url}" target="_blank" rel="noopener">Open</a>
+        <button type="button" class="btn btn-navy" style="padding:3px 9px;font-size:0.75rem;" onclick="bvDeleteAcademyMedia('${m.id}')">🗑️</button>
+      </div>
+    </div>`).join('');
+
+    return `<div id="bvV64AcademyAdminCard" class="card" style="margin-top:14px;border-left:4px solid #0E9F6E;">
+      <h3>🎓 Academy Access Control &amp; Training Media/PDF Uploader (v64)</h3>
+      <p style="font-size:0.83rem;color:#64748B;margin-bottom:8px;">అడ్మిన్ యాక్సెస్ ఇచ్చిన మాడ్యూల్స్ మాత్రమే 4. Academy (LMS) లో ఓపెన్ అవుతాయి.</p>
+      <div class="input-row" style="margin-bottom:8px;">
+        <button type="button" class="btn btn-primary" style="padding:4px 10px;font-size:0.78rem;" onclick="bvSetAllModulesAccess(true)">🔓 Unlock All 16</button>
+        <button type="button" class="btn btn-gold" style="padding:4px 10px;font-size:0.78rem;" onclick="bvSetAllModulesAccess(false)">🔒 Lock All 16</button>
+      </div>
+      <div class="input-row" style="margin-bottom:12px;">${accessPills}</div>
+      <div style="border-top:1px solid #E2E8F0;padding-top:10px;">
+        <strong style="font-size:0.86rem;color:#0F2A44;">+ Upload Training PDF / Video / Audio / Image</strong>
+        <div class="input-row">
+          <select id="amModId">${mods.map(m => `<option value="${m.id}">${m.title}</option>`).join('')}</select>
+          <input id="amTitle" placeholder="File Title (e.g. EC Reading Guide PDF)" />
+        </div>
+        <div class="input-row">
+          <input id="amExtUrl" placeholder="Or YouTube / Google Drive / PDF URL" />
+          <input id="amFile" type="file" accept=".pdf,application/pdf,video/*,audio/*,image/*" />
+          <button type="button" class="btn btn-primary" onclick="bvUploadAcademyMedia()">⬆️ Upload</button>
+        </div>
+        <div id="amStatus" style="font-size:0.78rem;color:#0E9F6E;margin-top:6px;"></div>
+        <div style="margin-top:8px;">${mediaRows || '<small>ఇంకా ఫైళ్లు అప్‌లోడ్ చేయలేదు.</small>'}</div>
+      </div>
+    </div>`;
+  };
+
+  window.bvRenderAcademyLearnerMediaHtml = () => {
+    const acc = state.academyAccess?.unlockedModules || {};
+    const list = (state.academyMedia || []).filter(m => Boolean(acc[m.moduleId]));
+    if (!list.length) return '';
+    return `<div id="bvV64LearnerMedia" class="card" style="margin-top:14px;border-left:4px solid #0F2A44;">
+      <h3>📂 Unlocked Training PDFs &amp; Media Files (${list.length})</h3>
+      ${list.map(m => {
+        let embed = `<a class="btn btn-primary" style="text-decoration:none;padding:4px 10px;font-size:0.78rem;" href="${m.url}" target="_blank" rel="noopener">📄 Open ${m.mediaType.toUpperCase()}</a>`;
+        if (m.mediaType === 'video') embed = `<video src="${m.url}" controls style="width:100%;max-height:220px;border-radius:8px;margin-top:6px;"></video>`;
+        else if (m.mediaType === 'audio') embed = `<audio src="${m.url}" controls style="width:100%;margin-top:6px;"></audio>`;
+        else if (m.mediaType === 'image') embed = `<img src="${m.url}" alt="${m.title}" style="width:100%;max-height:200px;object-fit:cover;border-radius:8px;margin-top:6px;" />`;
+        return `<div class="list-row"><strong>[${m.moduleId.toUpperCase()}] ${m.title}</strong> <span class="badge badge-navy">${m.mediaType.toUpperCase()}</span><br/>${embed}</div>`;
+      }).join('')}
+    </div>`;
+  };
+
+  const _prevRender = typeof renderPanel === 'function' ? renderPanel : null;
+  if (_prevRender) {
+    renderPanel = function() {
+      _prevRender();
+      const host = document.getElementById('panelContent');
+      if (!host) return;
+      const meta = (typeof PANELS !== 'undefined' ? PANELS : []).find(p => p.id === state.currentPanel) || PANELS[0];
+
+      // Super Admin (9) gets full Access Control & Media Uploader
+      if (meta.id === 'superadmin' && isPanelUnlocked('superadmin') && !document.getElementById('bvV64AcademyAdminCard')) {
+        host.insertAdjacentHTML('beforeend', window.bvRenderAcademyAdminCardHtml());
+      }
+
+      // Academy (4) shows only unlocked media & locked-badge notice on restricted modules
+      if (meta.id === 'academy' && isPanelUnlocked('academy')) {
+        if (!document.getElementById('bvV64LearnerMedia')) {
+          const mediaHtml = window.bvRenderAcademyLearnerMediaHtml();
+          if (mediaHtml) host.insertAdjacentHTML('beforeend', mediaHtml);
+        }
+        const acc = state.academyAccess?.unlockedModules || {};
+        const wrap = document.getElementById('bvV63ZeroToMaster');
+        if (wrap) {
+          wrap.querySelectorAll('.card').forEach(card => {
+            const btn = card.querySelector('button[onclick^="bvAnswerModuleQuiz"]');
+            if (!btn) return;
+            const match = btn.getAttribute('onclick').match(/'(m\d+)'/);
+            if (!match) return;
+            const mid = match[1];
+            if (!acc[mid]) {
+              btn.disabled = true;
+              card.style.opacity = '0.68';
+              if (!card.querySelector('.bv-lock-note')) {
+                const note = document.createElement('div');
+                note.className = 'bv-lock-note badge badge-red';
+                note.style.marginTop = '6px';
+                note.textContent = '🔒 Admin Access Required';
+                card.appendChild(note);
+              }
+            }
+          });
+        }
+      }
+    };
+  }
+})();
+
+// =====================================================================
+// BhuVetra OS v65 — Academy Access Request Workflow, Learner Name on
+// Certificate, Study Notes & Org-Scoped Media Filter
+// =====================================================================
+(function bhuvetraV65AcademyWorkflow() {
+  if (!Array.isArray(state.academyAccessRequests)) {
+    state.academyAccessRequests = [];
+  }
+  if (!state.academyNotes || typeof state.academyNotes !== 'object') {
+    state.academyNotes = {};
+  }
+
+  const getOrgId = () => (typeof window.bvGetActiveOrgId === 'function' ? window.bvGetActiveOrgId() : 'ORG-01');
+
+  window.bvRequestModuleAccess = (modId) => {
+    const name = (prompt('మీ పేరు (Learner Name):', '') || '').trim();
+    if (!name) return;
+    const phone = (prompt('మీ ఫోన్ నంబర్ (Mobile):', '') || '').trim();
+    if (!phone) return alert('ఫోన్ నంబర్ తప్పనిసరి.');
+    const orgId = getOrgId();
+    state.academyAccessRequests.unshift({
+      id: 'REQ-' + String(Date.now()).slice(-4),
+      orgId,
+      learnerName: name,
+      learnerPhone: phone,
+      moduleId: modId,
+      status: 'PENDING',
+      at: new Date().toLocaleString('en-IN')
+    });
+    if (typeof window.bvRecordAudit === 'function') {
+      window.bvRecordAudit('academy_access_requests', modId, 'ACCESS_REQUESTED', { orgId, name });
+    }
+    saveState(true);
+    renderPanel();
+    alert(`${modId.toUpperCase()} యాక్సెస్ రిక్వెస్ట్ Super Admin కు పంపబడింది.`);
+  };
+
+  window.bvDecideAccessRequest = (reqId, decision) => {
+    const req = (state.academyAccessRequests || []).find(r => r.id === reqId);
+    if (!req) return;
+    req.status = decision;
+    if (decision === 'APPROVED') {
+      state.academyAccess = state.academyAccess || { unlockedModules: {} };
+      state.academyAccess.unlockedModules = state.academyAccess.unlockedModules || {};
+      state.academyAccess.unlockedModules[req.moduleId] = true;
+    }
+    saveState(true);
+    renderPanel();
+  };
+
+  window.bvSaveAcademyNote = (modId, val) => {
+    state.academyNotes[modId] = String(val || '');
+    saveState(false);
+  };
+
+  window.bvPrintNamedCertificate = () => {
+    const learnerName = (document.getElementById('bvCertName')?.value || '').trim() || 'Verified Advisor';
+    const mods = window.BV_MASTER_MODULES || [];
+    const doneMap = state.academyModulesDone || {};
+    const doneCnt = mods.filter(m => Boolean(doneMap[m.id])).length;
+    if (mods.length && doneCnt < mods.length) {
+      if (!confirm(`ఇంకా ${mods.length - doneCnt} మాడ్యూల్స్ పెండింగ్ ఉన్నాయి (${doneCnt}/${mods.length}). అయినా Draft Certificate ప్రింట్ చేయాలా?`)) return;
+    }
+    const code = `BV-CERT-${Date.now().toString(36).toUpperCase().slice(-6)}`;
+    const orgName = (state.tenants?.[0]?.name) || state.brandProfile?.orgName || 'BhuVetra OS';
+    const w = window.open('', '_blank', 'width=760,height=640');
+    w.document.write(`<!DOCTYPE html><html><head><title>Certificate - ${learnerName}</title>
+      <style>body{font-family:Arial,sans-serif;padding:34px;text-align:center;color:#0F2A44;}
+      .box{border:5px double #D4AF37;padding:32px;border-radius:16px;}</style></head><body>
+      <div class="box"><h1>BhuVetra Real Estate Academy</h1>
+      <p>Certificate of Completion</p>
+      <h2 style="color:#0E9F6E;margin:12px 0;">${learnerName}</h2>
+      <p>Completed <strong>${doneCnt}/${mods.length || 16}</strong> Zero-to-Master Modules under <strong>${orgName}</strong>.</p>
+      <p>Certificate ID: <strong>${code}</strong> • Date: ${new Date().toLocaleDateString('en-IN')}</p>
+      <p style="margin-top:20px;font-size:12px;color:#64748B;">Powered by Lokanadh Digital Services</p></div></body></html>`);
+    w.document.close();
+    w.print();
+  };
+
+  const _prev = typeof renderPanel === 'function' ? renderPanel : null;
+  if (_prev) {
+    renderPanel = function() {
+      _prev();
+      const host = document.getElementById('panelContent');
+      if (!host) return;
+      const meta = (typeof PANELS !== 'undefined' ? PANELS : []).find(p => p.id === state.currentPanel) || PANELS[0];
+
+      // Super Admin: Access Requests Queue
+      if (meta.id === 'superadmin' && isPanelUnlocked('superadmin') && !document.getElementById('bvV65ReqQueue')) {
+        const orgId = getOrgId();
+        const reqs = (state.academyAccessRequests || []).filter(r => (r.orgId || 'ORG-01') === orgId);
+        const rows = reqs.length
+          ? reqs.map(r => `<div class="list-row">
+              <strong>${r.learnerName}</strong> (${r.learnerPhone}) → <span class="badge badge-navy">${r.moduleId.toUpperCase()}</span>
+              <span class="badge ${r.status==='APPROVED'?'badge-green':r.status==='REJECTED'?'badge-red':'badge-gold'}">${r.status}</span>
+              ${r.status === 'PENDING' ? `<div class="input-row" style="margin-top:4px;">
+                <button type="button" class="btn btn-primary" style="padding:3px 9px;font-size:0.75rem;" onclick="bvDecideAccessRequest('${r.id}','APPROVED')">✓ Approve</button>
+                <button type="button" class="btn btn-navy" style="padding:3px 9px;font-size:0.75rem;" onclick="bvDecideAccessRequest('${r.id}','REJECTED')">✕ Reject</button>
+              </div>` : ''}
+            </div>`).join('')
+          : '<div class="list-row"><small>పెండింగ్ యాక్సెస్ రిక్వెస్ట్‌లు లేవు.</small></div>';
+
+        host.insertAdjacentHTML('beforeend', `<div id="bvV65ReqQueue" class="card" style="margin-top:14px;border-left:4px solid #D4AF37;">
+          <h3>📩 Academy Module Access Requests (${reqs.length})</h3>
+          ${rows}
+        </div>`);
+      }
+
+      // Academy (4): Request Access buttons on locked cards + Named Certificate + Study Notes
+      if (meta.id === 'academy' && isPanelUnlocked('academy')) {
+        if (!document.getElementById('bvV65CertBox')) {
+          host.insertAdjacentHTML('beforeend', `<div id="bvV65CertBox" class="card" style="margin-top:14px;">
+            <h3>🏅 Personalized Completion Certificate</h3>
+            <div class="input-row">
+              <input id="bvCertName" placeholder="Learner Full Name for Certificate" />
+              <button type="button" class="btn btn-gold" onclick="bvPrintNamedCertificate()">🖨️ Print Named Certificate</button>
+            </div>
+          </div>`);
+        }
+        const acc = state.academyAccess?.unlockedModules || {};
+        const wrap = document.getElementById('bvV63ZeroToMaster');
+        if (wrap) {
+          wrap.querySelectorAll('.card').forEach(card => {
+            const btn = card.querySelector('button[onclick^="bvAnswerModuleQuiz"]');
+            if (!btn) return;
+            const match = btn.getAttribute('onclick').match(/'(m\d+)'/);
+            if (!match) return;
+            const mid = match[1];
+            if (!acc[mid] && !card.querySelector('.bv-req-btn')) {
+              const reqBtn = document.createElement('button');
+              reqBtn.type = 'button';
+              reqBtn.className = 'btn btn-gold bv-req-btn';
+              reqBtn.style.cssText = 'padding:4px 9px;font-size:0.75rem;margin-top:6px;';
+              reqBtn.textContent = '📩 Request Access';
+              reqBtn.onclick = () => window.bvRequestModuleAccess(mid);
+              card.appendChild(reqBtn);
+            } else if (acc[mid] && !card.querySelector('.bv-note-input')) {
+              const ta = document.createElement('textarea');
+              ta.className = 'bv-note-input';
+              ta.placeholder = 'My study notes for this module...';
+              ta.value = state.academyNotes[mid] || '';
+              ta.style.cssText = 'width:100%;margin-top:8px;padding:6px 8px;border:1px solid #CBD5E1;border-radius:8px;font-size:0.8rem;';
+              ta.oninput = (e) => window.bvSaveAcademyNote(mid, e.target.value);
+              card.appendChild(ta);
+            }
+          });
+        }
+      }
+    };
+  }
+})();
