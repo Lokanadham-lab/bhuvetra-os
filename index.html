@@ -46,7 +46,31 @@
     </div>
     <div class="hdr-group">
       <select id="hdrZone" data-lgd-sync="state" aria-label="State/UT"></select>
-      <select id="langSelect" aria-label="Language"><option value="te">తెలుగు</option><option value="en">English</option></select>
+      <select id="langSelect" aria-label="Language">
+        <option value="te">తెలుగు (Telugu)</option>
+        <option value="en">English</option>
+        <option value="hi">हिन्दी (Hindi)</option>
+        <option value="bn">বাংলা (Bengali)</option>
+        <option value="mr">मराठी (Marathi)</option>
+        <option value="ta">தமிழ் (Tamil)</option>
+        <option value="gu">ગુજરાતી (Gujarati)</option>
+        <option value="kn">ಕನ್ನಡ (Kannada)</option>
+        <option value="ml">മലയാളം (Malayalam)</option>
+        <option value="od">ଓଡ଼ିଆ (Odia)</option>
+        <option value="pa">ਪੰਜਾਬੀ (Punjabi)</option>
+        <option value="as">অসমীয়া (Assamese)</option>
+        <option value="ur">اردو (Urdu)</option>
+        <option value="sa">संस्कृतम् (Sanskrit)</option>
+        <option value="ks">कश्मीरी / کٲشُر (Kashmiri)</option>
+        <option value="sd">सिंधी / سنڌي (Sindhi)</option>
+        <option value="kok">कोंकणी (Konkani)</option>
+        <option value="mai">मैथिली (Maithili)</option>
+        <option value="doi">डोगरी (Dogri)</option>
+        <option value="mni">মৈতৈলোন্ (Manipuri)</option>
+        <option value="ne">नेपाली (Nepali)</option>
+        <option value="brx">बड़ो (Bodo)</option>
+        <option value="sat">ᱥᱟᱱᱛᱟᱲᱤ (Santali)</option>
+      </select>
     </div>
   </header>
 
@@ -91,7 +115,7 @@
 
     <section class="grid-2">
       <div class="card">
-        <h3 style="margin-top:0;">Interactive Layout (24-Hr Atomic Hold)</h3>
+        <h3 id="layoutHeading" style="margin-top:0;">Interactive Layout (24-Hr Atomic Hold)</h3>
         <div class="plot-grid" id="plotGrid"></div>
         <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
           <button type="button" id="holdSelectedBtn">Atomic Hold Selected</button>
@@ -99,7 +123,7 @@
         </div>
       </div>
       <div class="card">
-        <h3 style="margin-top:0;">Auto Cost Sheet & SRO Duty</h3>
+        <h3 id="costHeading" style="margin-top:0;">Auto Cost Sheet & SRO Duty</h3>
         <div class="grid-2">
           <input id="plotArea" type="number" value="200" min="1" />
           <select id="areaUnit"><option value="sqyd">Sq.Yd (1 yd = 9 sq.ft)</option><option value="sqft">Sq.Ft</option></select>
@@ -126,9 +150,35 @@
     </section>
 
     <section class="card">
-      <h3 style="margin-top:0;">Auto-Filtered Marketplace</h3>
+      <h3 id="marketHeading" style="margin-top:0;">Auto-Filtered Marketplace</h3>
       <table><thead><tr><th>Property</th><th>Location</th><th>Type</th><th>Price</th><th>Action</th></tr></thead><tbody id="marketBody"></tbody></table>
+      <div style="margin-top:10px; display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+        <input id="sbLeadName" placeholder="Buyer / Client Name" style="flex:1;min-width:160px;" />
+        <input id="sbLeadPhone" placeholder="Phone / WhatsApp" style="flex:1;min-width:150px;" />
+        <button type="button" id="sbQueueLeadBtn">Send Callback to Supabase</button>
+      </div>
+    
     </section>
+  
+    <section class="card" id="supabaseSyncCard">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; align-items:center;">
+        <div>
+          <h3 style="margin:0;">Direct Supabase Live Sync</h3>
+          <div class="muted" id="sbSyncMeta">Tables: lgd_units, atomic_holds, leads_callbacks • Offline/Local fallback active</div>
+        </div>
+        <span class="pill" style="background:#e2e8f0;color:#0f172a;" id="sbStatePill">Local Only</span>
+      </div>
+      <div class="grid-4" style="margin-top:10px;">
+        <input id="sbUrl" placeholder="https://xxxx.supabase.co" />
+        <input id="sbAnonKey" type="password" placeholder="Supabase anon public key" />
+        <input id="sbOrgId" placeholder="Org ID (e.g. aduri-infra)" value="lokanadha-sarvabhouma" />
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button type="button" id="sbConnectBtn">Save & Sync</button>
+          <button type="button" class="secondary" id="sbPullBtn">Pull Cloud</button>
+        </div>
+      </div>
+    </section>
+
   </main>
 
   <footer>
@@ -137,7 +187,7 @@
       <strong>BhuVetra OS v69</strong>
       <span class="pill">Powered by Lokanadh Digital Services</span>
     </div>
-    <div class="muted" style="color:#cbd5e1;">28 States + 8 UTs = 36 LGD Units</div>
+    <div class="muted" style="color:#cbd5e1;">28 States + 8 UTs = 36 LGD Units • 23 Indian Languages</div>
   </footer>
 
   <div class="toast" id="toast"></div>
@@ -151,10 +201,7 @@
     });
     const ROLES = ["1. Buyer / NRI App", "2. Owner / JV", "3. Advisor / CP OS", "4. Academy (LMS)", "5. Telecaller & AI", "6. Site Ops", "7. Legal / SRO", "8. Finance / Escrow", "9. Super Admin"];
     const ROLE_DESCS = {"1. Buyer / NRI App": "Buyer / NRI Desk: EC/RERA check, 24-Hr Atomic Hold & Cost Sheet", "2. Owner / JV": "Owner / JV Desk: Layout inventory, pricing & revenue share", "3. Advisor / CP OS": "Advisor / CP OS: Lead lock, commission & site visit tracker", "4. Academy (LMS)": "Academy (LMS): RERA, SRO & LGD training modules", "5. Telecaller & AI": "Telecaller & AI: Follow-up scripts, callbacks & qualification", "6. Site Ops": "Site Ops: Boundary pillars, drone/photo proof & handover", "7. Legal / SRO": "Legal / SRO: 30-Yr EC, link docs & stamp duty audit", "8. Finance / Escrow": "Finance / Escrow: Token holds, TDS 194-IA & payouts", "9. Super Admin": "Super Admin: Multi-tenant orgs, 36 LGD sync & audit logs"};
-    const I18N = {
-      te: { shortlist:"షార్ట్‌లిస్ట్ ప్లాట్లు", dd:"లీగల్ చెక్‌లిస్ట్", lgdHeading:"ఆటో LGD లొకేషన్ ఇంజిన్ (36 రాష్ట్రాలు & UTs)", forceSync:"LGD సింక్ చేయండి" },
-      en: { shortlist:"Shortlisted Plots", dd:"Due-Diligence", lgdHeading:"Auto LGD Location Engine (36 States & UTs)", forceSync:"Force LGD Sync" }
-    };
+    const I18N = {"te": {"shortlist": "షార్ట్‌లిస్ట్ ప్లాట్లు", "dd": "లీగల్ చెక్‌లిస్ట్", "lgdHeading": "ఆటో LGD లొకేషన్ ఇంజిన్ (36 రాష్ట్రాలు & UTs)", "forceSync": "LGD సింక్ చేయండి", "detectLoc": "లొకేషన్ గుర్తించు", "layoutHeading": "ఇంటరాక్టివ్ లేఅవుట్ (24-Hr Atomic Hold)", "costHeading": "ఆటో కాస్ట్ షీట్ & SRO డ్యూటీ", "marketHeading": "ఆటో-ఫిల్టర్డ్ మార్కెట్‌ప్లేస్", "quoteBtn": "WhatsApp కోట్ కాపీ చేయండి", "holdBtn": "Atomic Hold ఎంచుకోండి", "saveBtn": "షార్ట్‌లిస్ట్‌లో సేవ్ చేయి"}, "en": {"shortlist": "Shortlisted Plots", "dd": "Due-Diligence", "lgdHeading": "Auto LGD Location Engine (36 States & UTs)", "forceSync": "Force LGD Sync", "detectLoc": "Detect Location", "layoutHeading": "Interactive Layout (24-Hr Atomic Hold)", "costHeading": "Auto Cost Sheet & SRO Duty", "marketHeading": "Auto-Filtered Marketplace", "quoteBtn": "Auto-Copy WhatsApp Quote", "holdBtn": "Atomic Hold Selected", "saveBtn": "Save to Shortlist"}, "hi": {"shortlist": "शॉर्टलिस्ट प्लॉट्स", "dd": "लीगल चेकलिस्ट", "lgdHeading": "ऑटो LGD लोकेशन इंजन (36 राज्य व केंद्र शासित प्रदेश)", "forceSync": "LGD सिंक करें", "detectLoc": "लोकेशन पहचानें", "layoutHeading": "इंटरैक्टिव लेआउट (24-Hr Atomic Hold)", "costHeading": "ऑटो कॉस्ट शीट व SRO शुल्क", "marketHeading": "ऑटो-फ़िल्टर्ड मार्केटप्लेस", "quoteBtn": "WhatsApp कोट कॉपी करें", "holdBtn": "Atomic Hold चुनें", "saveBtn": "शॉर्टलिस्ट में सेव करें"}, "bn": {"shortlist": "শর্টলিস্টেড প্লট", "dd": "লিগ্যাল চেকলিস্ট", "lgdHeading": "অটো LGD লোকেশন ইঞ্জিন (৩৬ রাজ্য ও কেন্দ্রশাসিত অঞ্চল)", "forceSync": "LGD সিঙ্ক করুন", "detectLoc": "অবস্থান শনাক্ত করুন", "layoutHeading": "ইন্টারেক্টিভ লেআউট (24-Hr Atomic Hold)", "costHeading": "অটো কস্ট শিট ও SRO শুল্ক", "marketHeading": "অটো-ফিল্টার্ড মার্কেটপ্লেস", "quoteBtn": "WhatsApp কোট কপি করুন", "holdBtn": "Atomic Hold নির্বাচন করুন", "saveBtn": "শর্টলিস্টে সেভ করুন"}, "mr": {"shortlist": "शॉर्टलिस्ट प्लॉट्स", "dd": "कायदेशीर तपासणी", "lgdHeading": "ऑटो LGD लोकेशन इंजिन (३६ राज्ये व केंद्रशासित प्रदेश)", "forceSync": "LGD सिंक करा", "detectLoc": "स्थान शोधा", "layoutHeading": "इंटरॅक्टिव्ह लेआउट (24-Hr Atomic Hold)", "costHeading": "ऑटो कॉस्ट शीट व SRO शुल्क", "marketHeading": "ऑटो-फिल्टर्ड मार्केटप्लेस", "quoteBtn": "WhatsApp कोट कॉपी करा", "holdBtn": "Atomic Hold निवडा", "saveBtn": "शॉर्टलिस्टमध्ये सेव्ह करा"}, "ta": {"shortlist": "தேர்ந்தெடுத்த மனைகள்", "dd": "சட்ட சரிபார்ப்பு", "lgdHeading": "தானியங்கி LGD இருப்பிட இயந்திரம் (36 மாநிலங்கள் & UTs)", "forceSync": "LGD ஒத்திசை", "detectLoc": "இருப்பிடத்தைக் கண்டறி", "layoutHeading": "ஊடாடும் தளவமைப்பு (24-Hr Atomic Hold)", "costHeading": "தானியங்கி செலவு & SRO கட்டணம்", "marketHeading": "தானியங்கி சந்தை", "quoteBtn": "WhatsApp மேற்கோள் நகலெடு", "holdBtn": "Atomic Hold தேர்வு செய்", "saveBtn": "பட்டியலில் சேமி"}, "gu": {"shortlist": "શોર્ટલિસ્ટેડ પ્લોટ્સ", "dd": "કાનૂની ચકાસણી", "lgdHeading": "ઓટો LGD લોકેશન એન્જિન (36 રાજ્યો અને કેન્દ્રશાસિત પ્રદેશો)", "forceSync": "LGD સિંક કરો", "detectLoc": "સ્થાન શોધો", "layoutHeading": "ઇન્ટરેક્ટિવ લેઆઉટ (24-Hr Atomic Hold)", "costHeading": "ઓટો કોસ્ટ શીટ અને SRO શુલ્ક", "marketHeading": "ઓટો-ફિલ્ટર્ડ માર્કેટપ્લેસ", "quoteBtn": "WhatsApp ક્વોટ કૉપી કરો", "holdBtn": "Atomic Hold પસંદ કરો", "saveBtn": "શોર્ટલિસ્ટમાં સાચવો"}, "kn": {"shortlist": "ಶಾರ್ಟ್‌ಲಿಸ್ಟ್ ಪ್ಲಾಟ್‌ಗಳು", "dd": "ಕಾನೂನು ಪರಿಶೀಲನೆ", "lgdHeading": "ಆಟೋ LGD ಸ್ಥಳ ಎಂಜಿನ್ (36 ರಾಜ್ಯಗಳು ಮತ್ತು ಕೇಂದ್ರಾಡಳಿತ ಪ್ರದೇಶಗಳು)", "forceSync": "LGD ಸಿಂಕ್ ಮಾಡಿ", "detectLoc": "ಸ್ಥಳ ಪತ್ತೆಮಾಡಿ", "layoutHeading": "ಸಂವಾದಾತ್ಮಕ ಲೇಔಟ್ (24-Hr Atomic Hold)", "costHeading": "ಆಟೋ ಕಾಸ್ಟ್ ಶೀಟ್ ಮತ್ತು SRO ಶುಲ್ಕ", "marketHeading": "ಆಟೋ-ಫಿಲ್ಟರ್ಡ್ ಮಾರುಕಟ್ಟೆ", "quoteBtn": "WhatsApp ಕೋಟ್ ನಕಲಿಸಿ", "holdBtn": "Atomic Hold ಆಯ್ಕೆಮಾಡಿ", "saveBtn": "ಶಾರ್ಟ್‌ಲಿಸ್ಟ್‌ನಲ್ಲಿ ಉಳಿಸಿ"}, "ml": {"shortlist": "ഷോർട്ട്‌ലിസ്റ്റ് പ്ലോട്ടുകൾ", "dd": "നിയമ പരിശോധന", "lgdHeading": "ഓട്ടോ LGD ലൊക്കേഷൻ എഞ്ചിൻ (36 സംസ്ഥാനങ്ങൾ & UTs)", "forceSync": "LGD സിങ്ക് ചെയ്യുക", "detectLoc": "ലൊക്കേഷൻ കണ്ടെത്തുക", "layoutHeading": "ഇന്ററാക്ടീവ് ലേഔട്ട് (24-Hr Atomic Hold)", "costHeading": "ഓട്ടോ കോസ്റ്റ് ഷീറ്റ് & SRO ഫീസ്", "marketHeading": "ഓട്ടോ-ഫിൽട്ടേർഡ് മാർക്കറ്റ്‌പ്ലേസ്", "quoteBtn": "WhatsApp ഉദ്ധരണി പകർത്തുക", "holdBtn": "Atomic Hold തിരഞ്ഞെടുക്കുക", "saveBtn": "ഷോർട്ട്‌ലിസ്റ്റിൽ സൂക്ഷിക്കുക"}, "od": {"shortlist": "ସର୍ଟଲିଷ୍ଟେଡ୍ ପ୍ଲଟ୍", "dd": "ଆଇନଗତ ଯାଞ୍ଚ", "lgdHeading": "ଅଟୋ LGD ଲୋକେସନ୍ ଇଞ୍ଜିନ୍ (୩୬ ରାଜ୍ୟ ଓ କେନ୍ଦ୍ରଶାସିତ ଅଞ୍ଚଳ)", "forceSync": "LGD ସିଙ୍କ୍ କରନ୍ତୁ", "detectLoc": "ଅବସ୍ଥିତି ଚିହ୍ନଟ କରନ୍ତୁ", "layoutHeading": "ଇଣ୍ଟରାକ୍ଟିଭ୍ ଲେଆଉଟ୍ (24-Hr Atomic Hold)", "costHeading": "ଅଟୋ କଷ୍ଟ ସିଟ୍ ଓ SRO ଶୁଳ୍କ", "marketHeading": "ଅଟୋ-ଫିଲ୍ଟର୍ଡ ମାର୍କେଟପ୍ଲେସ୍", "quoteBtn": "WhatsApp କୋଟ୍ କପି କରନ୍ତୁ", "holdBtn": "Atomic Hold ବାଛନ୍ତୁ", "saveBtn": "ସର୍ଟଲିଷ୍ଟରେ ସେଭ୍ କରନ୍ତୁ"}, "pa": {"shortlist": "ਸ਼ਾਰਟਲਿਸਟ ਪਲਾਟ", "dd": "ਕਾਨੂੰਨੀ ਜਾਂਚ", "lgdHeading": "ਆਟੋ LGD ਲੋਕੇਸ਼ਨ ਇੰਜਣ (36 ਰਾਜ ਅਤੇ ਕੇਂਦਰ ਸ਼ਾਸਤ ਪ੍ਰਦੇਸ਼)", "forceSync": "LGD ਸਿੰਕ ਕਰੋ", "detectLoc": "ਟਿਕਾਣਾ ਲੱਭੋ", "layoutHeading": "ਇੰਟਰਐਕਟਿਵ ਲੇਆਉਟ (24-Hr Atomic Hold)", "costHeading": "ਆਟੋ ਕਾਸਟ ਸ਼ੀਟ ਅਤੇ SRO ਫ਼ੀਸ", "marketHeading": "ਆਟੋ-ਫ਼ਿਲਟਰਡ ਮਾਰਕੀਟਪਲੇਸ", "quoteBtn": "WhatsApp ਕੋਟ ਕਾਪੀ ਕਰੋ", "holdBtn": "Atomic Hold ਚੁਣੋ", "saveBtn": "ਸ਼ਾਰਟਲਿਸਟ ਵਿੱਚ ਸੇਵ ਕਰੋ"}, "as": {"shortlist": "চৰ্টলিষ্টেড প্লট", "dd": "আইনী পৰীক্ষা", "lgdHeading": "অটো LGD ল’কেশ্বন ইঞ্জিন (৩৬ ৰাজ্য আৰু কেন্দ্ৰীয় শাসিত অঞ্চল)", "forceSync": "LGD ছিংক কৰক", "detectLoc": "অৱস্থান চিনাক্ত কৰক", "layoutHeading": "ইণ্টাৰেক্টিভ লেআউট (24-Hr Atomic Hold)", "costHeading": "অটো কষ্ট শ্বীট আৰু SRO মাচুল", "marketHeading": "অটো-ফিল্টাৰ্ড মাৰ্কেটপ্লেছ", "quoteBtn": "WhatsApp ক’ট কপি কৰক", "holdBtn": "Atomic Hold বাছক", "saveBtn": "চৰ্টলিষ্টত সংৰক্ষণ কৰক"}, "ur": {"shortlist": "شارٹ لسٹڈ پلاٹس", "dd": "قانونی جانچ", "lgdHeading": "آٹو LGD لوکیشن انجن (36 ریاستیں اور یو ٹیز)", "forceSync": "LGD سنک کریں", "detectLoc": "مقام تلاش کریں", "layoutHeading": "انٹرایکٹو لے آؤٹ (24-Hr Atomic Hold)", "costHeading": "آٹو کاسٹ شیٹ اور SRO فیس", "marketHeading": "آٹو فلٹرڈ مارکیٹ پلیس", "quoteBtn": "WhatsApp کوٹ کاپی کریں", "holdBtn": "Atomic Hold منتخب کریں", "saveBtn": "شارٹ لسٹ میں محفوظ کریں"}, "sa": {"shortlist": "चयनित भूखण्डाः", "dd": "विधिक परीक्षणम्", "lgdHeading": "स्वचालित LGD स्थानयन्त्रम् (36 राज्यानि केन्द्रशासितप्रदेशाश्च)", "forceSync": "LGD समन्वययतु", "detectLoc": "स्थानं ज्ञातुम्", "layoutHeading": "संवादात्मकं विन्यासः (24-Hr Atomic Hold)", "costHeading": "व्ययपत्रकम् SRO शुल्कं च", "marketHeading": "स्वचालित विपणिः", "quoteBtn": "WhatsApp उद्धरणं प्रतिलिप्यताम्", "holdBtn": "Atomic Hold चिनोतु", "saveBtn": "सूच्यां रक्षतु"}, "ks": {"shortlist": "چُنے مُت پلاٹ", "dd": "قانونی تفتیش", "lgdHeading": "آٹو LGD لوکیشن انجن (36 ریاستہٕ تہٕ یو ٹی)", "forceSync": "LGD سِنک کٔرِو", "detectLoc": "مقام لبِو", "layoutHeading": "انٹرایکٹو لے آؤٹ (24-Hr Atomic Hold)", "costHeading": "آٹو کاسٹ شیٹ تہٕ SRO فیس", "marketHeading": "آٹو فلٹرڈ مارکیٹ", "quoteBtn": "WhatsApp کوٹ کاپی کٔرِو", "holdBtn": "Atomic Hold ژٲرِو", "saveBtn": "شارٹ لسٹَس مَنٛز تھاوِو"}, "sd": {"shortlist": "چونڊيل پلاٽ", "dd": "قانوني جاچ", "lgdHeading": "آٽو LGD لوڪيشن انجڻ (36 رياستون ۽ يونيئن ٽيرٽريز)", "forceSync": "LGD سنڪ ڪريو", "detectLoc": "مقام ڳوليو", "layoutHeading": "انٽرايڪٽو لي آئوٽ (24-Hr Atomic Hold)", "costHeading": "آٽو ڪاسٽ شيٽ ۽ SRO فيس", "marketHeading": "آٽو فلٽرڊ مارڪيٽ", "quoteBtn": "WhatsApp ڪوٽ ڪاپي ڪريو", "holdBtn": "Atomic Hold چونڊيو", "saveBtn": "شارٽ لسٽ ۾ محفوظ ڪريو"}, "kok": {"shortlist": "शॉर्टलिस्ट प्लॉट्स", "dd": "कायदेशीर तपासणी", "lgdHeading": "ऑटो LGD लोकेशन इंजिन (36 राज्यां आनी केंद्रशासित प्रदेश)", "forceSync": "LGD सिंक करात", "detectLoc": "सुवात सोदात", "layoutHeading": "इंटरॅक्टिव्ह लेआउट (24-Hr Atomic Hold)", "costHeading": "ऑटो कॉस्ट शीट आनी SRO शुल्क", "marketHeading": "ऑटो-फिल्टर्ड मार्केटप्लेस", "quoteBtn": "WhatsApp कोट कॉपी करात", "holdBtn": "Atomic Hold निवडात", "saveBtn": "शॉर्टलिस्टांत सांबाळात"}, "mai": {"shortlist": "शॉर्टलिस्ट प्लॉट्स", "dd": "कानूनी जांच", "lgdHeading": "ऑटो LGD लोकेशन इंजन (36 राज्य आ केंद्रशासित प्रदेश)", "forceSync": "LGD सिंक करू", "detectLoc": "स्थान खोजू", "layoutHeading": "इंटरैक्टिव लेआउट (24-Hr Atomic Hold)", "costHeading": "ऑटो कॉस्ट शीट आ SRO शुल्क", "marketHeading": "ऑटो-फिल्टर्ड मार्केटप्लेस", "quoteBtn": "WhatsApp कोट कॉपी करू", "holdBtn": "Atomic Hold चुनू", "saveBtn": "शॉर्टलिस्टमे सेव करू"}, "doi": {"shortlist": "शॉर्टलिस्ट प्लॉट्स", "dd": "कनूनी जांच", "lgdHeading": "ऑटो LGD लोकेशन इंजन (36 राज्य ते केंद्रशासित प्रदेश)", "forceSync": "LGD सिंक करो", "detectLoc": "थाहर लग्गो", "layoutHeading": "इंटरैक्टिव लेआउट (24-Hr Atomic Hold)", "costHeading": "ऑटो कॉस्ट शीट ते SRO शुल्क", "marketHeading": "ऑटो-फिल्टर्ड मार्केटप्लेस", "quoteBtn": "WhatsApp कोट कॉपी करो", "holdBtn": "Atomic Hold चुनो", "saveBtn": "शॉर्टलिस्ट च सेव करो"}, "mni": {"shortlist": "খরগী প্লটশিং", "dd": "আইনগী য়েংশিনবা", "lgdHeading": "ওটো LGD লোকেসন ইঞ্জিন (36 রাজ্য অমসুং UTশিং)", "forceSync": "LGD সিঙ্ক তৌউ", "detectLoc": "মফম খঙদোকউ", "layoutHeading": "ইন্টারেক্টিভ লেআউট (24-Hr Atomic Hold)", "costHeading": "ওটো কোষ্ট শীট অমসুং SRO শুল্ক", "marketHeading": "ওটো-ফিল্টর্দ মার্কেটপ্লেস", "quoteBtn": "WhatsApp কোট কোপি তৌউ", "holdBtn": "Atomic Hold খনগদবনি", "saveBtn": "শর্টলিস্টতা সেভ তৌউ"}, "ne": {"shortlist": "सर्टलिस्ट गरिएका प्लटहरू", "dd": "कानुनी जाँच", "lgdHeading": "अटो LGD लोकेशन इन्जिन (३६ प्रदेश र केन्द्रशासित प्रदेश)", "forceSync": "LGD सिंक गर्नुहोस्", "detectLoc": "स्थान पत्ता लगाउनुहोस्", "layoutHeading": "अन्तर्क्रियात्मक लेआउट (24-Hr Atomic Hold)", "costHeading": "अटो कस्ट सिट र SRO शुल्क", "marketHeading": "अटो-फिल्टर्ड मार्केटप्लेस", "quoteBtn": "WhatsApp कोट कपी गर्नुहोस्", "holdBtn": "Atomic Hold छान्नुहोस्", "saveBtn": "सर्टलिस्टमा सेभ गर्नुहोस्"}, "brx": {"shortlist": "सावसिन प्लटफोर", "dd": "आइनारि आनजाद", "lgdHeading": "अट' LGD जायगा इन्जिन (36 राइज्यो आरो UTफोर)", "forceSync": "LGD सिंक खालाम", "detectLoc": "जायगा नागिर", "layoutHeading": "इन्टारेक्टिभ लेआउट (24-Hr Atomic Hold)", "costHeading": "अट' कस्ट सीट आरो SRO हाजना", "marketHeading": "अट'-फिल्टार्ड मार्केटप्लेस", "quoteBtn": "WhatsApp क'ट कपि खालाम", "holdBtn": "Atomic Hold सायख'", "saveBtn": "सर्टलिस्टआव दोनथ'"}, "sat": {"shortlist": "ᱥᱚᱨᱴᱞᱤᱥᱴ ᱯᱞᱚᱴ", "dd": "ᱟᱹᱱᱟᱹᱨᱤ ᱛᱩᱱᱩᱢ", "lgdHeading": "ᱚᱴᱚ LGD ᱴᱷᱟᱶ ᱤᱱᱡᱤᱱ (᱓᱖ ᱯᱚᱱᱚᱛ ᱟᱨ UT)", "forceSync": "LGD ᱥᱤᱝᱠ ᱢᱮ", "detectLoc": "ᱴᱷᱟᱶ ᱧᱟᱢ ᱢᱮ", "layoutHeading": "ᱤᱱᱴᱟᱨᱮᱠᱴᱤᱵᱷ ᱞᱮᱟᱣᱴ (24-Hr Atomic Hold)", "costHeading": "ᱚᱴᱚ ᱠᱚᱥᱴ ᱥᱤᱴ ᱟᱨ SRO ᱴᱟᱠᱟ", "marketHeading": "ᱚᱴᱚ-ᱯᱷᱤᱞᱴᱟᱨᱰ ᱢᱟᱨᱠᱮᱴᱯᱞᱮᱥ", "quoteBtn": "WhatsApp ᱠᱚᱴ ᱠᱚᱯᱤ ᱢᱮ", "holdBtn": "Atomic Hold ᱵᱟᱪᱷᱟᱣ ᱢᱮ", "saveBtn": "ᱥᱚᱨᱴᱞᱤᱥᱴ ᱨᱮ ᱥᱟᱸᱪᱟᱣ ᱢᱮ"}};
     const PLOTS = [
       { id:"P-101", areaYd:200, rate:1850, status:"available" }, { id:"P-102", areaYd:240, rate:1950, status:"hold" },
       { id:"P-103", areaYd:266, rate:1950, status:"available" }, { id:"P-104", areaYd:180, rate:1800, status:"sold" },
@@ -182,28 +229,23 @@
       holds: JSON.parse(localStorage.getItem("bv_holds") || "{}")
     };
     const toast = (msg) => { const el=document.getElementById("toast"); el.textContent=msg; el.style.display="block"; clearTimeout(window._t); window._t=setTimeout(()=>el.style.display="none",2400); };
-    function applyLang(){ const t=I18N[state.lang]||I18N.te; document.getElementById("lblShortlist").textContent=t.shortlist; document.getElementById("lblDD").textContent=t.dd; document.getElementById("lgdHeading").textContent=t.lgdHeading; document.getElementById("forceSyncBtn").textContent=t.forceSync; document.getElementById("langSelect").value=state.lang; }
-    function renderRoles(){ const wrap=document.getElementById("roleTabs"); wrap.innerHTML=""; ROLES.forEach(r=>{ const b=document.createElement("button"); b.type="button"; b.className="tab-btn"+(r===state.role?" active":""); b.textContent=r; b.onclick=()=>{ state.role=r; document.getElementById("activeRoleBadge").textContent="Role: "+r; document.getElementById("roleQuickAction").textContent=ROLE_DESCS[r]||r; renderRoles(); }; wrap.appendChild(b); }); document.getElementById("roleQuickAction").textContent=ROLE_DESCS[state.role]||state.role; }
-    function populateStates(filterText=""){ const q=filterText.trim().toLowerCase(); const entries=Object.entries(state.lgd).map(([code,obj])=>({code,name:obj.state.name,type:obj.state.type,pin:obj.districts[0].mandals[0].revenue_villages[0].gram_panchayats[0].cities[0].pincode})).filter(x=>!q||x.name.toLowerCase().includes(q)||x.code.includes(q)||x.pin.includes(q)); if(!entries.some(x=>x.code===state.selectedCode)&&entries.length)state.selectedCode=entries[0].code; document.querySelectorAll('[data-lgd-sync="state"]').forEach(sel=>{ sel.innerHTML=entries.map(x=>`<option value="${x.code}">${x.name} (${x.type.toUpperCase()})</option>`).join(""); sel.value=state.selectedCode; sel.onchange=(e)=>{ state.selectedCode=e.target.value; localStorage.setItem("bv_lgd_code",state.selectedCode); syncAllLgd(); }; }); }
-    function syncAllLgd(){ document.querySelectorAll('[data-lgd-sync="state"]').forEach(s=>s.value=state.selectedCode); const unit=state.lgd[state.selectedCode]; if(!unit)return; const dSel=document.getElementById("lgdDistrict"); dSel.innerHTML=unit.districts.map((d,i)=>`<option value="${i}">${d.name}</option>`).join(""); dSel.onchange=()=>syncMandals(unit); syncMandals(unit); renderPortals(); renderMarket(); }
-    function syncMandals(unit){ const d=unit.districts[Number(document.getElementById("lgdDistrict").value||0)]; const mSel=document.getElementById("lgdMandal"); mSel.innerHTML=d.mandals.map((m,i)=>`<option value="${i}">${m.name}</option>`).join(""); mSel.onchange=()=>syncWards(unit,d); syncWards(unit,d); }
-    function syncWards(unit,d){ const m=d.mandals[Number(document.getElementById("lgdMandal").value||0)]; const gp=m.revenue_villages[0].gram_panchayats[0]; const wSel=document.getElementById("lgdWard"); wSel.innerHTML=gp.wards.map(w=>`<option value="${w.id}">${w.name}</option>`).join(""); const pin=(gp.cities[0]&&gp.cities[0].pincode)||(gp.villages[0]&&gp.villages[0].pincode)||""; document.getElementById("activeZoneText").textContent=`${unit.state.name} • ${d.name} • ${m.name} (PIN ${pin})`; document.getElementById("lgdMeta").textContent=`LGD Code: ${unit.state.lgd_code} | GP: ${gp.name} | Total Loaded Units: ${Object.keys(state.lgd).length}/36`; }
-    function renderPlots(){ const grid=document.getElementById("plotGrid"); grid.innerHTML=""; PLOTS.forEach(p=>{ const status=state.holds[p.id]?"hold":p.status; const div=document.createElement("div"); div.className=`plot ${status}`; div.style.outline=p.id===state.selectedPlot?"2px solid #0f172a":"none"; div.innerHTML=`${p.id}<br><span style="font-weight:500;">${status}</span>`; div.onclick=()=>{ state.selectedPlot=p.id; document.getElementById("plotArea").value=p.areaYd; document.getElementById("rateVal").value=p.rate; calcCost(); renderPlots(); }; grid.appendChild(div); }); }
-    function calcCost(){ const area=Number(document.getElementById("plotArea").value||0); const unit=document.getElementById("areaUnit").value; const rate=Number(document.getElementById("rateVal").value||0); const gst=Number(document.getElementById("gstRate").value||0)/100; const sqYd=unit==="sqft"?area/9:area; const total=Math.round(sqYd*rate*(1+gst+0.06)); document.getElementById("costOutput").textContent="₹"+total.toLocaleString("en-IN"); return total; }
-    function renderPortals(){ const list=PORTALS[state.selectedCode]||PORTALS.default; document.getElementById("portalLinks").innerHTML=list.map(([label,url])=>`<a href="${url}" target="_blank" rel="noopener">${label} →</a>`).join(""); }
-    function renderDD(){ const wrap=document.getElementById("ddList"); wrap.innerHTML=""; DD_ITEMS.forEach((item,idx)=>{ const checked=state.ddChecked.includes(idx); const lbl=document.createElement("label"); lbl.innerHTML=`<input type="checkbox" ${checked?"checked":""}/> ${item}`; lbl.querySelector("input").onchange=(e)=>{ if(e.target.checked)state.ddChecked.push(idx); else state.ddChecked=state.ddChecked.filter(x=>x!==idx); localStorage.setItem("bv_dd",JSON.stringify(state.ddChecked)); updateKPIs(); }; wrap.appendChild(lbl); }); updateKPIs(); }
-    function renderMarket(){ const rows=MARKET.filter(m=>m.code===state.selectedCode); const list=rows.length?rows:MARKET; document.getElementById("marketBody").innerHTML=list.map(m=>`<tr><td><strong>${m.title}</strong></td><td>${m.loc}</td><td>${m.type}</td><td>${m.price}</td><td><button type="button" onclick="toast('Enquiry queued for ${m.title}')">Enquire</button></td></tr>`).join(""); }
-    function updateKPIs(){ document.getElementById("shortlistCount").textContent=state.shortlist.length; const n=state.ddChecked.length; document.getElementById("ddProgress").textContent=`${n}/8 (${Math.round((n/8)*100)}%)`; }
-
-    async function reverseGeocodeState(lat, lon) {
-      try {
-        const r = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lon}&zoom=5`, { headers: { Accept: "application/json" } });
-        if (!r.ok) return null;
-        const j = await r.json();
-        const st = ((j.address && j.address.state) || "").toLowerCase();
-        const hit = Object.entries(state.lgd).find(([,obj]) => obj.state.name.toLowerCase() === st);
-        return hit ? hit[0] : null;
-      } catch { return null; }
+    function applyLang(){
+      const t = I18N[state.lang] || I18N.te || I18N.en;
+      const setTxt = (id, v) => { const el = document.getElementById(id); if (el && v) el.textContent = v; };
+      setTxt("lblShortlist", t.shortlist);
+      setTxt("lblDD", t.dd);
+      setTxt("lgdHeading", t.lgdHeading);
+      setTxt("forceSyncBtn", t.forceSync);
+      setTxt("detectLocBtn", t.detectLoc);
+      setTxt("layoutHeading", t.layoutHeading);
+      setTxt("costHeading", t.costHeading);
+      setTxt("marketHeading", t.marketHeading);
+      setTxt("holdSelectedBtn", t.holdBtn);
+      setTxt("toggleShortlistBtn", t.saveBtn);
+      setTxt("copyQuoteBtn", t.quoteBtn);
+      document.documentElement.dir = (state.lang === "ur" || state.lang === "sd") ? "rtl" : "ltr";
+      const ls = document.getElementById("langSelect");
+      if (ls) ls.value = state.lang;
     }
 
     function detectLocation(mode="manual") {
@@ -233,7 +275,7 @@
     document.getElementById("langSelect").onchange=(e)=>{ state.lang=e.target.value; localStorage.setItem("bv_lang",state.lang); applyLang(); };
     document.getElementById("lgdFilter").oninput=(e)=>{ populateStates(e.target.value); syncAllLgd(); };
     document.getElementById("forceSyncBtn").onclick=()=>{ populateStates(document.getElementById("lgdFilter").value); syncAllLgd(); toast("Synced all 36 LGD units"); };
-    document.getElementById("holdSelectedBtn").onclick=()=>{ state.holds[state.selectedPlot]=Date.now()+86400000; localStorage.setItem("bv_holds",JSON.stringify(state.holds)); renderPlots(); toast(`${state.selectedPlot} locked on 24-Hr Atomic Hold`); };
+    document.getElementById("holdSelectedBtn").onclick=()=>{ const exp=Date.now()+86400000; state.holds[state.selectedPlot]=exp; localStorage.setItem("bv_holds",JSON.stringify(state.holds)); renderPlots(); sbPushHold(state.selectedPlot,exp).catch(()=>{}); toast(`${state.selectedPlot} locked on 24-Hr Atomic Hold`); };
     document.getElementById("toggleShortlistBtn").onclick=()=>{ if(!state.shortlist.includes(state.selectedPlot))state.shortlist.push(state.selectedPlot); localStorage.setItem("bv_shortlist",JSON.stringify(state.shortlist)); updateKPIs(); toast(`${state.selectedPlot} saved to Shortlist`); };
     ["plotArea","areaUnit","rateVal","gstRate"].forEach(id=>document.getElementById(id).oninput=calcCost);
     document.getElementById("copyQuoteBtn").onclick=()=>{ const total=calcCost(); navigator.clipboard?.writeText(`BhuVetra OS Quote (${state.selectedCode.toUpperCase()} - ${state.selectedPlot}): ₹${total.toLocaleString("en-IN")}`); toast("Copied WhatsApp quote"); };
@@ -244,5 +286,137 @@
       detectLocation("auto");
     }
   </script>
+<script>
+    const SB_CFG_KEY = "bv_sb_config_v69";
+    function getSbConfig() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(SB_CFG_KEY) || "{}");
+        return {
+          url: (document.getElementById("sbUrl")?.value || saved.url || "").trim().replace(/\/+$/, ""),
+          key: (document.getElementById("sbAnonKey")?.value || saved.key || "").trim(),
+          orgId: (document.getElementById("sbOrgId")?.value || saved.orgId || "lokanadha-sarvabhouma").trim()
+        };
+      } catch { return { url: "", key: "", orgId: "lokanadha-sarvabhouma" }; }
+    }
+    function setSbPill(text, ok=false) {
+      const pill = document.getElementById("sbStatePill");
+      const hdr = document.getElementById("syncStatus");
+      if (pill) { pill.textContent = text; pill.style.background = ok ? "#dcfce7" : "#e2e8f0"; pill.style.color = ok ? "#15803d" : "#0f172a"; }
+      if (hdr) hdr.textContent = ok ? "Supabase Live" : "Auto-Sync Active";
+    }
+    async function sbRest(path, method="GET", body=null, prefer=null) {
+      const cfg = getSbConfig();
+      if (!cfg.url || !cfg.key) return { ok: false, offline: true };
+      const headers = {
+        "apikey": cfg.key,
+        "Authorization": "Bearer " + cfg.key,
+        "Content-Type": "application/json"
+      };
+      if (prefer) headers["Prefer"] = prefer;
+      const res = await fetch(cfg.url + "/rest/v1/" + path, {
+        method, headers, body: body ? JSON.stringify(body) : null
+      });
+      if (!res.ok) throw new Error("Supabase HTTP " + res.status);
+      const txt = await res.text();
+      return { ok: true, data: txt ? JSON.parse(txt) : null };
+    }
+    async function sbPushLgdUnits() {
+      const cfg = getSbConfig();
+      if (!cfg.url || !cfg.key) return;
+      const rows = Object.entries(state.lgd).map(([code, obj]) => ({
+        code,
+        lgd_code: String(obj.state?.lgd_code || ""),
+        unit_type: obj.state?.type === "ut" ? "ut" : "state",
+        name: obj.state?.name || code.toUpperCase(),
+        payload: obj,
+        updated_at: new Date().toISOString()
+      }));
+      await sbRest("lgd_units?on_conflict=code", "POST", rows, "resolution=merge-duplicates,return=minimal");
+    }
+    async function sbPushHold(plotId, expiresAtMs) {
+      const cfg = getSbConfig();
+      if (!cfg.url || !cfg.key) return;
+      await sbRest("atomic_holds?on_conflict=plot_id", "POST", [{
+        plot_id: plotId,
+        org_id: cfg.orgId,
+        held_by: state.role || "Buyer / NRI App",
+        expires_at: new Date(expiresAtMs).toISOString()
+      }], "resolution=merge-duplicates,return=minimal");
+    }
+    async function sbPullLiveState() {
+      try {
+        const holdsRes = await sbRest("atomic_holds?select=plot_id,expires_at");
+        if (holdsRes.ok && Array.isArray(holdsRes.data)) {
+          const now = Date.now();
+          const merged = { ...state.holds };
+          holdsRes.data.forEach(h => {
+            const exp = Date.parse(h.expires_at);
+            if (exp > now) merged[h.plot_id] = exp;
+          });
+          state.holds = merged;
+          localStorage.setItem("bv_holds", JSON.stringify(state.holds));
+          renderPlots();
+        }
+        setSbPill("Live Connected", true);
+        toast("Pulled live holds from Supabase");
+      } catch (e) {
+        setSbPill("Sync Error");
+        toast("Supabase pull failed: " + e.message);
+      }
+    }
+    async function sbSaveAndSync() {
+      const cfg = getSbConfig();
+      localStorage.setItem(SB_CFG_KEY, JSON.stringify(cfg));
+      if (!cfg.url || !cfg.key) {
+        setSbPill("Local Only");
+        return toast("Saved locally (enter Supabase URL & Key for live sync)");
+      }
+      try {
+        setSbPill("Syncing...");
+        await sbPushLgdUnits();
+        await sbPullLiveState();
+        toast("Synced 36 LGD units & holds to Supabase");
+      } catch (e) {
+        setSbPill("Sync Error");
+        toast("Supabase sync error: " + e.message);
+      }
+    }
+    async function sbSubmitLead(propertyTitle="") {
+      const cfg = getSbConfig();
+      const name = (document.getElementById("sbLeadName")?.value || "").trim() || "Website Buyer";
+      const phone = (document.getElementById("sbLeadPhone")?.value || "").trim();
+      const row = {
+        org_id: cfg.orgId,
+        buyer_name: propertyTitle ? `${name} (${propertyTitle})` : name,
+        phone: phone || "pending-whatsapp",
+        zone_code: state.selectedCode,
+        status: "new"
+      };
+      const queue = JSON.parse(localStorage.getItem("bv_leads_queue") || "[]");
+      queue.unshift({ ...row, created_at: new Date().toISOString() });
+      localStorage.setItem("bv_leads_queue", JSON.stringify(queue.slice(0, 50)));
+      if (!cfg.url || !cfg.key) return toast("Lead queued locally (connect Supabase for live DB)");
+      try {
+        await sbRest("leads_callbacks", "POST", [row], "return=minimal");
+        setSbPill("Live Connected", true);
+        toast("Callback saved to Supabase leads_callbacks");
+      } catch (e) {
+        setSbPill("Sync Error");
+        toast("Lead queued locally; DB error: " + e.message);
+      }
+    }
+    (function initSupabaseUi() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(SB_CFG_KEY) || "{}");
+        if (saved.url && document.getElementById("sbUrl")) document.getElementById("sbUrl").value = saved.url;
+        if (saved.key && document.getElementById("sbAnonKey")) document.getElementById("sbAnonKey").value = saved.key;
+        if (saved.orgId && document.getElementById("sbOrgId")) document.getElementById("sbOrgId").value = saved.orgId;
+        if (saved.url && saved.key) setSbPill("Configured", true);
+      } catch {}
+      document.getElementById("sbConnectBtn")?.addEventListener("click", sbSaveAndSync);
+      document.getElementById("sbPullBtn")?.addEventListener("click", sbPullLiveState);
+      document.getElementById("sbQueueLeadBtn")?.addEventListener("click", () => sbSubmitLead(""));
+    })();
+</script>
 </body>
 </html>
