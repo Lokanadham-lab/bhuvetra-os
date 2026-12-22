@@ -1,0 +1,86 @@
+{
+  "schema_version": "1.0",
+  "state": {
+    "id": "U-04",
+    "code": "ch",
+    "lgd_code": "04",
+    "type": "ut",
+    "name": "Chandigarh"
+  },
+  "data_completeness": "starter_schema_ready_for_lgd_csv_merge",
+  "source_note": "Populate remaining sectors, revenue villages, gram panchayats, villages, cities & wards from lgdirectory.gov.in.",
+  "districts": [
+    {
+      "id": "D-CHG",
+      "name": "Chandigarh",
+      "mandals": [
+        {
+          "id": "M-CHG-C",
+          "name": "Chandigarh Central",
+          "revenue_villages": [
+            {
+              "id": "RV-SEC17",
+              "name": "Sector 17 (Revenue Village)",
+              "gram_panchayats": [
+                {
+                  "id": "GP-MCC-Z1",
+                  "name": "Municipal Corporation Zone 1",
+                  "villages": [],
+                  "cities": [
+                    {
+                      "id": "C-CHG",
+                      "name": "Chandigarh",
+                      "pincode": "160017"
+                    }
+                  ],
+                  "wards": [
+                    {
+                      "id": "W-CHG-09",
+                      "name": "Ward 09 - Sector 17"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "D-CHG-S",
+      "name": "Chandigarh South",
+      "mandals": [
+        {
+          "id": "M-CHG-M",
+          "name": "Manimajra",
+          "revenue_villages": [
+            {
+              "id": "RV-MMJ",
+              "name": "Manimajra (Revenue Village)",
+              "gram_panchayats": [
+                {
+                  "id": "GP-MCC-Z4",
+                  "name": "Municipal Corporation Zone 4",
+                  "villages": [
+                    {
+                      "id": "VC-MMJ",
+                      "name": "Manimajra",
+                      "pincode": "160101"
+                    }
+                  ],
+                  "cities": [],
+                  "wards": [
+                    {
+                      "id": "W-CHG-02",
+                      "name": "Ward 02 - Manimajra"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

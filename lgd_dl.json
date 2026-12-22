@@ -1,0 +1,86 @@
+{
+  "schema_version": "1.0",
+  "state": {
+    "id": "U-07",
+    "code": "dl",
+    "lgd_code": "07",
+    "type": "ut",
+    "name": "Delhi (NCT)"
+  },
+  "data_completeness": "starter_schema_ready_for_lgd_csv_merge",
+  "source_note": "Populate remaining districts, tehsils/sub-divisions, revenue villages, gram panchayats, villages, cities & wards from lgdirectory.gov.in.",
+  "districts": [
+    {
+      "id": "D-NDL",
+      "name": "New Delhi",
+      "mandals": [
+        {
+          "id": "M-CHY",
+          "name": "Chanakyapuri",
+          "revenue_villages": [
+            {
+              "id": "RV-CP",
+              "name": "Connaught Place / Barakhamba (Revenue Village)",
+              "gram_panchayats": [
+                {
+                  "id": "GP-NDMC-C1",
+                  "name": "NDMC Circle 1",
+                  "villages": [],
+                  "cities": [
+                    {
+                      "id": "C-NDL",
+                      "name": "New Delhi",
+                      "pincode": "110001"
+                    }
+                  ],
+                  "wards": [
+                    {
+                      "id": "W-NDMC-04",
+                      "name": "Ward 04 - Connaught Place"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "D-SDL",
+      "name": "South Delhi",
+      "mandals": [
+        {
+          "id": "M-HKZ",
+          "name": "Hauz Khas",
+          "revenue_villages": [
+            {
+              "id": "RV-HKZ",
+              "name": "Hauz Khas (Revenue Village)",
+              "gram_panchayats": [
+                {
+                  "id": "GP-MCD-S",
+                  "name": "MCD South Zone",
+                  "villages": [],
+                  "cities": [
+                    {
+                      "id": "C-DL",
+                      "name": "Delhi",
+                      "pincode": "110016"
+                    }
+                  ],
+                  "wards": [
+                    {
+                      "id": "W-MCD-152",
+                      "name": "Ward 152 - Hauz Khas"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

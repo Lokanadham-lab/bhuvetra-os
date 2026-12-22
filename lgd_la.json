@@ -1,0 +1,86 @@
+{
+  "schema_version": "1.0",
+  "state": {
+    "id": "U-37",
+    "code": "la",
+    "lgd_code": "37",
+    "type": "ut",
+    "name": "Ladakh"
+  },
+  "data_completeness": "starter_schema_ready_for_lgd_csv_merge",
+  "source_note": "Populate remaining districts, tehsils/blocks, revenue villages, gram panchayats, villages, cities & wards from lgdirectory.gov.in.",
+  "districts": [
+    {
+      "id": "D-LEH",
+      "name": "Leh",
+      "mandals": [
+        {
+          "id": "M-LEH-S",
+          "name": "Leh",
+          "revenue_villages": [
+            {
+              "id": "RV-LEH",
+              "name": "Leh Town (Revenue Village)",
+              "gram_panchayats": [
+                {
+                  "id": "GP-LMC-Z1",
+                  "name": "Leh Municipal Committee Zone 1",
+                  "villages": [],
+                  "cities": [
+                    {
+                      "id": "C-LEH",
+                      "name": "Leh",
+                      "pincode": "194101"
+                    }
+                  ],
+                  "wards": [
+                    {
+                      "id": "W-LEH-05",
+                      "name": "Ward 05 - Main Bazaar"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "D-KRG",
+      "name": "Kargil",
+      "mandals": [
+        {
+          "id": "M-KRG-S",
+          "name": "Kargil",
+          "revenue_villages": [
+            {
+              "id": "RV-KRG",
+              "name": "Kargil Town (Revenue Village)",
+              "gram_panchayats": [
+                {
+                  "id": "GP-KMC-Z1",
+                  "name": "Kargil Municipal Committee Zone 1",
+                  "villages": [
+                    {
+                      "id": "VC-KRG",
+                      "name": "Kargil",
+                      "pincode": "194103"
+                    }
+                  ],
+                  "cities": [],
+                  "wards": [
+                    {
+                      "id": "W-KRG-03",
+                      "name": "Ward 03 - Kargil"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

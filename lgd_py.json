@@ -1,0 +1,86 @@
+{
+  "schema_version": "1.0",
+  "state": {
+    "id": "U-34",
+    "code": "py",
+    "lgd_code": "34",
+    "type": "ut",
+    "name": "Puducherry"
+  },
+  "data_completeness": "starter_schema_ready_for_lgd_csv_merge",
+  "source_note": "Populate remaining regions, communes/blocks, revenue villages, village panchayats, villages, cities & wards from lgdirectory.gov.in.",
+  "districts": [
+    {
+      "id": "D-PDC",
+      "name": "Puducherry",
+      "mandals": [
+        {
+          "id": "M-PDC-C",
+          "name": "Puducherry",
+          "revenue_villages": [
+            {
+              "id": "RV-WHF",
+              "name": "White Town (Revenue Village)",
+              "gram_panchayats": [
+                {
+                  "id": "GP-PMC-Z1",
+                  "name": "Puducherry Municipality Zone 1",
+                  "villages": [],
+                  "cities": [
+                    {
+                      "id": "C-PDC",
+                      "name": "Puducherry",
+                      "pincode": "605001"
+                    }
+                  ],
+                  "wards": [
+                    {
+                      "id": "W-PDC-12",
+                      "name": "Ward 12 - White Town"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "D-KKL",
+      "name": "Karaikal",
+      "mandals": [
+        {
+          "id": "M-KKL-C",
+          "name": "Karaikal",
+          "revenue_villages": [
+            {
+              "id": "RV-KKL",
+              "name": "Karaikal Town (Revenue Village)",
+              "gram_panchayats": [
+                {
+                  "id": "GP-KMC-Z1",
+                  "name": "Karaikal Municipality Zone 1",
+                  "villages": [
+                    {
+                      "id": "VC-KKL",
+                      "name": "Karaikal",
+                      "pincode": "609602"
+                    }
+                  ],
+                  "cities": [],
+                  "wards": [
+                    {
+                      "id": "W-KKL-05",
+                      "name": "Ward 05 - Karaikal"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

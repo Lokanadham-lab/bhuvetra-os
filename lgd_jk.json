@@ -1,0 +1,86 @@
+{
+  "schema_version": "1.0",
+  "state": {
+    "id": "U-01",
+    "code": "jk",
+    "lgd_code": "01",
+    "type": "ut",
+    "name": "Jammu and Kashmir"
+  },
+  "data_completeness": "starter_schema_ready_for_lgd_csv_merge",
+  "source_note": "Populate remaining districts, tehsils/blocks, revenue villages, gram panchayats, villages, cities & wards from lgdirectory.gov.in.",
+  "districts": [
+    {
+      "id": "D-SGR",
+      "name": "Srinagar",
+      "mandals": [
+        {
+          "id": "M-SGR-N",
+          "name": "Srinagar North",
+          "revenue_villages": [
+            {
+              "id": "RV-LAL",
+              "name": "Lal Chowk (Revenue Village)",
+              "gram_panchayats": [
+                {
+                  "id": "GP-SMC-W",
+                  "name": "SMC Central Zone",
+                  "villages": [],
+                  "cities": [
+                    {
+                      "id": "C-SGR",
+                      "name": "Srinagar",
+                      "pincode": "190001"
+                    }
+                  ],
+                  "wards": [
+                    {
+                      "id": "W-SGR-22",
+                      "name": "Ward 22 - Lal Chowk"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "D-JMU",
+      "name": "Jammu",
+      "mandals": [
+        {
+          "id": "M-JMU-S",
+          "name": "Jammu",
+          "revenue_villages": [
+            {
+              "id": "RV-GNH",
+              "name": "Gandhi Nagar (Revenue Village)",
+              "gram_panchayats": [
+                {
+                  "id": "GP-JMC-W",
+                  "name": "JMC South Zone",
+                  "villages": [],
+                  "cities": [
+                    {
+                      "id": "C-JMU",
+                      "name": "Jammu",
+                      "pincode": "180004"
+                    }
+                  ],
+                  "wards": [
+                    {
+                      "id": "W-JMU-41",
+                      "name": "Ward 41 - Gandhi Nagar"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

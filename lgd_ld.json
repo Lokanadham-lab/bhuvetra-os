@@ -1,0 +1,80 @@
+{
+  "schema_version": "1.0",
+  "state": {
+    "id": "U-31",
+    "code": "ld",
+    "lgd_code": "31",
+    "type": "ut",
+    "name": "Lakshadweep"
+  },
+  "data_completeness": "starter_schema_ready_for_lgd_csv_merge",
+  "source_note": "Populate remaining islands, blocks/sub-divisions, revenue villages, village panchayats, villages, cities & wards from lgdirectory.gov.in.",
+  "districts": [
+    {
+      "id": "D-LKD",
+      "name": "Lakshadweep",
+      "mandals": [
+        {
+          "id": "M-KVT",
+          "name": "Kavaratti",
+          "revenue_villages": [
+            {
+              "id": "RV-KVT",
+              "name": "Kavaratti (Revenue Village)",
+              "gram_panchayats": [
+                {
+                  "id": "GP-KVT-VP",
+                  "name": "Kavaratti Village Panchayat",
+                  "villages": [
+                    {
+                      "id": "VC-KVT",
+                      "name": "Kavaratti",
+                      "pincode": "682555"
+                    }
+                  ],
+                  "cities": [],
+                  "wards": [
+                    {
+                      "id": "W-KVT-04",
+                      "name": "Ward 04 - Kavaratti"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "M-AGT",
+          "name": "Agatti",
+          "revenue_villages": [
+            {
+              "id": "RV-AGT",
+              "name": "Agatti (Revenue Village)",
+              "gram_panchayats": [
+                {
+                  "id": "GP-AGT-VP",
+                  "name": "Agatti Village Panchayat",
+                  "villages": [
+                    {
+                      "id": "VC-AGT",
+                      "name": "Agatti",
+                      "pincode": "682553"
+                    }
+                  ],
+                  "cities": [],
+                  "wards": [
+                    {
+                      "id": "W-AGT-02",
+                      "name": "Ward 02 - Agatti"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

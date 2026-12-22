@@ -1,0 +1,122 @@
+{
+  "schema_version": "1.0",
+  "state": {
+    "id": "U-38",
+    "code": "dnhdd",
+    "lgd_code": "38",
+    "type": "ut",
+    "name": "Dadra and Nagar Haveli and Daman and Diu"
+  },
+  "data_completeness": "starter_schema_ready_for_lgd_csv_merge",
+  "source_note": "Populate remaining districts, taluks/blocks, revenue villages, gram panchayats, villages, cities & wards from lgdirectory.gov.in.",
+  "districts": [
+    {
+      "id": "D-DNH",
+      "name": "Dadra and Nagar Haveli",
+      "mandals": [
+        {
+          "id": "M-SLV",
+          "name": "Silvassa",
+          "revenue_villages": [
+            {
+              "id": "RV-SLV",
+              "name": "Silvassa (Revenue Village)",
+              "gram_panchayats": [
+                {
+                  "id": "GP-SMC-Z1",
+                  "name": "Silvassa Municipal Council Zone 1",
+                  "villages": [],
+                  "cities": [
+                    {
+                      "id": "C-SLV",
+                      "name": "Silvassa",
+                      "pincode": "396230"
+                    }
+                  ],
+                  "wards": [
+                    {
+                      "id": "W-SLV-07",
+                      "name": "Ward 07 - Silvassa"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "D-DMN",
+      "name": "Daman",
+      "mandals": [
+        {
+          "id": "M-DMN-C",
+          "name": "Daman",
+          "revenue_villages": [
+            {
+              "id": "RV-NDI",
+              "name": "Nani Daman (Revenue Village)",
+              "gram_panchayats": [
+                {
+                  "id": "GP-DMC-Z1",
+                  "name": "Daman Municipal Council Zone 1",
+                  "villages": [
+                    {
+                      "id": "VC-NDI",
+                      "name": "Nani Daman",
+                      "pincode": "396210"
+                    }
+                  ],
+                  "cities": [],
+                  "wards": [
+                    {
+                      "id": "W-DMN-05",
+                      "name": "Ward 05 - Nani Daman"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "D-DIU",
+      "name": "Diu",
+      "mandals": [
+        {
+          "id": "M-DIU-C",
+          "name": "Diu",
+          "revenue_villages": [
+            {
+              "id": "RV-DIU",
+              "name": "Diu Town (Revenue Village)",
+              "gram_panchayats": [
+                {
+                  "id": "GP-DMC-DIU",
+                  "name": "Diu Municipal Council",
+                  "villages": [
+                    {
+                      "id": "VC-DIU",
+                      "name": "Diu",
+                      "pincode": "362520"
+                    }
+                  ],
+                  "cities": [],
+                  "wards": [
+                    {
+                      "id": "W-DIU-04",
+                      "name": "Ward 04 - Diu"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
