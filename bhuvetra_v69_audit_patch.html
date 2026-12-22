@@ -1,0 +1,19 @@
+<!-- BhuVetra OS v69 Audit Patch: Single LGD source, unified version, mobile input fixes -->
+<style>
+  .bv-input, .bv-select { min-width: 0; max-width: 100%; box-sizing: border-box; }
+  .bv-header-bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .bv-badge-version::after { content: "v69"; }
+</style>
+<script>
+  // 1. Single source of truth for LGD selection (syncs top bar & card #1)
+  window.BhuVetraLGD = window.BhuVetraLGD || { stateCode: "ap", district: "", mandal: "" };
+  function syncLgdSelectors(sourceEl) {
+    const val = sourceEl.value;
+    document.querySelectorAll('[data-lgd-sync="state"]').forEach(el => {
+      if (el !== sourceEl) el.value = val;
+    });
+    window.BhuVetraLGD.stateCode = val;
+  }
+  // 2. Unit helper: 1 sq.yd = 9 sq.ft
+  function ydToFt(sqYd) { return Number(sqYd || 0) * 9; }
+</script>
