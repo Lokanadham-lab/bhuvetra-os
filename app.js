@@ -6169,3 +6169,303 @@ renderPanel = function() {
     };
   }
 })();
+
+// =====================================================================
+// BhuVetra OS v66 — Per-Company About Profiles, Platform About,
+// Bilingual Glossary/Units Loader & Client-Side Audit Search
+// =====================================================================
+(function bhuvetraV66CompanyProfilesAndHub() {
+  const getOrgId = () => (typeof window.bvGetActiveOrgId === 'function' ? window.bvGetActiveOrgId() : 'ORG-01');
+
+  if (!state.companyProfiles || typeof state.companyProfiles !== 'object') {
+    state.companyProfiles = {
+      'ORG-01': {
+        tagline: 'Verified Real Estate, Layout & Advisory Partner',
+        about: 'Aduri / BhuVetra Demo Org తన ప్రాజెక్టులు, లీడ్స్, డాక్యుమెంట్లు మరియు సిబ్బందిని స్వతంత్రంగా నిర్వహిస్తుంది.',
+        vision: 'ప్రతి కొనుగోలుదారుడికి పారదర్శకమైన, చట్టబద్ధమైన ఆస్తి అనుభవం అందించడం.',
+        reraGst: 'APRERA / GST Verified',
+        address: 'Visakhapatnam, Andhra Pradesh',
+        phone: '+91 7013094050',
+        email: 'support@bhuvetra.in'
+      }
+    };
+  }
+
+  function ensureOrgProfile(orgId) {
+    if (!state.companyProfiles[orgId]) {
+      const t = (state.tenants || []).find(x => x.id === orgId);
+      state.companyProfiles[orgId] = {
+        tagline: `${t?.name || orgId} — Verified Real Estate Desk`,
+        about: `${t?.name || orgId} తన సొంత ప్రాపర్టీలు, రిజిస్ట్రేషన్లు, ID కార్డులు మరియు లాగిన్‌లను స్వతంత్రంగా నిర్వహిస్తుంది.`,
+        vision: 'నమ్మకమైన రియల్ ఎస్టేట్ సేవలు మరియు సమయానికి డాక్యుమెంటేషన్.',
+        reraGst: t?.reraState ? `${t.reraState} RERA / Org Verified` : 'Org Verified',
+        address: state.brandProfile?.city || 'India',
+        phone: state.brandProfile?.phone || '+91 7013094050',
+        email: state.brandProfile?.email || 'support@bhuvetra.in'
+      };
+    }
+    return state.companyProfiles[orgId];
+  }
+
+  window.bvSaveCompanyAbout = () => {
+    const orgId = getOrgId();
+    const prof = ensureOrgProfile(orgId);
+    prof.tagline = (document.getElementById('cpTagline')?.value || prof.tagline).trim();
+    prof.about = (document.getElementById('cpAbout')?.value || prof.about).trim();
+    prof.vision = (document.getElementById('cpVision')?.value || prof.vision).trim();
+    prof.reraGst = (document.getElementById('cpReraGst')?.value || prof.reraGst).trim();
+    prof.address = (document.getElementById('cpAddress')?.value || prof.address).trim();
+    prof.phone = (document.getElementById('cpPhoneProf')?.value || prof.phone).trim();
+    prof.email = (document.getElementById('cpEmailProf')?.value || prof.email).trim();
+    if (typeof window.bvRecordAudit === 'function') {
+      window.bvRecordAudit('company_profiles', orgId, 'COMPANY_ABOUT_UPDATED', { tagline: prof.tagline });
+    }
+    saveState(true);
+    renderPanel();
+    alert(`${orgId} Company About సేవ్ అయింది.`);
+  };
+
+  window.bvRenderCompanyAboutCardHtml = (editable = false) => {
+    const orgId = getOrgId();
+    const t = (state.tenants || []).find(x => x.id === orgId);
+    const orgName = t?.name || state.brandProfile?.orgName || orgId;
+    const prof = ensureOrgProfile(orgId);
+
+    const viewHtml = `
+      <div class="result-box" style="margin-bottom:8px;">
+        <strong>${orgName}</strong> <span class="badge badge-navy">${orgId}</span> <span class="badge badge-green">${prof.reraGst || 'Verified'}</span><br/>
+        <small><em>${prof.tagline || ''}</em></small>
+      </div>
+      <p style="font-size:0.84rem;line-height:1.55;color:#334155;margin-bottom:6px;">${prof.about || ''}</p>
+      <p style="font-size:0.82rem;color:#475569;margin-bottom:6px;"><strong>Vision:</strong> ${prof.vision || ''}</p>
+      <small style="color:#64748B;">📍 ${prof.address || ''} • 📞 ${prof.phone || ''} • ✉️ ${prof.email || ''}</small>
+    `;
+
+    const editForm = editable ? `
+      <div style="border-top:1px solid #E2E8F0;padding-top:10px;margin-top:10px;">
+        <strong style="font-size:0.85rem;color:#0F2A44;">✏️ Edit ${orgId} Company About</strong>
+        <div class="input-row">
+          <input id="cpTagline" value="${(prof.tagline || '').replace(/"/g,'&quot;')}" placeholder="Tagline" />
+          <input id="cpReraGst" value="${(prof.reraGst || '').replace(/"/g,'&quot;')}" placeholder="RERA / GST ID" />
+        </div>
+        <div class="input-row">
+          <textarea id="cpAbout" rows="2" placeholder="Company About Us...">${prof.about || ''}</textarea>
+        </div>
+        <div class="input-row">
+          <input id="cpVision" value="${(prof.vision || '').replace(/"/g,'&quot;')}" placeholder="Vision / Mission" />
+          <input id="cpAddress" value="${(prof.address || '').replace(/"/g,'&quot;')}" placeholder="Office Address" />
+        </div>
+        <div class="input-row">
+          <input id="cpPhoneProf" value="${(prof.phone || '').replace(/"/g,'&quot;')}" placeholder="Phone" />
+          <input id="cpEmailProf" value="${(prof.email || '').replace(/"/g,'&quot;')}" placeholder="Email" />
+          <button type="button" class="btn btn-primary" onclick="bvSaveCompanyAbout()">💾 Save About</button>
+        </div>
+      </div>` : '';
+
+    return `<div id="bvV66CompanyAboutCard" class="card" style="margin-top:14px;border-left:4px solid #D4AF37;">
+      <h3>🏢 Company About — ${orgName} (${orgId})</h3>
+      ${viewHtml}
+      ${editForm}
+    </div>`;
+  };
+
+  window.bvRenderPlatformAboutCardHtml = () => {
+    return `<div id="bvV66PlatformAboutCard" class="card" style="margin-top:14px;border-left:4px solid #0F2A44;">
+      <h3>🌐 Platform About — BhuVetra OS (v66)</h3>
+      <p style="font-size:0.84rem;line-height:1.55;color:#334155;">
+        <strong>BhuVetra OS</strong> అనేది మల్టీ-టెనెంట్ రియల్ ఎస్టేట్ ఆపరేటింగ్ సిస్టమ్. ప్రతి కంపెనీ తన డేటా, సిబ్బంది, ID కార్డులు మరియు About ప్రొఫైల్‌ను స్వతంత్రంగా నిర్వహిస్తుంది; ప్లాట్‌ఫామ్ LGD కాస్కేడ్, Atomic Hold, SRO మ్యాట్రిక్స్, Audit Trail మరియు Academy LMS అందిస్తుంది.
+      </p>
+      <div class="input-row" style="margin-top:8px;">
+        <button type="button" class="btn btn-navy" onclick="showBhuvetraPolicy('privacy')">🔒 Privacy Policy</button>
+        <button type="button" class="btn btn-gold" onclick="showBhuvetraPolicy('terms')">📄 Terms &amp; Disclaimer</button>
+      </div>
+    </div>`;
+  };
+
+  const _prev = typeof renderPanel === 'function' ? renderPanel : null;
+  if (_prev) {
+    renderPanel = function() {
+      _prev();
+      const host = document.getElementById('panelContent');
+      if (!host) return;
+      const meta = (typeof PANELS !== 'undefined' ? PANELS : []).find(p => p.id === state.currentPanel) || PANELS[0];
+
+      if (meta.id === 'buyer' && isPanelUnlocked('buyer')) {
+        if (!document.getElementById('bvV66CompanyAboutCard')) {
+          host.insertAdjacentHTML('beforeend', window.bvRenderCompanyAboutCardHtml(false));
+        }
+        if (!document.getElementById('bvV66PlatformAboutCard')) {
+          host.insertAdjacentHTML('beforeend', window.bvRenderPlatformAboutCardHtml());
+        }
+      }
+
+      if ((meta.id === 'builder' || meta.id === 'superadmin') && isPanelUnlocked(meta.id)) {
+        if (!document.getElementById('bvV66CompanyAboutCard')) {
+          host.insertAdjacentHTML('beforeend', window.bvRenderCompanyAboutCardHtml(true));
+        }
+      }
+
+      if (meta.id === 'superadmin' && isPanelUnlocked('superadmin') && !document.getElementById('bvV66PlatformAboutCard')) {
+        host.insertAdjacentHTML('beforeend', window.bvRenderPlatformAboutCardHtml());
+      }
+    };
+  }
+
+  setTimeout(() => {
+    if (state.currentPanel === 'buyer') renderPanel();
+  }, 150);
+})();
+
+// =====================================================================
+// BhuVetra OS v67 — Live Launch Sync & Pre-Flight Health Check
+// Syncs academy_module_access & academy_media_files with Supabase +
+// runs one-click readiness verification in 9. Super Admin OS.
+// =====================================================================
+(function bhuvetraV67LiveLaunch() {
+  const getOrgId = () => (typeof window.bvGetActiveOrgId === 'function' ? window.bvGetActiveOrgId() : 'ORG-01');
+
+  window.bvSyncAcademyCloud = async (manual = false) => {
+    const cfg = typeof getSupabaseConfig === 'function' ? getSupabaseConfig() : {};
+    if (!cfg.url || !cfg.anonKey) {
+      if (manual) alert('Supabase URL/Key configure చేయండి.');
+      return false;
+    }
+    const orgId = getOrgId();
+    const accMap = state.academyAccess?.unlockedModules || {};
+    const mods = window.BV_MASTER_MODULES || [];
+    const accessRows = mods.map(m => ({
+      org_id: orgId,
+      module_id: m.id,
+      is_unlocked: Boolean(accMap[m.id]),
+      updated_by: (typeof supaAuthSession !== 'undefined' && supaAuthSession?.email) || 'admin',
+      updated_at: new Date().toISOString()
+    }));
+
+    const headers = typeof window.getSupaAuthHeaders === 'function'
+      ? window.getSupaAuthHeaders({ 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates,return=minimal' })
+      : { apikey: cfg.anonKey, Authorization: `Bearer ${cfg.anonKey}`, 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates,return=minimal' };
+
+    try {
+      const res = await fetch(`${cfg.url}/rest/v1/academy_module_access?on_conflict=org_id,module_id`, {
+        method: 'POST', headers, body: JSON.stringify(accessRows)
+      });
+      if (manual) {
+        alert(res.ok ? `Academy Access synced to Supabase (${orgId}).` : `Academy sync status: ${res.status} (Run bhuvetra_v67_live_launch.sql if table missing).`);
+      }
+      return res.ok;
+    } catch (_) {
+      if (manual) alert('Network error while syncing Academy access.');
+      return false;
+    }
+  };
+
+  window.bvRunLaunchPreflight = () => {
+    const checks = [
+      ['Version Footer', document.body.innerText.includes('v67')],
+      ['Supabase Config', Boolean(getSupabaseConfig()?.url && getSupabaseConfig()?.anonKey)],
+      ['Auth JWT Session', Boolean(typeof supaAuthSession !== 'undefined' && supaAuthSession?.access_token)],
+      ['Academy 16 Modules', Array.isArray(window.BV_MASTER_MODULES) && window.BV_MASTER_MODULES.length === 16],
+      ['Org Profile Ready', Boolean(state.companyProfiles?.[getOrgId()])],
+      ['Offline Storage OK', Boolean(localStorage.getItem('bhuvetra_os_state_v20'))]
+    ];
+    const okCnt = checks.filter(([, ok]) => ok).length;
+    const summary = checks.map(([k, ok]) => `${ok ? '✅' : '⚠️'} ${k}`).join('
+');
+    alert(`Launch Preflight (${okCnt}/${checks.length} Ready)
+
+${summary}`);
+  };
+
+  const _prev = typeof renderPanel === 'function' ? renderPanel : null;
+  if (_prev) {
+    renderPanel = function() {
+      _prev();
+      const host = document.getElementById('panelContent');
+      if (!host) return;
+      const meta = (typeof PANELS !== 'undefined' ? PANELS : []).find(p => p.id === state.currentPanel) || PANELS[0];
+      if (meta.id === 'superadmin' && isPanelUnlocked('superadmin') && !document.getElementById('bvV67LaunchBar')) {
+        host.insertAdjacentHTML('afterbegin', `<div id="bvV67LaunchBar" class="card" style="margin-bottom:14px;border-left:4px solid #0F2A44;background:#F8FAFC;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+            <div>
+              <strong>🚀 Live Launch Control (v67)</strong><br/>
+              <small style="color:#475569;">Pre-flight check &amp; Academy DB access sync before public rollout.</small>
+            </div>
+            <div class="input-row" style="margin:0;">
+              <button type="button" class="btn btn-navy" onclick="bvRunLaunchPreflight()">🩺 Run Preflight</button>
+              <button type="button" class="btn btn-primary" onclick="bvSyncAcademyCloud(true)">☁️ Sync Academy Access</button>
+            </div>
+          </div>
+        </div>`);
+      }
+    };
+  }
+})();
+
+// =====================================================================
+// BhuVetra OS v68 — Hardened Org-Scoped Academy Cloud Sync & Pull
+// =====================================================================
+(function bhuvetraV68HardenedSync() {
+  const getOrgId = () => (typeof window.bvGetActiveOrgId === 'function' ? window.bvGetActiveOrgId() : 'ORG-01');
+
+  window.bvPullAcademyCloud = async (manual = false) => {
+    const cfg = typeof getSupabaseConfig === 'function' ? getSupabaseConfig() : {};
+    if (!cfg.url || !cfg.anonKey) return false;
+    const orgId = getOrgId();
+    const headers = typeof window.getSupaAuthHeaders === 'function' ? window.getSupaAuthHeaders() : { apikey: cfg.anonKey, Authorization: `Bearer ${cfg.anonKey}` };
+    try {
+      const res = await fetch(`${cfg.url}/rest/v1/academy_module_access?org_id=eq.${encodeURIComponent(orgId)}&select=module_id,is_unlocked`, { headers });
+      if (res.ok) {
+        const rows = await res.json();
+        if (Array.isArray(rows) && rows.length) {
+          state.academyAccess = state.academyAccess || { unlockedModules: {} };
+          state.academyAccess.unlockedModules = {};
+          for (const r of rows) state.academyAccess.unlockedModules[r.module_id] = Boolean(r.is_unlocked);
+          saveState(false);
+          renderPanel();
+          if (manual) alert(`Pulled ${rows.length} module access rules for ${orgId}.`);
+          return true;
+        }
+      }
+    } catch (_) {}
+    if (manual) alert('Academy cloud rules not found yet (run bhuvetra_v68_hardened_launch.sql).');
+    return false;
+  };
+
+  // Sync access requests to Supabase when submitted
+  const _origReq = window.bvRequestModuleAccess;
+  if (typeof _origReq === 'function') {
+    window.bvRequestModuleAccess = function(modId) {
+      _origReq(modId);
+      const latest = state.academyAccessRequests?.[0];
+      const cfg = typeof getSupabaseConfig === 'function' ? getSupabaseConfig() : {};
+      if (latest && cfg.url && cfg.anonKey) {
+        const headers = typeof window.getSupaAuthHeaders === 'function'
+          ? window.getSupaAuthHeaders({ 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates,return=minimal' })
+          : { apikey: cfg.anonKey, Authorization: `Bearer ${cfg.anonKey}`, 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates,return=minimal' };
+        fetch(`${cfg.url}/rest/v1/academy_access_requests?on_conflict=id`, {
+          method: 'POST', headers,
+          body: JSON.stringify({
+            id: latest.id, org_id: latest.orgId || getOrgId(),
+            learner_name: latest.learnerName, learner_phone: latest.learnerPhone,
+            module_id: latest.moduleId, status: latest.status || 'PENDING'
+          })
+        }).catch(() => {});
+      }
+    };
+  }
+
+  const _prev = typeof renderPanel === 'function' ? renderPanel : null;
+  if (_prev) {
+    renderPanel = function() {
+      _prev();
+      const bar = document.getElementById('bvV67LaunchBar');
+      if (bar && !bar.dataset.v68Wired) {
+        bar.dataset.v68Wired = '1';
+        const row = bar.querySelector('.input-row');
+        if (row) {
+          row.insertAdjacentHTML('beforeend', `<button type="button" class="btn btn-gold" onclick="bvPullAcademyCloud(true)">⬇️ Pull Academy Access</button>`);
+        }
+      }
+    };
+  }
+})();

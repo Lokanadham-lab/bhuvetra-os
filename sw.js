@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bhuvetra-os-v65-hybrid-20261221';
+const CACHE_NAME = 'bhuvetra-os-v68-hybrid-20261221';
 const ASSETS = [
   './',
   './index.html',
