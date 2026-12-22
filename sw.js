@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bhuvetra-os-v88-cache';
+const CACHE_NAME = 'bhuvetra-os-v88-1-cache';
 const ASSETS = ['./', './index.html'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE_NAME).then(c => c.addAll(ASSETS)).catch(() => {}));

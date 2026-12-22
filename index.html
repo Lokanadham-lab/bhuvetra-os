@@ -62,6 +62,26 @@
       body.printing-id-card #v76DigitalIdCardSection { border: none !important; box-shadow: none !important; }
     }
 
+  
+    .pill { white-space:nowrap; flex-shrink:0; }
+    .card code { word-break:break-all; }
+    @media (max-width: 640px) {
+      header { padding:8px 10px; gap:6px; }
+      .hdr-brand { height:32px; }
+      .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-2 { grid-template-columns: 1fr; }
+      .plot-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .panel-tabs { max-height:92px; overflow-y:auto; }
+      body.compact-suite .card[id^="v80"],
+      body.compact-suite .card[id^="v81"],
+      body.compact-suite .card[id^="v82"],
+      body.compact-suite .card[id^="v83"],
+      body.compact-suite .card[id^="v84"],
+      body.compact-suite .card[id^="v85"],
+      body.compact-suite .card[id^="v86"],
+      body.compact-suite .card[id^="v87"] { display:none !important; }
+    }
+
   </style>
 </head>
 <body>
@@ -254,7 +274,7 @@
           <h3 style="margin:0;">Company Identity & Verification Passport (Differentiator)</h3>
           <div class="muted" id="orgBrandMeta">Custom brand profile, verified badge, trust index & direct WhatsApp desk per ?org=</div>
         </div>
-        <span class="badge" id="trustScoreBadge">Trust Score: 94 / 100 • Verified</span>
+        <span class="badge" id="trustScoreBadge">Trust Score: 35 / 100 • In Review</span>
       </div>
       <div class="grid-4" style="margin-top:10px;">
         <input id="orgBrandName" placeholder="Company Name (e.g. Aduri Infra)" />
@@ -4034,6 +4054,69 @@ Cron: cleanup_expired_holds() -> ${cron}`;
     });
 
     renderV88Logs();
+
+  
+    // v88-Polish: Single Source of Truth Trust Score, Mobile Compact Suite Toggle & Telugu Labels
+    (function applyBhuvetraPolish() {
+      const org = typeof getActiveOrgId === "function" ? getActiveOrgId() : "lokanadha-sarvabhouma";
+      const mainEl = document.querySelector("main");
+      if (mainEl && !document.getElementById("bvMobileSuiteBar")) {
+        const bar = document.createElement("section");
+        bar.className = "card";
+        bar.id = "bvMobileSuiteBar";
+        bar.style.cssText = "display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:10px 14px;";
+        bar.innerHTML = `
+          <div class="muted"><strong style="color:var(--brand-dark);">Workspace:</strong> ${org} • <span id="bvSuiteModeLabel">Full Suite (v72–v88)</span></div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="secondary" id="bvToggleCompactBtn">Compact Mobile View</button>
+            <button type="button" id="bvJumpCoreBtn">Core Desks</button>
+            <button type="button" class="secondary" id="bvJumpV88Btn">v88 Console</button>
+          </div>
+        `;
+        mainEl.insertBefore(bar, mainEl.firstChild);
+        document.getElementById("bvToggleCompactBtn")?.addEventListener("click", () => {
+          document.body.classList.toggle("compact-suite");
+          const isCompact = document.body.classList.contains("compact-suite");
+          const lbl = document.getElementById("bvSuiteModeLabel");
+          if (lbl) lbl.textContent = isCompact ? "Compact (Core + v88)" : "Full Suite (v72–v88)";
+          toast(isCompact ? "Compact mobile view ON" : "Full suite view ON");
+        });
+        document.getElementById("bvJumpCoreBtn")?.addEventListener("click", () => {
+          document.getElementById("universalInventoryCard")?.scrollIntoView({ behavior: "smooth" });
+        });
+        document.getElementById("bvJumpV88Btn")?.addEventListener("click", () => {
+          document.getElementById("v88FinalPanelsMatrixCard")?.scrollIntoView({ behavior: "smooth" });
+        });
+      }
+
+      // Fix org_plots status text overlap by placing it cleanly inside orgPlotsMeta
+      const orgPlotsMeta = document.getElementById("orgPlotsMeta");
+      if (orgPlotsMeta && orgPlotsMeta.textContent.includes("Pulled live holds")) {
+        orgPlotsMeta.textContent = `Cloud inventory synced for ${org} • Add or update plots below.`;
+      }
+
+      // Telugu UI labels enhancement when lang === 'te'
+      const TE_MAP = {
+        "orgBrandCard h3": "కంపెనీ గుర్తింపు & వెరిఫికేషన్ పాస్‌పోర్ట్",
+        "trustProofCard h3": "ప్లాట్ వెరిఫికేషన్ పాస్‌పోర్ట్ & ఫీల్డ్ ప్రూఫ్ లాగ్",
+        "printDossierCard h3": "బయ్యర్ QR & ప్రింట్ డోసియర్",
+        "securityAuditCard h3": "అడ్మిన్ PIN గార్డ్ & ఆడిట్ ట్రైల్",
+        "universalInventoryCard h3": "యూనివర్సల్ ప్రాపర్టీ & రెంటల్ ఇన్వెంటరీ",
+        "v88FinalPanelsMatrixCard h3": "BhuVetra OS v88 — 9 ప్యానెల్స్ కమాండ్ సెంటర్"
+      };
+      if ((localStorage.getItem("bv_lang") || "te") === "te") {
+        Object.entries(TE_MAP).forEach(([sel, txt]) => {
+          const el = document.querySelector("#" + sel);
+          if (el && !el.dataset.teDone) {
+            el.dataset.teDone = "1";
+            el.insertAdjacentHTML("beforeend", ` <span class="muted" style="font-weight:500;">(${txt})</span>`);
+          }
+        });
+      }
+
+      // Sync Trust Score single source of truth
+      if (typeof updateTrustScore === "function") updateTrustScore();
+    })();
 
   </script>
 </body>
