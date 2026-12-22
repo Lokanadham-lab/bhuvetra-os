@@ -1,67 +1,55 @@
-[
-  {
-    "term": "RERA",
-    "category": "Legal",
-    "desc": "Real Estate (Regulation and Development) Act registration for transparent project delivery and buyer protection."
-  },
-  {
-    "term": "LP / DTCP / HMDA / VMRDA",
-    "category": "Approvals",
-    "desc": "Official layout permit and urban development authority approvals ensuring valid roads, open spaces, and zoning."
-  },
-  {
-    "term": "EC (Encumbrance Certificate)",
-    "category": "Legal",
-    "desc": "Certificate showing all registered transactions, mortgages, or claims on a property over a period (13-30 years)."
-  },
-  {
-    "term": "Link Documents",
-    "category": "Legal",
-    "desc": "Chain of past sale deeds proving clear, continuous ownership title."
-  },
-  {
-    "term": "Mortgage / EWS / OSR",
-    "category": "Approvals",
-    "desc": "Plots/units locked by authorities until infrastructure is completed, or reserved for open spaces / EWS."
-  },
-  {
-    "term": "1B / Adangal / Pahani / 7/12",
-    "category": "Revenue",
-    "desc": "State revenue land records confirming survey number, landowner, extent, and cultivation/title status."
-  },
-  {
-    "term": "Carpet Area",
-    "category": "Units",
-    "desc": "Net usable floor area inside an apartment (mandatory under RERA for pricing disclosure)."
-  },
-  {
-    "term": "UDS",
-    "category": "Units",
-    "desc": "Undivided Share of Land allotted to an apartment owner."
-  },
-  {
-    "term": "PLC",
-    "category": "Pricing",
-    "desc": "Preferential Location Charges for East-facing, Corner, Park-view, or High-Floor units."
-  },
-  {
-    "term": "TDS Sec 194-IA",
-    "category": "Tax",
-    "desc": "1% TDS deducted by buyer on immovable property transactions of ₹50 lakh and above."
-  },
-  {
-    "term": "TDS Sec 194H",
-    "category": "Tax",
-    "desc": "TDS applicable on channel partner/brokerage commission payouts as per Income Tax rules."
-  },
-  {
-    "term": "APF",
-    "category": "Finance",
-    "desc": "Approved Project Financial number issued by banks after legal verification for home loans."
-  },
-  {
-    "term": "PoA & FEMA / NRE-NRO",
-    "category": "NRI",
-    "desc": "Power of Attorney and RBI/FEMA banking compliance rules for NRI buyers."
-  }
-]
+{
+  "version": "v58",
+  "terms": [
+    {
+      "term": "EC (Encumbrance Certificate)",
+      "te": "బరువు/తాకట్టు ధ్రువీకరణ పత్రం",
+      "desc": "Shows all registered transactions, mortgages, and legal dues on a property over 13-30 years."
+    },
+    {
+      "term": "RERA",
+      "te": "రెరా రిజిస్ట్రేషన్",
+      "desc": "Real Estate Regulatory Authority registration ensuring project transparency and buyer protection."
+    },
+    {
+      "term": "Adangal / Pahani / 1B",
+      "te": "అడంగల్ / పహాణి / 1B రికార్డు",
+      "desc": "Official land revenue record showing survey number, extent, and ownership details."
+    },
+    {
+      "term": "FMB (Field Measurement Book)",
+      "te": "ఎఫ్.ఎం.బి సర్వే స్కెచ్",
+      "desc": "Government survey map showing exact dimensions and boundaries of a land parcel."
+    },
+    {
+      "term": "NALA Conversion",
+      "te": "నాలా కన్వర్షన్",
+      "desc": "Non-Agricultural Land Assessment order converting agricultural land for residential/commercial use."
+    },
+    {
+      "term": "Atomic Hold",
+      "te": "24-గంటల ఆటోమిక్ హోల్డ్",
+      "desc": "Exclusive row-locked 24-hour reservation preventing double-booking of the same plot."
+    },
+    {
+      "term": "APF (Approved Project Finance)",
+      "te": "బ్యాంక్ ఏపీఎఫ్ అనుమతి",
+      "desc": "Pre-approval from banks (SBI/HDFC/ICICI) enabling faster home/plot loan disbursement."
+    },
+    {
+      "term": "TDS Sec 194-IA",
+      "te": "టీడీఎస్ 194-IA (1%)",
+      "desc": "1% tax deducted at source on immovable property transfers valued at Rs 50 lakh or above."
+    },
+    {
+      "term": "TDS Sec 194-H",
+      "te": "టీడీఎస్ 194-H",
+      "desc": "Tax deducted at source on channel partner / broker commission payouts."
+    },
+    {
+      "term": "LGD Code",
+      "te": "ఎల్.జీ.డీ కోడ్",
+      "desc": "Local Government Directory standardized identifier for States, Districts, Mandals, Villages, and Wards."
+    }
+  ]
+}

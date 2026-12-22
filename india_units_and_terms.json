@@ -1,111 +1,60 @@
 {
-  "languages": [
+  "version": "v58",
+  "base_unit": "sqft",
+  "units": [
     {
-      "code": "en",
-      "name": "English"
+      "id": "sqft",
+      "name": "Square Feet (Sq.Ft)",
+      "te": "చదరపు అడుగు",
+      "to_sqft": 1.0
     },
     {
-      "code": "te",
-      "name": "తెలుగు (Telugu)"
+      "id": "sqyd",
+      "name": "Square Yard / Gajam (Sq.Yd)",
+      "te": "గజం",
+      "to_sqft": 9.0
     },
     {
-      "code": "hi",
-      "name": "हिन्दी (Hindi)"
+      "id": "sqm",
+      "name": "Square Meter (Sq.M)",
+      "te": "చదరపు మీటరు",
+      "to_sqft": 10.7639
     },
     {
-      "code": "ta",
-      "name": "தமிழ் (Tamil)"
+      "id": "cent",
+      "name": "Cent",
+      "te": "సెంటు",
+      "to_sqft": 435.6
     },
     {
-      "code": "kn",
-      "name": "ಕನ್ನಡ (Kannada)"
+      "id": "guntha",
+      "name": "Guntha",
+      "te": "గుంట",
+      "to_sqft": 1089.0
     },
     {
-      "code": "ml",
-      "name": "മലയാളം (Malayalam)"
+      "id": "ankanam",
+      "name": "Ankanam (AP/Rayalaseema)",
+      "te": "అంకణం",
+      "to_sqft": 72.0
     },
     {
-      "code": "mr",
-      "name": "मराठी (Marathi)"
+      "id": "acre",
+      "name": "Acre",
+      "te": "ఎకరం",
+      "to_sqft": 43560.0
     },
     {
-      "code": "gu",
-      "name": "ગુજરાતી (Gujarati)"
-    },
-    {
-      "code": "bn",
-      "name": "বাংলা (Bengali)"
-    },
-    {
-      "code": "pa",
-      "name": "ਪੰਜਾਬੀ (Punjabi)"
-    },
-    {
-      "code": "or",
-      "name": "ଓଡ଼ିଆ (Odia)"
-    },
-    {
-      "code": "as",
-      "name": "অসমীয়া (Assamese)"
-    },
-    {
-      "code": "ur",
-      "name": "اردو (Urdu)",
-      "dir": "rtl"
+      "id": "hectare",
+      "name": "Hectare",
+      "te": "హెక్టారు",
+      "to_sqft": 107639.1
     }
   ],
-  "area_units_to_sqft": {
-    "sqft": 1.0,
-    "sqyd_gaj": 9.0,
-    "cent": 435.6,
-    "guntha": 1089.0,
-    "ground": 2400.0,
-    "ankanam": 72.0,
-    "acre": 43560.0,
-    "bigha_standard": 27225.0,
-    "kanal": 5445.0,
-    "marla": 272.25
-  },
-  "state_sub_district_labels": {
-    "Andhra Pradesh": {
-      "sub_district": "Mandal",
-      "rera": "APRERA",
-      "stamp_duty_approx_pct": 6.0
-    },
-    "Telangana": {
-      "sub_district": "Mandal",
-      "rera": "TGRERA",
-      "stamp_duty_approx_pct": 5.5
-    },
-    "Maharashtra": {
-      "sub_district": "Taluka",
-      "rera": "MahaRERA",
-      "stamp_duty_approx_pct": 6.0
-    },
-    "Karnataka": {
-      "sub_district": "Taluk",
-      "rera": "KRERA",
-      "stamp_duty_approx_pct": 5.0
-    },
-    "Tamil Nadu": {
-      "sub_district": "Taluk",
-      "rera": "TNRERA",
-      "stamp_duty_approx_pct": 7.0
-    },
-    "Uttar Pradesh": {
-      "sub_district": "Tehsil",
-      "rera": "UPRERA",
-      "stamp_duty_approx_pct": 7.0
-    },
-    "Gujarat": {
-      "sub_district": "Taluka",
-      "rera": "GujRERA",
-      "stamp_duty_approx_pct": 4.9
-    },
-    "West Bengal": {
-      "sub_district": "C.D. Block",
-      "rera": "WBRERA",
-      "stamp_duty_approx_pct": 6.0
-    }
+  "quick_conversions": {
+    "1_acre_in_cents": 100,
+    "1_acre_in_sqyd": 4840,
+    "1_acre_in_guntha": 40,
+    "1_cent_in_sqyd": 48.4
   }
 }
