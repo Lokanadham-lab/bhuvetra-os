@@ -1,0 +1,86 @@
+{
+  "schema_version": "1.0",
+  "state": {
+    "id": "S-36",
+    "code": "ts",
+    "lgd_code": "36",
+    "type": "state",
+    "name": "Telangana"
+  },
+  "data_completeness": "starter_schema_ready_for_lgd_csv_merge",
+  "source_note": "Populate remaining districts, mandals/blocks/tehsils, revenue villages, gram panchayats, villages, cities & wards from lgdirectory.gov.in.",
+  "districts": [
+    {
+      "id": "D-TS-1",
+      "name": "Telangana HQ District",
+      "mandals": [
+        {
+          "id": "M-TS-1",
+          "name": "Hyderabad",
+          "revenue_villages": [
+            {
+              "id": "RV-TS-1",
+              "name": "Hyderabad (Revenue Village)",
+              "gram_panchayats": [
+                {
+                  "id": "GP-TS-1",
+                  "name": "Hyderabad ULB Zone 1",
+                  "villages": [],
+                  "cities": [
+                    {
+                      "id": "C-TS-1",
+                      "name": "Hyderabad",
+                      "pincode": "500001"
+                    }
+                  ],
+                  "wards": [
+                    {
+                      "id": "W-TS-01",
+                      "name": "Ward 01 - Hyderabad"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "D-TS-2",
+      "name": "Warangal District",
+      "mandals": [
+        {
+          "id": "M-TS-2",
+          "name": "Warangal",
+          "revenue_villages": [
+            {
+              "id": "RV-TS-2",
+              "name": "Warangal (Revenue Village)",
+              "gram_panchayats": [
+                {
+                  "id": "GP-TS-2",
+                  "name": "Warangal ULB Zone 1",
+                  "villages": [
+                    {
+                      "id": "VC-TS-2",
+                      "name": "Warangal",
+                      "pincode": "506002"
+                    }
+                  ],
+                  "cities": [],
+                  "wards": [
+                    {
+                      "id": "W-TS-02",
+                      "name": "Ward 02 - Warangal"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

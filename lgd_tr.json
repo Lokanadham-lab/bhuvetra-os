@@ -1,0 +1,86 @@
+{
+  "schema_version": "1.0",
+  "state": {
+    "id": "S-16",
+    "code": "tr",
+    "lgd_code": "16",
+    "type": "state",
+    "name": "Tripura"
+  },
+  "data_completeness": "starter_schema_ready_for_lgd_csv_merge",
+  "source_note": "Populate remaining districts, mandals/blocks/tehsils, revenue villages, gram panchayats, villages, cities & wards from lgdirectory.gov.in.",
+  "districts": [
+    {
+      "id": "D-TR-1",
+      "name": "Tripura HQ District",
+      "mandals": [
+        {
+          "id": "M-TR-1",
+          "name": "Agartala",
+          "revenue_villages": [
+            {
+              "id": "RV-TR-1",
+              "name": "Agartala (Revenue Village)",
+              "gram_panchayats": [
+                {
+                  "id": "GP-TR-1",
+                  "name": "Agartala ULB Zone 1",
+                  "villages": [],
+                  "cities": [
+                    {
+                      "id": "C-TR-1",
+                      "name": "Agartala",
+                      "pincode": "500001"
+                    }
+                  ],
+                  "wards": [
+                    {
+                      "id": "W-TR-01",
+                      "name": "Ward 01 - Agartala"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "D-TR-2",
+      "name": "Udaipur District",
+      "mandals": [
+        {
+          "id": "M-TR-2",
+          "name": "Udaipur",
+          "revenue_villages": [
+            {
+              "id": "RV-TR-2",
+              "name": "Udaipur (Revenue Village)",
+              "gram_panchayats": [
+                {
+                  "id": "GP-TR-2",
+                  "name": "Udaipur ULB Zone 1",
+                  "villages": [
+                    {
+                      "id": "VC-TR-2",
+                      "name": "Udaipur",
+                      "pincode": "799120"
+                    }
+                  ],
+                  "cities": [],
+                  "wards": [
+                    {
+                      "id": "W-TR-02",
+                      "name": "Ward 02 - Udaipur"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

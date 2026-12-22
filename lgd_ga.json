@@ -1,0 +1,86 @@
+{
+  "schema_version": "1.0",
+  "state": {
+    "id": "S-30",
+    "code": "ga",
+    "lgd_code": "30",
+    "type": "state",
+    "name": "Goa"
+  },
+  "data_completeness": "starter_schema_ready_for_lgd_csv_merge",
+  "source_note": "Populate remaining districts, mandals/blocks/tehsils, revenue villages, gram panchayats, villages, cities & wards from lgdirectory.gov.in.",
+  "districts": [
+    {
+      "id": "D-GA-1",
+      "name": "Goa HQ District",
+      "mandals": [
+        {
+          "id": "M-GA-1",
+          "name": "Panaji",
+          "revenue_villages": [
+            {
+              "id": "RV-GA-1",
+              "name": "Panaji (Revenue Village)",
+              "gram_panchayats": [
+                {
+                  "id": "GP-GA-1",
+                  "name": "Panaji ULB Zone 1",
+                  "villages": [],
+                  "cities": [
+                    {
+                      "id": "C-GA-1",
+                      "name": "Panaji",
+                      "pincode": "500001"
+                    }
+                  ],
+                  "wards": [
+                    {
+                      "id": "W-GA-01",
+                      "name": "Ward 01 - Panaji"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "D-GA-2",
+      "name": "Margao District",
+      "mandals": [
+        {
+          "id": "M-GA-2",
+          "name": "Margao",
+          "revenue_villages": [
+            {
+              "id": "RV-GA-2",
+              "name": "Margao (Revenue Village)",
+              "gram_panchayats": [
+                {
+                  "id": "GP-GA-2",
+                  "name": "Margao ULB Zone 1",
+                  "villages": [
+                    {
+                      "id": "VC-GA-2",
+                      "name": "Margao",
+                      "pincode": "403601"
+                    }
+                  ],
+                  "cities": [],
+                  "wards": [
+                    {
+                      "id": "W-GA-02",
+                      "name": "Ward 02 - Margao"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

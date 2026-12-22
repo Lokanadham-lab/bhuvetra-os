@@ -1,0 +1,86 @@
+{
+  "schema_version": "1.0",
+  "state": {
+    "id": "S-18",
+    "code": "as",
+    "lgd_code": "18",
+    "type": "state",
+    "name": "Assam"
+  },
+  "data_completeness": "starter_schema_ready_for_lgd_csv_merge",
+  "source_note": "Populate remaining districts, mandals/blocks/tehsils, revenue villages, gram panchayats, villages, cities & wards from lgdirectory.gov.in.",
+  "districts": [
+    {
+      "id": "D-AS-1",
+      "name": "Assam HQ District",
+      "mandals": [
+        {
+          "id": "M-AS-1",
+          "name": "Dispur",
+          "revenue_villages": [
+            {
+              "id": "RV-AS-1",
+              "name": "Dispur (Revenue Village)",
+              "gram_panchayats": [
+                {
+                  "id": "GP-AS-1",
+                  "name": "Dispur ULB Zone 1",
+                  "villages": [],
+                  "cities": [
+                    {
+                      "id": "C-AS-1",
+                      "name": "Dispur",
+                      "pincode": "500001"
+                    }
+                  ],
+                  "wards": [
+                    {
+                      "id": "W-AS-01",
+                      "name": "Ward 01 - Dispur"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "D-AS-2",
+      "name": "Guwahati District",
+      "mandals": [
+        {
+          "id": "M-AS-2",
+          "name": "Guwahati",
+          "revenue_villages": [
+            {
+              "id": "RV-AS-2",
+              "name": "Guwahati (Revenue Village)",
+              "gram_panchayats": [
+                {
+                  "id": "GP-AS-2",
+                  "name": "Guwahati ULB Zone 1",
+                  "villages": [
+                    {
+                      "id": "VC-AS-2",
+                      "name": "Guwahati",
+                      "pincode": "781001"
+                    }
+                  ],
+                  "cities": [],
+                  "wards": [
+                    {
+                      "id": "W-AS-02",
+                      "name": "Ward 02 - Guwahati"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

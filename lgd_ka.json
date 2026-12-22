@@ -1,0 +1,86 @@
+{
+  "schema_version": "1.0",
+  "state": {
+    "id": "S-29",
+    "code": "ka",
+    "lgd_code": "29",
+    "type": "state",
+    "name": "Karnataka"
+  },
+  "data_completeness": "starter_schema_ready_for_lgd_csv_merge",
+  "source_note": "Populate remaining districts, mandals/blocks/tehsils, revenue villages, gram panchayats, villages, cities & wards from lgdirectory.gov.in.",
+  "districts": [
+    {
+      "id": "D-KA-1",
+      "name": "Karnataka HQ District",
+      "mandals": [
+        {
+          "id": "M-KA-1",
+          "name": "Bengaluru",
+          "revenue_villages": [
+            {
+              "id": "RV-KA-1",
+              "name": "Bengaluru (Revenue Village)",
+              "gram_panchayats": [
+                {
+                  "id": "GP-KA-1",
+                  "name": "Bengaluru ULB Zone 1",
+                  "villages": [],
+                  "cities": [
+                    {
+                      "id": "C-KA-1",
+                      "name": "Bengaluru",
+                      "pincode": "500001"
+                    }
+                  ],
+                  "wards": [
+                    {
+                      "id": "W-KA-01",
+                      "name": "Ward 01 - Bengaluru"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "D-KA-2",
+      "name": "Mysuru District",
+      "mandals": [
+        {
+          "id": "M-KA-2",
+          "name": "Mysuru",
+          "revenue_villages": [
+            {
+              "id": "RV-KA-2",
+              "name": "Mysuru (Revenue Village)",
+              "gram_panchayats": [
+                {
+                  "id": "GP-KA-2",
+                  "name": "Mysuru ULB Zone 1",
+                  "villages": [
+                    {
+                      "id": "VC-KA-2",
+                      "name": "Mysuru",
+                      "pincode": "570001"
+                    }
+                  ],
+                  "cities": [],
+                  "wards": [
+                    {
+                      "id": "W-KA-02",
+                      "name": "Ward 02 - Mysuru"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

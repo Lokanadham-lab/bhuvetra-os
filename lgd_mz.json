@@ -1,0 +1,86 @@
+{
+  "schema_version": "1.0",
+  "state": {
+    "id": "S-15",
+    "code": "mz",
+    "lgd_code": "15",
+    "type": "state",
+    "name": "Mizoram"
+  },
+  "data_completeness": "starter_schema_ready_for_lgd_csv_merge",
+  "source_note": "Populate remaining districts, mandals/blocks/tehsils, revenue villages, gram panchayats, villages, cities & wards from lgdirectory.gov.in.",
+  "districts": [
+    {
+      "id": "D-MZ-1",
+      "name": "Mizoram HQ District",
+      "mandals": [
+        {
+          "id": "M-MZ-1",
+          "name": "Aizawl",
+          "revenue_villages": [
+            {
+              "id": "RV-MZ-1",
+              "name": "Aizawl (Revenue Village)",
+              "gram_panchayats": [
+                {
+                  "id": "GP-MZ-1",
+                  "name": "Aizawl ULB Zone 1",
+                  "villages": [],
+                  "cities": [
+                    {
+                      "id": "C-MZ-1",
+                      "name": "Aizawl",
+                      "pincode": "500001"
+                    }
+                  ],
+                  "wards": [
+                    {
+                      "id": "W-MZ-01",
+                      "name": "Ward 01 - Aizawl"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "D-MZ-2",
+      "name": "Lunglei District",
+      "mandals": [
+        {
+          "id": "M-MZ-2",
+          "name": "Lunglei",
+          "revenue_villages": [
+            {
+              "id": "RV-MZ-2",
+              "name": "Lunglei (Revenue Village)",
+              "gram_panchayats": [
+                {
+                  "id": "GP-MZ-2",
+                  "name": "Lunglei ULB Zone 1",
+                  "villages": [
+                    {
+                      "id": "VC-MZ-2",
+                      "name": "Lunglei",
+                      "pincode": "796701"
+                    }
+                  ],
+                  "cities": [],
+                  "wards": [
+                    {
+                      "id": "W-MZ-02",
+                      "name": "Ward 02 - Lunglei"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
