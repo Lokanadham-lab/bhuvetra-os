@@ -334,11 +334,11 @@
         </div>
         <div>
           <h3 style="margin-top:0;">Plot EMI & Payment Plan Calculator</h3>
-          <div class="grid-4">
-            <input id="emiDownPct" type="number" value="30" min="0" max="95" placeholder="Down %" />
-            <input id="emiYears" type="number" value="5" min="1" max="25" placeholder="Years" />
-            <input id="emiRate" type="number" value="9.5" step="0.1" placeholder="ROI %" />
-            <button type="button" id="calcEmiBtn">Calc EMI</button>
+          <div class="grid-2">
+            <label class="muted">Down % <input id="emiDownPct" type="number" value="30" min="0" max="95" style="width:100%;margin-top:4px;" /></label>
+            <label class="muted">Years <input id="emiYears" type="number" value="5" min="1" max="25" style="width:100%;margin-top:4px;" /></label>
+            <label class="muted">ROI % <input id="emiRate" type="number" value="9.5" step="0.1" style="width:100%;margin-top:4px;" /></label>
+            <div style="display:flex;align-items:flex-end;"><button type="button" id="calcEmiBtn" style="width:100%;">Calc EMI</button></div>
           </div>
           <div class="muted" id="emiOutput" style="margin-top:8px; font-weight:700; color:var(--brand-dark);">Monthly EMI: ₹0 • Down Payment: ₹0</div>
         </div>
@@ -1102,6 +1102,97 @@
       sessionStorage.setItem("bv_geo_auto_tried","1");
       detectLocation("auto");
     }
-  </script>
+
+    function makeFallbackQrDataUrl(text) {
+      // Deterministic lightweight SVG matrix badge when external QR API is slow/blocked
+      let hash = 0;
+      for (let i = 0; i < text.length; i++) hash = ((hash << 5) - hash + text.charCodeAt(i)) | 0;
+      const cells = [];
+      const size = 9;
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          const isFinder = (r < 2 && c < 2) || (r < 2 && c >= size - 2) || (r >= size - 2 && c < 2);
+          const on = isFinder || (((hash >> ((r * size + c) % 24)) ^ (r * 3 + c)) & 1) === 1;
+          if (on) cells.push(`<rect x="${c*10+10}" y="${r*10+10}" width="8" height="8" rx="1" fill="#0f172a"/>`);
+        }
+      }
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 110 110"><rect width="110" height="110" rx="8" fill="#ffffff"/>${cells.join("")}</svg>`;
+      return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+    }
+
+    function getShareOrgUrl() {
+      try {
+        const u = new URL(window.location.href);
+        u.searchParams.set("org", getActiveOrgId());
+        if (state.selectedPlot) u.searchParams.set("plot", state.selectedPlot);
+        return u.toString();
+      } catch {
+        return window.location.href;
+      }
+    }
+
+    function renderDossierPreview() {
+      try {
+        const org = getActiveOrgId();
+        const company = (document.getElementById("orgBrandName")?.value || document.getElementById("orgTitle")?.textContent || org).trim();
+        const zone = (document.getElementById("activeZoneText")?.textContent || "India LGD Zone").trim();
+        const cost = (document.getElementById("costOutput")?.textContent || "₹3,92,200").trim();
+        const trust = (document.getElementById("trustScoreBadge")?.textContent || "Trust Score: 35 / 100").trim();
+        const exp = state.holds && state.holds[state.selectedPlot];
+        let holdStatus = "Available";
+        if (exp && Number(exp) > Date.now()) {
+          const remHrs = Math.max(1, Math.ceil((Number(exp) - Date.now()) / 3600000));
+          holdStatus = `HOLD ACTIVE (~${remHrs}h left)`;
+        }
+        const shareUrl = getShareOrgUrl();
+        const box = document.getElementById("dossierSummaryText");
+        if (box) {
+          box.innerHTML = `
+            <div><strong>${company.replace(/</g,"&lt;")}</strong> • <span class="badge">${(state.selectedPlot||"P-101").replace(/</g,"&lt;")}</span> <span class="badge">${holdStatus}</span></div>
+            <div class="muted" style="margin-top:4px;">${zone.replace(/</g,"&lt;")}</div>
+            <div style="margin-top:4px;">Est. Cost: <strong>${cost.replace(/</g,"&lt;")}</strong> • ${trust.replace(/</g,"&lt;")}</div>
+            <div class="muted" style="margin-top:4px; word-break:break-all;">Verify Link: ${shareUrl.replace(/</g,"&lt;")}</div>
+          `;
+        }
+        const qr = document.getElementById("dossierQrImg");
+        if (qr) {
+          const fallback = makeFallbackQrDataUrl(shareUrl);
+          qr.onerror = () => { if (qr.src !== fallback) qr.src = fallback; };
+          qr.src = "https://api.qrserver.com/v1/create-qr-code/?size=140x140&data=" + encodeURIComponent(shareUrl);
+          setTimeout(() => { if (!qr.complete || qr.naturalWidth === 0) qr.src = fallback; }, 1800);
+        }
+      } catch (e) {
+        const box = document.getElementById("dossierSummaryText");
+        if (box) box.textContent = "Dossier ready for " + (state.selectedPlot || "P-101");
+      }
+    }
+
+    function calcEmi() {
+      try {
+        let total = Number((document.getElementById("costOutput")?.textContent || "").replace(/[^0-9]/g, "") || 0);
+        if (!total) {
+          const area = Number(document.getElementById("plotArea")?.value || 200);
+          const rate = Number(document.getElementById("rateVal")?.value || 1850);
+          total = Math.round(area * rate * 1.06);
+        }
+        const downPct = Math.min(95, Math.max(0, Number(document.getElementById("emiDownPct")?.value ?? 30)));
+        const years = Math.max(1, Number(document.getElementById("emiYears")?.value ?? 5));
+        const roi = Math.max(0, Number(document.getElementById("emiRate")?.value ?? 9.5));
+        const downAmt = Math.round(total * (downPct / 100));
+        const principal = Math.max(0, total - downAmt);
+        const n = years * 12;
+        const r = roi / 1200;
+        const emi = principal === 0 ? 0 : (r === 0 ? Math.round(principal / n) : Math.round((principal * r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1)));
+        const el = document.getElementById("emiOutput");
+        if (el) el.textContent = `Monthly EMI: ₹${emi.toLocaleString("en-IN")} • Down Payment: ₹${downAmt.toLocaleString("en-IN")}`;
+      } catch {}
+    }
+
+    document.getElementById("calcEmiBtn")?.addEventListener("click", calcEmi);
+    ["emiDownPct", "emiYears", "emiRate"].forEach(id => document.getElementById(id)?.addEventListener("input", calcEmi));
+    calcCost();
+    calcEmi();
+    renderDossierPreview();
+      </script>
 </body>
 </html>
