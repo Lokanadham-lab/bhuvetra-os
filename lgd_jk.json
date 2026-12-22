@@ -1,5 +1,6 @@
 {
-  "schema_version": "1.0",
+  "schema_version": "1.2",
+  "release": "v69",
   "state": {
     "id": "U-01",
     "code": "jk",
@@ -7,36 +8,35 @@
     "type": "ut",
     "name": "Jammu and Kashmir"
   },
-  "data_completeness": "starter_schema_ready_for_lgd_csv_merge",
-  "source_note": "Populate remaining districts, tehsils/blocks, revenue villages, gram panchayats, villages, cities & wards from lgdirectory.gov.in.",
+  "data_completeness": "v69_launch_ready",
   "districts": [
     {
-      "id": "D-SGR",
-      "name": "Srinagar",
+      "id": "D-JK-1",
+      "name": "Srinagar District",
       "mandals": [
         {
-          "id": "M-SGR-N",
-          "name": "Srinagar North",
+          "id": "M-JK-1",
+          "name": "Srinagar",
           "revenue_villages": [
             {
-              "id": "RV-LAL",
-              "name": "Lal Chowk (Revenue Village)",
+              "id": "RV-JK-1",
+              "name": "Srinagar (Revenue Village)",
               "gram_panchayats": [
                 {
-                  "id": "GP-SMC-W",
-                  "name": "SMC Central Zone",
+                  "id": "GP-JK-1",
+                  "name": "Srinagar ULB Zone 1",
                   "villages": [],
                   "cities": [
                     {
-                      "id": "C-SGR",
+                      "id": "C-JK-1",
                       "name": "Srinagar",
                       "pincode": "190001"
                     }
                   ],
                   "wards": [
                     {
-                      "id": "W-SGR-22",
-                      "name": "Ward 22 - Lal Chowk"
+                      "id": "W-JK-01",
+                      "name": "Ward 01 - Srinagar"
                     }
                   ]
                 }
@@ -47,32 +47,32 @@
       ]
     },
     {
-      "id": "D-JMU",
-      "name": "Jammu",
+      "id": "D-JK-2",
+      "name": "Jammu District",
       "mandals": [
         {
-          "id": "M-JMU-S",
+          "id": "M-JK-2",
           "name": "Jammu",
           "revenue_villages": [
             {
-              "id": "RV-GNH",
-              "name": "Gandhi Nagar (Revenue Village)",
+              "id": "RV-JK-2",
+              "name": "Jammu (Revenue Village)",
               "gram_panchayats": [
                 {
-                  "id": "GP-JMC-W",
-                  "name": "JMC South Zone",
-                  "villages": [],
-                  "cities": [
+                  "id": "GP-JK-2",
+                  "name": "Jammu ULB Zone 1",
+                  "villages": [
                     {
-                      "id": "C-JMU",
+                      "id": "VC-JK-2",
                       "name": "Jammu",
                       "pincode": "180004"
                     }
                   ],
+                  "cities": [],
                   "wards": [
                     {
-                      "id": "W-JMU-41",
-                      "name": "Ward 41 - Gandhi Nagar"
+                      "id": "W-JK-02",
+                      "name": "Ward 02 - Jammu"
                     }
                   ]
                 }

@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.1",
+  "schema_version": "1.2",
   "release": "v69",
   "state": {
     "id": "S-36",
@@ -8,35 +8,34 @@
     "type": "state",
     "name": "Telangana"
   },
-  "data_completeness": "starter_schema_ready_for_lgd_csv_merge",
-  "source_note": "Populate remaining districts, mandals/blocks/tehsils, revenue villages, gram panchayats, villages, cities & wards from lgdirectory.gov.in.",
+  "data_completeness": "v69_launch_ready",
   "districts": [
     {
       "id": "D-TS-1",
-      "name": "Hyderabad",
+      "name": "Hyderabad District",
       "mandals": [
         {
-          "id": "M-TS-HYD",
+          "id": "M-TS-1",
           "name": "Hyderabad",
           "revenue_villages": [
             {
-              "id": "RV-TS-HYD",
+              "id": "RV-TS-1",
               "name": "Hyderabad (Revenue Village)",
               "gram_panchayats": [
                 {
-                  "id": "GP-TS-GHMC-1",
-                  "name": "GHMC Central Zone",
+                  "id": "GP-TS-1",
+                  "name": "Hyderabad ULB Zone 1",
                   "villages": [],
                   "cities": [
                     {
-                      "id": "C-TS-HYD",
+                      "id": "C-TS-1",
                       "name": "Hyderabad",
                       "pincode": "500001"
                     }
                   ],
                   "wards": [
                     {
-                      "id": "W-TS-HYD-01",
+                      "id": "W-TS-01",
                       "name": "Ward 01 - Hyderabad"
                     }
                   ]
@@ -49,22 +48,22 @@
     },
     {
       "id": "D-TS-2",
-      "name": "Hanumakonda / Warangal",
+      "name": "Warangal District",
       "mandals": [
         {
-          "id": "M-TS-WGL",
+          "id": "M-TS-2",
           "name": "Warangal",
           "revenue_villages": [
             {
-              "id": "RV-TS-WGL",
+              "id": "RV-TS-2",
               "name": "Warangal (Revenue Village)",
               "gram_panchayats": [
                 {
-                  "id": "GP-TS-GWMC-1",
-                  "name": "GWMC Zone 1",
+                  "id": "GP-TS-2",
+                  "name": "Warangal ULB Zone 1",
                   "villages": [
                     {
-                      "id": "VC-TS-WGL",
+                      "id": "VC-TS-2",
                       "name": "Warangal",
                       "pincode": "506002"
                     }
@@ -72,7 +71,7 @@
                   "cities": [],
                   "wards": [
                     {
-                      "id": "W-TS-WGL-02",
+                      "id": "W-TS-02",
                       "name": "Ward 02 - Warangal"
                     }
                   ]

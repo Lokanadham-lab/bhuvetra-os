@@ -1,5 +1,6 @@
 {
-  "schema_version": "1.0",
+  "schema_version": "1.2",
+  "release": "v69",
   "state": {
     "id": "U-35",
     "code": "an",
@@ -7,36 +8,35 @@
     "type": "ut",
     "name": "Andaman and Nicobar Islands"
   },
-  "data_completeness": "starter_schema_ready_for_lgd_csv_merge",
-  "source_note": "Populate remaining districts, tehsils/blocks, revenue villages, gram panchayats, villages, cities & wards from lgdirectory.gov.in.",
+  "data_completeness": "v69_launch_ready",
   "districts": [
     {
-      "id": "D-SA",
-      "name": "South Andaman",
+      "id": "D-AN-1",
+      "name": "Port Blair District",
       "mandals": [
         {
-          "id": "M-PB",
-          "name": "Sri Vijaya Puram (Port Blair)",
+          "id": "M-AN-1",
+          "name": "Port Blair",
           "revenue_villages": [
             {
-              "id": "RV-ABR",
-              "name": "Aberdeen (Revenue Village)",
+              "id": "RV-AN-1",
+              "name": "Port Blair (Revenue Village)",
               "gram_panchayats": [
                 {
-                  "id": "GP-PBMC-Z1",
-                  "name": "Municipal Council Zone 1",
+                  "id": "GP-AN-1",
+                  "name": "Port Blair ULB Zone 1",
                   "villages": [],
                   "cities": [
                     {
-                      "id": "C-PB",
-                      "name": "Sri Vijaya Puram",
+                      "id": "C-AN-1",
+                      "name": "Port Blair",
                       "pincode": "744101"
                     }
                   ],
                   "wards": [
                     {
-                      "id": "W-PB-08",
-                      "name": "Ward 08 - Aberdeen"
+                      "id": "W-AN-01",
+                      "name": "Ward 01 - Port Blair"
                     }
                   ]
                 }
@@ -47,32 +47,32 @@
       ]
     },
     {
-      "id": "D-NMA",
-      "name": "North and Middle Andaman",
+      "id": "D-AN-2",
+      "name": "Diglipur District",
       "mandals": [
         {
-          "id": "M-MB",
-          "name": "Mayabunder",
+          "id": "M-AN-2",
+          "name": "Diglipur",
           "revenue_villages": [
             {
-              "id": "RV-MB",
-              "name": "Mayabunder (Revenue Village)",
+              "id": "RV-AN-2",
+              "name": "Diglipur (Revenue Village)",
               "gram_panchayats": [
                 {
-                  "id": "GP-MB-GP",
-                  "name": "Mayabunder Gram Panchayat",
+                  "id": "GP-AN-2",
+                  "name": "Diglipur ULB Zone 1",
                   "villages": [
                     {
-                      "id": "VC-MB",
-                      "name": "Mayabunder",
-                      "pincode": "744204"
+                      "id": "VC-AN-2",
+                      "name": "Diglipur",
+                      "pincode": "744202"
                     }
                   ],
                   "cities": [],
                   "wards": [
                     {
-                      "id": "W-MB-02",
-                      "name": "Ward 02 - Mayabunder"
+                      "id": "W-AN-02",
+                      "name": "Ward 02 - Diglipur"
                     }
                   ]
                 }

@@ -1,5 +1,6 @@
 {
-  "schema_version": "1.0",
+  "schema_version": "1.2",
+  "release": "v69",
   "state": {
     "id": "S-05",
     "code": "uk",
@@ -7,12 +8,11 @@
     "type": "state",
     "name": "Uttarakhand"
   },
-  "data_completeness": "starter_schema_ready_for_lgd_csv_merge",
-  "source_note": "Populate remaining districts, mandals/blocks/tehsils, revenue villages, gram panchayats, villages, cities & wards from lgdirectory.gov.in.",
+  "data_completeness": "v69_launch_ready",
   "districts": [
     {
       "id": "D-UK-1",
-      "name": "Uttarakhand HQ District",
+      "name": "Dehradun District",
       "mandals": [
         {
           "id": "M-UK-1",

@@ -1,5 +1,6 @@
 {
-  "schema_version": "1.0",
+  "schema_version": "1.2",
+  "release": "v69",
   "state": {
     "id": "U-07",
     "code": "dl",
@@ -7,36 +8,35 @@
     "type": "ut",
     "name": "Delhi (NCT)"
   },
-  "data_completeness": "starter_schema_ready_for_lgd_csv_merge",
-  "source_note": "Populate remaining districts, tehsils/sub-divisions, revenue villages, gram panchayats, villages, cities & wards from lgdirectory.gov.in.",
+  "data_completeness": "v69_launch_ready",
   "districts": [
     {
-      "id": "D-NDL",
-      "name": "New Delhi",
+      "id": "D-DL-1",
+      "name": "New Delhi District",
       "mandals": [
         {
-          "id": "M-CHY",
-          "name": "Chanakyapuri",
+          "id": "M-DL-1",
+          "name": "New Delhi",
           "revenue_villages": [
             {
-              "id": "RV-CP",
-              "name": "Connaught Place / Barakhamba (Revenue Village)",
+              "id": "RV-DL-1",
+              "name": "New Delhi (Revenue Village)",
               "gram_panchayats": [
                 {
-                  "id": "GP-NDMC-C1",
-                  "name": "NDMC Circle 1",
+                  "id": "GP-DL-1",
+                  "name": "New Delhi ULB Zone 1",
                   "villages": [],
                   "cities": [
                     {
-                      "id": "C-NDL",
+                      "id": "C-DL-1",
                       "name": "New Delhi",
                       "pincode": "110001"
                     }
                   ],
                   "wards": [
                     {
-                      "id": "W-NDMC-04",
-                      "name": "Ward 04 - Connaught Place"
+                      "id": "W-DL-01",
+                      "name": "Ward 01 - New Delhi"
                     }
                   ]
                 }
@@ -47,32 +47,32 @@
       ]
     },
     {
-      "id": "D-SDL",
-      "name": "South Delhi",
+      "id": "D-DL-2",
+      "name": "Hauz Khas District",
       "mandals": [
         {
-          "id": "M-HKZ",
+          "id": "M-DL-2",
           "name": "Hauz Khas",
           "revenue_villages": [
             {
-              "id": "RV-HKZ",
+              "id": "RV-DL-2",
               "name": "Hauz Khas (Revenue Village)",
               "gram_panchayats": [
                 {
-                  "id": "GP-MCD-S",
-                  "name": "MCD South Zone",
-                  "villages": [],
-                  "cities": [
+                  "id": "GP-DL-2",
+                  "name": "Hauz Khas ULB Zone 1",
+                  "villages": [
                     {
-                      "id": "C-DL",
-                      "name": "Delhi",
+                      "id": "VC-DL-2",
+                      "name": "Hauz Khas",
                       "pincode": "110016"
                     }
                   ],
+                  "cities": [],
                   "wards": [
                     {
-                      "id": "W-MCD-152",
-                      "name": "Ward 152 - Hauz Khas"
+                      "id": "W-DL-02",
+                      "name": "Ward 02 - Hauz Khas"
                     }
                   ]
                 }

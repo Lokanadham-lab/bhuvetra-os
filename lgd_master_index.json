@@ -1,49 +1,262 @@
 {
-  "schema_version": "1.1",
+  "schema_version": "1.2",
   "project": "BhuVetra OS",
   "release": "v69",
   "total_units": 36,
   "states_count": 28,
   "uts_count": 8,
-  "states_completed": {
-    "ap": "states/lgd_ap.json",
-    "ts": "states/lgd_ts.json",
-    "ka": "states/lgd_ka.json",
-    "tn": "states/lgd_tn.json",
-    "mh": "states/lgd_mh.json",
-    "kl": "states/lgd_kl.json",
-    "gj": "states/lgd_gj.json",
-    "rj": "states/lgd_rj.json",
-    "up": "states/lgd_up.json",
-    "wb": "states/lgd_wb.json",
-    "br": "states/lgd_br.json",
-    "od": "states/lgd_od.json",
-    "pb": "states/lgd_pb.json",
-    "hr": "states/lgd_hr.json",
-    "hp": "states/lgd_hp.json",
-    "jh": "states/lgd_jh.json",
-    "cg": "states/lgd_cg.json",
-    "ga": "states/lgd_ga.json",
-    "mp": "states/lgd_mp.json",
-    "uk": "states/lgd_uk.json",
-    "as": "states/lgd_as.json",
-    "ar": "states/lgd_ar.json",
-    "mn": "states/lgd_mn.json",
-    "ml": "states/lgd_ml.json",
-    "mz": "states/lgd_mz.json",
-    "nl": "states/lgd_nl.json",
-    "sk": "states/lgd_sk.json",
-    "tr": "states/lgd_tr.json"
-  },
-  "uts_completed": {
-    "an": "uts/lgd_an.json",
-    "ch": "uts/lgd_ch.json",
-    "dnhdd": "uts/lgd_dnhdd.json",
-    "dl": "uts/lgd_dl.json",
-    "jk": "uts/lgd_jk.json",
-    "la": "uts/lgd_la.json",
-    "ld": "uts/lgd_ld.json",
-    "py": "uts/lgd_py.json"
-  },
-  "pending": []
+  "entries": [
+    {
+      "code": "ap",
+      "name": "Andhra Pradesh",
+      "type": "state",
+      "lgd_code": "28",
+      "path": "data/states/lgd_ap.json"
+    },
+    {
+      "code": "ts",
+      "name": "Telangana",
+      "type": "state",
+      "lgd_code": "36",
+      "path": "data/states/lgd_ts.json"
+    },
+    {
+      "code": "ka",
+      "name": "Karnataka",
+      "type": "state",
+      "lgd_code": "29",
+      "path": "data/states/lgd_ka.json"
+    },
+    {
+      "code": "tn",
+      "name": "Tamil Nadu",
+      "type": "state",
+      "lgd_code": "33",
+      "path": "data/states/lgd_tn.json"
+    },
+    {
+      "code": "mh",
+      "name": "Maharashtra",
+      "type": "state",
+      "lgd_code": "27",
+      "path": "data/states/lgd_mh.json"
+    },
+    {
+      "code": "kl",
+      "name": "Kerala",
+      "type": "state",
+      "lgd_code": "32",
+      "path": "data/states/lgd_kl.json"
+    },
+    {
+      "code": "gj",
+      "name": "Gujarat",
+      "type": "state",
+      "lgd_code": "24",
+      "path": "data/states/lgd_gj.json"
+    },
+    {
+      "code": "rj",
+      "name": "Rajasthan",
+      "type": "state",
+      "lgd_code": "08",
+      "path": "data/states/lgd_rj.json"
+    },
+    {
+      "code": "up",
+      "name": "Uttar Pradesh",
+      "type": "state",
+      "lgd_code": "09",
+      "path": "data/states/lgd_up.json"
+    },
+    {
+      "code": "wb",
+      "name": "West Bengal",
+      "type": "state",
+      "lgd_code": "19",
+      "path": "data/states/lgd_wb.json"
+    },
+    {
+      "code": "br",
+      "name": "Bihar",
+      "type": "state",
+      "lgd_code": "10",
+      "path": "data/states/lgd_br.json"
+    },
+    {
+      "code": "od",
+      "name": "Odisha",
+      "type": "state",
+      "lgd_code": "21",
+      "path": "data/states/lgd_od.json"
+    },
+    {
+      "code": "pb",
+      "name": "Punjab",
+      "type": "state",
+      "lgd_code": "03",
+      "path": "data/states/lgd_pb.json"
+    },
+    {
+      "code": "hr",
+      "name": "Haryana",
+      "type": "state",
+      "lgd_code": "06",
+      "path": "data/states/lgd_hr.json"
+    },
+    {
+      "code": "hp",
+      "name": "Himachal Pradesh",
+      "type": "state",
+      "lgd_code": "02",
+      "path": "data/states/lgd_hp.json"
+    },
+    {
+      "code": "jh",
+      "name": "Jharkhand",
+      "type": "state",
+      "lgd_code": "20",
+      "path": "data/states/lgd_jh.json"
+    },
+    {
+      "code": "cg",
+      "name": "Chhattisgarh",
+      "type": "state",
+      "lgd_code": "22",
+      "path": "data/states/lgd_cg.json"
+    },
+    {
+      "code": "ga",
+      "name": "Goa",
+      "type": "state",
+      "lgd_code": "30",
+      "path": "data/states/lgd_ga.json"
+    },
+    {
+      "code": "mp",
+      "name": "Madhya Pradesh",
+      "type": "state",
+      "lgd_code": "23",
+      "path": "data/states/lgd_mp.json"
+    },
+    {
+      "code": "uk",
+      "name": "Uttarakhand",
+      "type": "state",
+      "lgd_code": "05",
+      "path": "data/states/lgd_uk.json"
+    },
+    {
+      "code": "as",
+      "name": "Assam",
+      "type": "state",
+      "lgd_code": "18",
+      "path": "data/states/lgd_as.json"
+    },
+    {
+      "code": "ar",
+      "name": "Arunachal Pradesh",
+      "type": "state",
+      "lgd_code": "12",
+      "path": "data/states/lgd_ar.json"
+    },
+    {
+      "code": "mn",
+      "name": "Manipur",
+      "type": "state",
+      "lgd_code": "14",
+      "path": "data/states/lgd_mn.json"
+    },
+    {
+      "code": "ml",
+      "name": "Meghalaya",
+      "type": "state",
+      "lgd_code": "17",
+      "path": "data/states/lgd_ml.json"
+    },
+    {
+      "code": "mz",
+      "name": "Mizoram",
+      "type": "state",
+      "lgd_code": "15",
+      "path": "data/states/lgd_mz.json"
+    },
+    {
+      "code": "nl",
+      "name": "Nagaland",
+      "type": "state",
+      "lgd_code": "13",
+      "path": "data/states/lgd_nl.json"
+    },
+    {
+      "code": "sk",
+      "name": "Sikkim",
+      "type": "state",
+      "lgd_code": "11",
+      "path": "data/states/lgd_sk.json"
+    },
+    {
+      "code": "tr",
+      "name": "Tripura",
+      "type": "state",
+      "lgd_code": "16",
+      "path": "data/states/lgd_tr.json"
+    },
+    {
+      "code": "an",
+      "name": "Andaman and Nicobar Islands",
+      "type": "ut",
+      "lgd_code": "35",
+      "path": "data/uts/lgd_an.json"
+    },
+    {
+      "code": "ch",
+      "name": "Chandigarh",
+      "type": "ut",
+      "lgd_code": "04",
+      "path": "data/uts/lgd_ch.json"
+    },
+    {
+      "code": "dnhdd",
+      "name": "Dadra and Nagar Haveli and Daman and Diu",
+      "type": "ut",
+      "lgd_code": "38",
+      "path": "data/uts/lgd_dnhdd.json"
+    },
+    {
+      "code": "dl",
+      "name": "Delhi (NCT)",
+      "type": "ut",
+      "lgd_code": "07",
+      "path": "data/uts/lgd_dl.json"
+    },
+    {
+      "code": "jk",
+      "name": "Jammu and Kashmir",
+      "type": "ut",
+      "lgd_code": "01",
+      "path": "data/uts/lgd_jk.json"
+    },
+    {
+      "code": "la",
+      "name": "Ladakh",
+      "type": "ut",
+      "lgd_code": "37",
+      "path": "data/uts/lgd_la.json"
+    },
+    {
+      "code": "ld",
+      "name": "Lakshadweep",
+      "type": "ut",
+      "lgd_code": "31",
+      "path": "data/uts/lgd_ld.json"
+    },
+    {
+      "code": "py",
+      "name": "Puducherry",
+      "type": "ut",
+      "lgd_code": "34",
+      "path": "data/uts/lgd_py.json"
+    }
+  ]
 }

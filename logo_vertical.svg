@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 360" width="360" height="360">
+  <rect width="360" height="360" rx="20" fill="#ffffff"/>
+  <polygon points="180,32 256,74 256,144 180,194 104,144 104,74" fill="#0d2542" stroke="#d4af37" stroke-width="9" stroke-linejoin="round"/>
+  <polygon points="180,66 232,108 210,108 210,162 150,162 150,108 128,108" fill="#0f9d6e"/>
+  <rect x="168" y="122" width="24" height="40" fill="#d4af37"/>
+  <text x="180" y="274" text-anchor="middle" fill="#0d2542" font-family="system-ui,-apple-system,sans-serif" font-size="48" font-weight="800">BhuVetra OS</text>
+  <text x="180" y="318" text-anchor="middle" fill="#0f9d6e" font-family="system-ui,-apple-system,sans-serif" font-size="22" font-weight="700">Verified Real Estate System</text>
+</svg>

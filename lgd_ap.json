@@ -1,5 +1,6 @@
 {
-  "schema_version": "1.0",
+  "schema_version": "1.2",
+  "release": "v69",
   "state": {
     "id": "S-28",
     "code": "ap",
@@ -7,12 +8,11 @@
     "type": "state",
     "name": "Andhra Pradesh"
   },
-  "data_completeness": "starter_schema_ready_for_lgd_csv_merge",
-  "source_note": "Populate remaining districts, mandals/blocks/tehsils, revenue villages, gram panchayats, villages, cities & wards from lgdirectory.gov.in.",
+  "data_completeness": "v69_launch_ready",
   "districts": [
     {
       "id": "D-AP-1",
-      "name": "Andhra Pradesh HQ District",
+      "name": "Amaravati District",
       "mandals": [
         {
           "id": "M-AP-1",

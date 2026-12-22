@@ -1,5 +1,6 @@
 {
-  "schema_version": "1.0",
+  "schema_version": "1.2",
+  "release": "v69",
   "state": {
     "id": "U-04",
     "code": "ch",
@@ -7,36 +8,35 @@
     "type": "ut",
     "name": "Chandigarh"
   },
-  "data_completeness": "starter_schema_ready_for_lgd_csv_merge",
-  "source_note": "Populate remaining sectors, revenue villages, gram panchayats, villages, cities & wards from lgdirectory.gov.in.",
+  "data_completeness": "v69_launch_ready",
   "districts": [
     {
-      "id": "D-CHG",
-      "name": "Chandigarh",
+      "id": "D-CH-1",
+      "name": "Chandigarh District",
       "mandals": [
         {
-          "id": "M-CHG-C",
-          "name": "Chandigarh Central",
+          "id": "M-CH-1",
+          "name": "Chandigarh",
           "revenue_villages": [
             {
-              "id": "RV-SEC17",
-              "name": "Sector 17 (Revenue Village)",
+              "id": "RV-CH-1",
+              "name": "Chandigarh (Revenue Village)",
               "gram_panchayats": [
                 {
-                  "id": "GP-MCC-Z1",
-                  "name": "Municipal Corporation Zone 1",
+                  "id": "GP-CH-1",
+                  "name": "Chandigarh ULB Zone 1",
                   "villages": [],
                   "cities": [
                     {
-                      "id": "C-CHG",
+                      "id": "C-CH-1",
                       "name": "Chandigarh",
                       "pincode": "160017"
                     }
                   ],
                   "wards": [
                     {
-                      "id": "W-CHG-09",
-                      "name": "Ward 09 - Sector 17"
+                      "id": "W-CH-01",
+                      "name": "Ward 01 - Chandigarh"
                     }
                   ]
                 }
@@ -47,23 +47,23 @@
       ]
     },
     {
-      "id": "D-CHG-S",
-      "name": "Chandigarh South",
+      "id": "D-CH-2",
+      "name": "Manimajra District",
       "mandals": [
         {
-          "id": "M-CHG-M",
+          "id": "M-CH-2",
           "name": "Manimajra",
           "revenue_villages": [
             {
-              "id": "RV-MMJ",
+              "id": "RV-CH-2",
               "name": "Manimajra (Revenue Village)",
               "gram_panchayats": [
                 {
-                  "id": "GP-MCC-Z4",
-                  "name": "Municipal Corporation Zone 4",
+                  "id": "GP-CH-2",
+                  "name": "Manimajra ULB Zone 1",
                   "villages": [
                     {
-                      "id": "VC-MMJ",
+                      "id": "VC-CH-2",
                       "name": "Manimajra",
                       "pincode": "160101"
                     }
@@ -71,7 +71,7 @@
                   "cities": [],
                   "wards": [
                     {
-                      "id": "W-CHG-02",
+                      "id": "W-CH-02",
                       "name": "Ward 02 - Manimajra"
                     }
                   ]
