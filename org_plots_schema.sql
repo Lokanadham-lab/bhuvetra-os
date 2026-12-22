@@ -1,4 +1,4 @@
--- BhuVetra OS Multi-Tenant Company Plot Inventory Schema
+-- BhuVetra OS Multi-Tenant Company Plot Inventory & Lead Pipeline Schema
 create table if not exists public.org_plots (
   org_id text not null,
   plot_id text not null,
@@ -11,6 +11,7 @@ create table if not exists public.org_plots (
 
 grant usage on schema public to anon;
 grant select, insert, update, delete on public.org_plots to anon;
+grant update on public.leads_callbacks to anon;
 
 alter table public.org_plots enable row level security;
 drop policy if exists "anon_all_org_plots" on public.org_plots;

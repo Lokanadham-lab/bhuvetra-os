@@ -1,7 +1,9 @@
-BhuVetra OS — Multi-Tenant Plot Inventory Bundle
-=================================================
-New Features:
-1. Per-company Plot Inventory (org_plots table) with ?org= isolation
-2. Add/Update Plot ID, Area (Sq.Yd), Rate (₹), and Status directly from UI
-3. Auto-falls back to 6 demo plots until custom plots are added for an org
-4. Includes org_plots_schema.sql for one-click Supabase setup
+BhuVetra OS — Production Complete Edition
+==========================================
+Included:
+1. Admin PIN Guard (locks CSV Export, Hold Release & Lead Status updates)
+2. Clickable Lead Pipeline Status Cycle (new -> contacted -> booked via PATCH)
+3. Session Audit Log (tracks unlocks, exports, hold releases & status updates)
+4. Printable Buyer Verification QR & PDF Dossier + ?org=&plot= deep links
+5. Per-Org Verification Passport, Trust Score (0-100), Field Proofs & WhatsApp Dossier
+6. Multi-tenant ?org= routing + isolated org_plots, atomic_holds, and leads_callbacks

@@ -35,6 +35,15 @@
     .toast { position:fixed; bottom:16px; right:16px; background:#0f172a; color:#fff; padding:10px 14px; border-radius:10px; font-size:13px; display:none; z-index:99; }
     table { width:100%; border-collapse:collapse; font-size:13px; } th, td { border-bottom:1px solid var(--border); padding:8px; text-align:left; }
     footer { max-width:1120px; margin:0 auto 32px; padding:14px; background:#0b3b36; color:#fff; border-radius:12px; display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between; }
+  
+    @media print {
+      header, footer, #supabaseSyncCard, #orgPlotsCard, #orgBrandCard, #trustProofCard, #adminLeadsCard,
+      #detectLocBtn, #forceSyncBtn, #holdSelectedBtn, #toggleShortlistBtn, #copyQuoteBtn, #printDossierBtn, #copyShareUrlBtn, .toast { display:none !important; }
+      body { background:#fff !important; }
+      main { max-width:100% !important; margin:0 !important; padding:0 !important; }
+      .card { box-shadow:none !important; border:1px solid #cbd5e1 !important; break-inside:avoid; }
+    }
+
   </style>
 </head>
 <body>
@@ -220,6 +229,94 @@
         </div>
       </div>
     </section>
+
+    <section class="card" id="orgBrandCard">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; align-items:center;">
+        <div>
+          <h3 style="margin:0;">Company Identity & Verification Passport (Differentiator)</h3>
+          <div class="muted" id="orgBrandMeta">Custom brand profile, verified badge, trust index & direct WhatsApp desk per ?org=</div>
+        </div>
+        <span class="badge" id="trustScoreBadge">Trust Score: 94 / 100 • Verified</span>
+      </div>
+      <div class="grid-4" style="margin-top:10px;">
+        <input id="orgBrandName" placeholder="Company Name (e.g. Aduri Infra)" />
+        <input id="orgBrandPhone" placeholder="WhatsApp / Desk Phone (e.g. 919848000000)" />
+        <input id="orgBrandRera" placeholder="RERA / LP Ref (e.g. VMRDA-LP-412)" />
+        <div style="display:flex; gap:6px;">
+          <button type="button" id="saveOrgBrandBtn">Save Profile</button>
+          <a id="waDirectLink" href="https://wa.me/" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;padding:8px 12px;border-radius:8px;background:#16a34a;color:#fff;text-decoration:none;font-weight:600;font-size:13px;">WhatsApp</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" id="trustProofCard">
+      <div class="grid-2">
+        <div>
+          <h3 style="margin-top:0;">Plot Verification Passport & Dispute Guard</h3>
+          <div class="muted" id="passportPlotLabel">Selected Plot: P-101 • Atomic Hold Lock + Audit Trail</div>
+          <div style="margin-top:8px; display:flex; flex-wrap:wrap; gap:6px;" id="passportChips">
+            <span class="badge">LGD Geo-Tagged</span>
+            <span class="badge">24-Hr Atomic Hold</span>
+            <span class="badge">SRO Duty Auto-Calc</span>
+            <span class="badge">Multi-Tenant Isolated</span>
+          </div>
+          <div style="margin-top:10px; display:flex; flex-wrap:wrap; gap:8px;">
+            <button type="button" class="secondary" id="downloadPassportBtn">Download Verification Certificate</button>
+            <button type="button" id="shareWaPassportBtn">Share WhatsApp Dossier</button>
+          </div>
+        </div>
+        <div>
+          <h3 style="margin-top:0;">Field Proof & Site Visit Log (Per Org)</h3>
+          <div class="grid-2">
+            <input id="proofNote" placeholder="e.g. 4 boundary stones verified, 40ft road" />
+            <input id="proofBy" placeholder="Verifier (e.g. Site Ops / Legal)" />
+          </div>
+          <div style="margin-top:8px; display:flex; gap:8px; align-items:center;">
+            <button type="button" id="addProofBtn">Log Field Proof</button>
+            <span class="muted" id="proofCountMeta">0 proofs logged</span>
+          </div>
+          <ul id="proofList" style="margin:8px 0 0; padding-left:18px; font-size:13px;"></ul>
+        </div>
+      </div>
+    </section>
+
+
+    <section class="card" id="printDossierCard">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; align-items:center;">
+        <div>
+          <h3 style="margin:0;">Buyer Verification QR & Print Dossier</h3>
+          <div class="muted" id="qrDossierMeta">Generate a clean printable buyer sheet with live hold timer, LGD code & trust score</div>
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button type="button" id="printDossierBtn">Print / Save PDF Dossier</button>
+          <button type="button" class="secondary" id="copyShareUrlBtn">Copy Org Share Link</button>
+        </div>
+      </div>
+      <div id="dossierPreview" style="margin-top:10px; padding:12px; border:1px dashed var(--border); border-radius:10px; background:#f8fafc; font-size:13px; display:flex; flex-wrap:wrap; gap:14px; align-items:center; justify-content:space-between;">
+        <div id="dossierSummaryText">Loading dossier preview...</div>
+        <img id="dossierQrImg" alt="Verification QR" width="108" height="108" style="border-radius:8px; border:1px solid var(--border); background:#fff; padding:4px;" />
+      </div>
+    </section>
+
+
+    <section class="card" id="securityAuditCard">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; align-items:center;">
+        <div>
+          <h3 style="margin:0;">Admin Guard, Lead Pipeline & Audit Trail</h3>
+          <div class="muted" id="adminLockStatus">Status: Unlocked (Set a 4-digit PIN to protect Release Hold & CSV Export)</div>
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+          <input id="adminPinInput" type="password" maxlength="6" placeholder="4-digit PIN" style="width:120px;" />
+          <button type="button" class="secondary" id="setPinBtn">Lock / Set PIN</button>
+          <button type="button" class="secondary" id="unlockPinBtn">Unlock</button>
+        </div>
+      </div>
+      <div style="margin-top:10px; display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+        <span class="muted">Recent Audit Events:</span>
+        <span id="auditLogInline" class="muted" style="flex:1;">Session initialized</span>
+      </div>
+    </section>
+
   </main>
 
   <footer>
@@ -316,7 +413,7 @@
     }
     function renderPlots() {
       const grid=document.getElementById("plotGrid"); grid.innerHTML="";
-      activePlots.forEach(p=>{ if(state.holds[p.id] && state.holds[p.id] < Date.now()){ delete state.holds[p.id]; } const status=state.holds[p.id]?"hold":p.status; const div=document.createElement("div"); div.className=`plot ${status}`; div.style.outline=p.id===state.selectedPlot?"2px solid #0f172a":"none"; div.innerHTML=`${p.id}<br><span style="font-weight:500;">${status}</span>`; div.onclick=()=>{ state.selectedPlot=p.id; document.getElementById("plotArea").value=p.areaYd; document.getElementById("rateVal").value=p.rate; calcCost(); renderPlots(); }; grid.appendChild(div); });
+      activePlots.forEach(p=>{ if(state.holds[p.id] && state.holds[p.id] < Date.now()){ delete state.holds[p.id]; } const status=state.holds[p.id]?"hold":p.status; const div=document.createElement("div"); div.className=`plot ${status}`; div.style.outline=p.id===state.selectedPlot?"2px solid #0f172a":"none"; div.innerHTML=`${p.id}<br><span style="font-weight:500;">${status}</span>`; div.onclick=()=>{ state.selectedPlot=p.id; document.getElementById("plotArea").value=p.areaYd; document.getElementById("rateVal").value=p.rate; calcCost(); renderPlots(); updateTrustScore(); }; grid.appendChild(div); });
     }
     function calcCost() {
       const area=Number(document.getElementById("plotArea").value||0); const unit=document.getElementById("areaUnit").value;
@@ -330,7 +427,7 @@
     }
     function renderDD() {
       const wrap=document.getElementById("ddList"); wrap.innerHTML="";
-      DD_ITEMS.forEach((item,idx)=>{ const checked=state.ddChecked.includes(idx); const lbl=document.createElement("label"); lbl.innerHTML=`<input type="checkbox" ${checked?"checked":""}/> ${item}`; lbl.querySelector("input").onchange=(e)=>{ if(e.target.checked)state.ddChecked.push(idx); else state.ddChecked=state.ddChecked.filter(x=>x!==idx); localStorage.setItem("bv_dd",JSON.stringify(state.ddChecked)); updateKPIs(); }; wrap.appendChild(lbl); });
+      DD_ITEMS.forEach((item,idx)=>{ const checked=state.ddChecked.includes(idx); const lbl=document.createElement("label"); lbl.innerHTML=`<input type="checkbox" ${checked?"checked":""}/> ${item}`; lbl.querySelector("input").onchange=(e)=>{ if(e.target.checked)state.ddChecked.push(idx); else state.ddChecked=state.ddChecked.filter(x=>x!==idx); localStorage.setItem("bv_dd",JSON.stringify(state.ddChecked)); updateKPIs(); updateTrustScore(); }; wrap.appendChild(lbl); });
       updateKPIs();
     }
     function renderMarket() {
@@ -583,7 +680,532 @@
     document.getElementById("saveOrgPlotBtn")?.addEventListener("click", sbSaveOrgPlot);
 
 
-    applyOrgBranding(); applyLang(); renderRoles(); populateStates(); syncAllLgd(); renderPlots(); calcCost(); renderDD();
+
+    // Differentiator Engine: Brand Profile, Trust Passport, Field Proofs & WhatsApp Dossier
+    const ORG_PROFILES = {
+      "aduri-infra": { name: "Aduri Infra Pvt Ltd", phone: "919848000000", rera: "VMRDA / APCRDA Verified" },
+      "lokanadha-sarvabhouma": { name: "Lokanadha Sarvabhouma Estates", phone: "919848000000", rera: "MSME / Multi-Zone Desk" }
+    };
+
+    function getProofKey() {
+      return "bv_proofs_" + getActiveOrgId();
+    }
+    function getProfileKey() {
+      return "bv_profile_" + getActiveOrgId();
+    }
+
+    function loadOrgProfileAndProofs() {
+      const org = getActiveOrgId();
+      let saved = {};
+      try { saved = JSON.parse(localStorage.getItem(getProfileKey()) || "null") || ORG_PROFILES[org] || {}; } catch {}
+      const pretty = org.split(/[-_]/).map(w => w ? w[0].toUpperCase() + w.slice(1) : "").join(" ");
+      const name = saved.name || (URL_ORG ? pretty : "Aduri Infra / Lokanadha Sarvabhouma Estates");
+      const phone = (saved.phone || "").replace(/[^0-9]/g, "");
+      const rera = saved.rera || "RERA / LP Check Enabled";
+
+      const nameEl = document.getElementById("orgBrandName");
+      const phoneEl = document.getElementById("orgBrandPhone");
+      const reraEl = document.getElementById("orgBrandRera");
+      const titleEl = document.getElementById("orgTitle");
+      const waEl = document.getElementById("waDirectLink");
+      if (nameEl) nameEl.value = name;
+      if (phoneEl) phoneEl.value = phone;
+      if (reraEl) reraEl.value = rera;
+      if (titleEl) titleEl.textContent = name;
+      if (waEl) {
+        const txt = encodeURIComponent(`Hello ${name}, I need details for plot ${state.selectedPlot} (${getActiveOrgId()}).`);
+        waEl.href = phone ? `https://wa.me/${phone}?text=${txt}` : `https://wa.me/?text=${txt}`;
+      }
+      renderProofs();
+      updateTrustScore();
+    }
+
+    function saveOrgProfile() {
+      const profile = {
+        name: (document.getElementById("orgBrandName")?.value || "").trim() || getActiveOrgId(),
+        phone: (document.getElementById("orgBrandPhone")?.value || "").replace(/[^0-9]/g, ""),
+        rera: (document.getElementById("orgBrandRera")?.value || "").trim()
+      };
+      localStorage.setItem(getProfileKey(), JSON.stringify(profile));
+      loadOrgProfileAndProofs();
+      toast("Saved company identity profile");
+    }
+
+    function getProofs() {
+      try { return JSON.parse(localStorage.getItem(getProofKey()) || "[]"); } catch { return []; }
+    }
+
+    function renderProofs() {
+      const list = getProofs();
+      const ul = document.getElementById("proofList");
+      const meta = document.getElementById("proofCountMeta");
+      if (meta) meta.textContent = `${list.length} proofs logged`;
+      if (ul) {
+        ul.innerHTML = list.length
+          ? list.slice(0, 5).map(p => `<li><strong>${(p.plotId||"").replace(/</g,"&lt;")}</strong>: ${(p.note||"").replace(/</g,"&lt;")} <span class="muted">(${(p.by||"Ops").replace(/</g,"&lt;")})</span></li>`).join("")
+          : '<li class="muted">No field proofs logged yet for this org.</li>';
+      }
+    }
+
+    function addProof() {
+      const note = (document.getElementById("proofNote")?.value || "").trim();
+      const by = (document.getElementById("proofBy")?.value || "").trim() || state.role;
+      if (!note) return toast("Enter field verification note");
+      const list = getProofs();
+      list.unshift({ plotId: state.selectedPlot, note, by, at: new Date().toISOString() });
+      localStorage.setItem(getProofKey(), JSON.stringify(list.slice(0, 50)));
+      const noteEl = document.getElementById("proofNote");
+      if (noteEl) noteEl.value = "";
+      renderProofs();
+      updateTrustScore();
+      toast("Field proof logged");
+    }
+
+    function updateTrustScore() {
+      const ddScore = Math.round((state.ddChecked.length / 8) * 40);
+      const proofScore = Math.min(25, getProofs().length * 8);
+      const reraScore = (document.getElementById("orgBrandRera")?.value || "").trim() ? 15 : 0;
+      const baseScore = 20;
+      const total = Math.min(100, baseScore + ddScore + proofScore + reraScore);
+      const badge = document.getElementById("trustScoreBadge");
+      if (badge) badge.textContent = `Trust Score: ${total} / 100 • ${total >= 75 ? "Verified" : "In Review"}`;
+      const pLbl = document.getElementById("passportPlotLabel");
+      const holdExp = state.holds[state.selectedPlot];
+      const holdTxt = holdExp ? `Active 24-Hr Hold until ${new Date(holdExp).toLocaleTimeString("en-IN")}` : "Available / No Active Hold";
+      if (pLbl) pLbl.textContent = `Selected Plot: ${state.selectedPlot} • ${holdTxt}`;
+    }
+
+    function buildPassportText() {
+      const org = getActiveOrgId();
+      const name = document.getElementById("orgBrandName")?.value || org;
+      const zone = document.getElementById("activeZoneText")?.textContent || "";
+      const cost = document.getElementById("costOutput")?.textContent || "";
+      const dd = `${state.ddChecked.length}/8`;
+      const proofs = getProofs().filter(p => p.plotId === state.selectedPlot).length;
+      return [
+        "BHUVETRA OS — VERIFICATION PASSPORT",
+        `Company: ${name} (${org})`,
+        `Plot: ${state.selectedPlot} | Est. Cost: ${cost}`,
+        `LGD Zone: ${zone}`,
+        `Due-Diligence: ${dd} | Field Proofs: ${proofs}`,
+        `Generated: ${new Date().toLocaleString("en-IN")}`
+      ].join("\n");
+    }
+
+    function downloadPassport() {
+      const txt = buildPassportText();
+      const blob = new Blob([txt], { type: "text/plain;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `bhuvetra_passport_${getActiveOrgId()}_${state.selectedPlot}.txt`;
+      a.click();
+      URL.revokeObjectURL(url);
+      toast("Downloaded Verification Certificate");
+    }
+
+    function shareWaPassport() {
+      const phone = (document.getElementById("orgBrandPhone")?.value || "").replace(/[^0-9]/g, "");
+      const txt = encodeURIComponent(buildPassportText());
+      const href = phone ? `https://wa.me/${phone}?text=${txt}` : `https://wa.me/?text=${txt}`;
+      window.open(href, "_blank", "noopener");
+    }
+
+    document.getElementById("saveOrgBrandBtn")?.addEventListener("click", saveOrgProfile);
+    document.getElementById("addProofBtn")?.addEventListener("click", addProof);
+    document.getElementById("downloadPassportBtn")?.addEventListener("click", downloadPassport);
+    document.getElementById("shareWaPassportBtn")?.addEventListener("click", shareWaPassport);
+
+    applyOrgBranding(); applyLang(); renderRoles(); populateStates(); syncAllLgd(); renderPlots(); calcCost(); renderDD(); loadOrgProfileAndProofs();
+
+    function getShareOrgUrl() {
+      const u = new URL(window.location.href);
+      u.searchParams.set("org", getActiveOrgId());
+      if (state.selectedPlot) u.searchParams.set("plot", state.selectedPlot);
+      return u.toString();
+    }
+
+    function renderDossierPreview() {
+      const org = getActiveOrgId();
+      const company = document.getElementById("orgBrandName")?.value || document.getElementById("orgTitle")?.textContent || org;
+      const zone = document.getElementById("activeZoneText")?.textContent || "";
+      const cost = document.getElementById("costOutput")?.textContent || "";
+      const trust = document.getElementById("trustScoreBadge")?.textContent || "";
+      const exp = state.holds[state.selectedPlot];
+      let holdStatus = "Available";
+      if (exp && exp > Date.now()) {
+        const remHrs = Math.max(0, Math.ceil((exp - Date.now()) / 3600000));
+        holdStatus = `HOLD ACTIVE (~${remHrs}h left)`;
+      }
+      const shareUrl = getShareOrgUrl();
+      const box = document.getElementById("dossierSummaryText");
+      if (box) {
+        box.innerHTML = `
+          <div><strong>${company.replace(/</g,"&lt;")}</strong> • <span class="badge">${state.selectedPlot}</span> <span class="badge">${holdStatus}</span></div>
+          <div class="muted" style="margin-top:4px;">${zone.replace(/</g,"&lt;")}</div>
+          <div style="margin-top:4px;">Est. Cost: <strong>${cost}</strong> • ${trust.replace(/</g,"&lt;")}</div>
+          <div class="muted" style="margin-top:4px; word-break:break-all;">Verify Link: ${shareUrl.replace(/</g,"&lt;")}</div>
+        `;
+      }
+      const qr = document.getElementById("dossierQrImg");
+      if (qr) {
+        qr.src = "https://api.qrserver.com/v1/create-qr-code/?size=140x140&data=" + encodeURIComponent(shareUrl);
+      }
+    }
+
+    document.getElementById("printDossierBtn")?.addEventListener("click", () => {
+  
+    // Admin PIN Guard, Lead Status Cycle & Session Audit Log
+    const PIN_KEY = "bv_admin_pin_" + getActiveOrgId();
+    let adminUnlocked = true;
+    const auditEvents = [];
+
+    function logAudit(msg) {
+      const entry = `${new Date().toLocaleTimeString("en-IN")} • ${msg}`;
+      auditEvents.unshift(entry);
+      const el = document.getElementById("auditLogInline");
+      if (el) el.textContent = auditEvents.slice(0, 3).join("  |  ");
+    }
+
+    function updatePinUI() {
+      const hasPin = !!localStorage.getItem(PIN_KEY);
+      const st = document.getElementById("adminLockStatus");
+      if (st) {
+        st.textContent = hasPin
+          ? (adminUnlocked ? "Status: PIN Active & Unlocked" : "Status: LOCKED (Enter PIN to export/release)")
+          : "Status: No PIN set (Optional 4-digit guard available)";
+      }
+    }
+
+    function requireAdminPin(actionLabel) {
+      const savedPin = localStorage.getItem(PIN_KEY);
+      if (!savedPin || adminUnlocked) return true;
+      const entered = (document.getElementById("adminPinInput")?.value || "").trim();
+      if (entered === savedPin) {
+        adminUnlocked = true;
+        updatePinUI();
+        logAudit(`Unlocked for ${actionLabel}`);
+        return true;
+      }
+      toast(`Enter Admin PIN to ${actionLabel}`);
+      return false;
+    }
+
+    document.getElementById("setPinBtn")?.addEventListener("click", () => {
+      const pin = (document.getElementById("adminPinInput")?.value || "").trim();
+      if (pin.length < 4) return toast("Enter at least 4 digits for PIN");
+      localStorage.setItem(PIN_KEY, pin);
+      adminUnlocked = false;
+      document.getElementById("adminPinInput").value = "";
+      updatePinUI();
+      logAudit("Admin PIN locked");
+      toast("Admin PIN set & locked");
+    });
+
+    document.getElementById("unlockPinBtn")?.addEventListener("click", () => {
+      const pin = (document.getElementById("adminPinInput")?.value || "").trim();
+      if (pin && pin === localStorage.getItem(PIN_KEY)) {
+        adminUnlocked = true;
+        updatePinUI();
+        logAudit("Admin unlocked");
+        toast("Admin unlocked");
+      } else {
+        toast("Invalid PIN");
+      }
+    });
+
+    // Guard Export CSV & Release Hold when PIN is locked
+    const origExportBtn = document.getElementById("exportLeadsCsvBtn");
+    if (origExportBtn) {
+      origExportBtn.addEventListener("click", (e) => {
+        if (!requireAdminPin("export CSV")) { e.stopImmediatePropagation(); }
+        else { logAudit("Exported leads CSV"); }
+      }, true);
+    }
+    const origReleaseBtn = document.getElementById("releaseHoldBtn");
+    if (origReleaseBtn) {
+      origReleaseBtn.addEventListener("click", (e) => {
+        if (!requireAdminPin("release hold")) { e.stopImmediatePropagation(); }
+        else { logAudit(`Released hold ${state.selectedPlot}`); }
+      }, true);
+    }
+
+    // Cycle lead status in Supabase (new -> contacted -> booked)
+    window.cycleLeadStatus = async function(id, currentStatus) {
+      if (!requireAdminPin("update lead status")) return;
+      const order = ["new", "contacted", "booked"];
+      const next = order[(order.indexOf(currentStatus) + 1) % order.length];
+      try {
+        await sbRest("leads_callbacks?id=eq." + encodeURIComponent(id), "PATCH", { status: next }, "return=minimal");
+        logAudit(`Lead #${id} -> ${next}`);
+        toast(`Lead updated to ${next}`);
+        if (typeof sbPullLeads === "function") sbPullLeads();
+      } catch (e) {
+        toast("Status update failed: " + e.message);
+      }
+    };
+
+    // Upgrade adminLeadsBody renderer to include clickable status badge
+    const _origPullLeads = typeof sbPullLeads === "function" ? sbPullLeads : null;
+    if (_origPullLeads) {
+      window.sbPullLeads = async function() {
+        await _origPullLeads();
+        const body = document.getElementById("adminLeadsBody");
+        if (body && Array.isArray(window._lastLeads) && window._lastLeads.length) {
+          body.innerHTML = window._lastLeads.map(r => {
+            const st = r.status || "new";
+            return `<tr><td><strong>${(r.buyer_name||"").replace(/</g,"&lt;")}</strong></td><td>${(r.phone||"").replace(/</g,"&lt;")}</td><td>${(r.zone_code||"").toUpperCase()}</td><td><button type="button" class="tab-btn" style="background:#ccfbf1;color:#115e59;font-weight:700;" onclick="cycleLeadStatus('${r.id}','${st}')">${st} ↻</button></td><td class="muted">${r.created_at ? new Date(r.created_at).toLocaleString("en-IN") : "-"}</td></tr>`;
+          }).join("");
+        }
+      };
+    }
+
+    updatePinUI();
+    logAudit(`Org ${getActiveOrgId()} ready`);
+
+    renderDossierPreview();
+      window.print();
+    });
+    document.getElementById("copyShareUrlBtn")?.addEventListener("click", () => {
+      const link = getShareOrgUrl();
+      navigator.clipboard?.writeText(link);
+      toast("Copied Org Share Link");
+    });
+
+    // Honor ?plot= query param on load if present
+    const URL_PLOT = new URLSearchParams(window.location.search).get("plot");
+    if (URL_PLOT) {
+      state.selectedPlot = URL_PLOT.trim().toUpperCase();
+    }
+
+    // Hook into existing updates
+    const _origUpdateTrust = typeof updateTrustScore === "function" ? updateTrustScore : null;
+    if (_origUpdateTrust) {
+      window.updateTrustScore = function() {
+        _origUpdateTrust();
+    
+    // Admin PIN Guard, Lead Status Cycle & Session Audit Log
+    const PIN_KEY = "bv_admin_pin_" + getActiveOrgId();
+    let adminUnlocked = true;
+    const auditEvents = [];
+
+    function logAudit(msg) {
+      const entry = `${new Date().toLocaleTimeString("en-IN")} • ${msg}`;
+      auditEvents.unshift(entry);
+      const el = document.getElementById("auditLogInline");
+      if (el) el.textContent = auditEvents.slice(0, 3).join("  |  ");
+    }
+
+    function updatePinUI() {
+      const hasPin = !!localStorage.getItem(PIN_KEY);
+      const st = document.getElementById("adminLockStatus");
+      if (st) {
+        st.textContent = hasPin
+          ? (adminUnlocked ? "Status: PIN Active & Unlocked" : "Status: LOCKED (Enter PIN to export/release)")
+          : "Status: No PIN set (Optional 4-digit guard available)";
+      }
+    }
+
+    function requireAdminPin(actionLabel) {
+      const savedPin = localStorage.getItem(PIN_KEY);
+      if (!savedPin || adminUnlocked) return true;
+      const entered = (document.getElementById("adminPinInput")?.value || "").trim();
+      if (entered === savedPin) {
+        adminUnlocked = true;
+        updatePinUI();
+        logAudit(`Unlocked for ${actionLabel}`);
+        return true;
+      }
+      toast(`Enter Admin PIN to ${actionLabel}`);
+      return false;
+    }
+
+    document.getElementById("setPinBtn")?.addEventListener("click", () => {
+      const pin = (document.getElementById("adminPinInput")?.value || "").trim();
+      if (pin.length < 4) return toast("Enter at least 4 digits for PIN");
+      localStorage.setItem(PIN_KEY, pin);
+      adminUnlocked = false;
+      document.getElementById("adminPinInput").value = "";
+      updatePinUI();
+      logAudit("Admin PIN locked");
+      toast("Admin PIN set & locked");
+    });
+
+    document.getElementById("unlockPinBtn")?.addEventListener("click", () => {
+      const pin = (document.getElementById("adminPinInput")?.value || "").trim();
+      if (pin && pin === localStorage.getItem(PIN_KEY)) {
+        adminUnlocked = true;
+        updatePinUI();
+        logAudit("Admin unlocked");
+        toast("Admin unlocked");
+      } else {
+        toast("Invalid PIN");
+      }
+    });
+
+    // Guard Export CSV & Release Hold when PIN is locked
+    const origExportBtn = document.getElementById("exportLeadsCsvBtn");
+    if (origExportBtn) {
+      origExportBtn.addEventListener("click", (e) => {
+        if (!requireAdminPin("export CSV")) { e.stopImmediatePropagation(); }
+        else { logAudit("Exported leads CSV"); }
+      }, true);
+    }
+    const origReleaseBtn = document.getElementById("releaseHoldBtn");
+    if (origReleaseBtn) {
+      origReleaseBtn.addEventListener("click", (e) => {
+        if (!requireAdminPin("release hold")) { e.stopImmediatePropagation(); }
+        else { logAudit(`Released hold ${state.selectedPlot}`); }
+      }, true);
+    }
+
+    // Cycle lead status in Supabase (new -> contacted -> booked)
+    window.cycleLeadStatus = async function(id, currentStatus) {
+      if (!requireAdminPin("update lead status")) return;
+      const order = ["new", "contacted", "booked"];
+      const next = order[(order.indexOf(currentStatus) + 1) % order.length];
+      try {
+        await sbRest("leads_callbacks?id=eq." + encodeURIComponent(id), "PATCH", { status: next }, "return=minimal");
+        logAudit(`Lead #${id} -> ${next}`);
+        toast(`Lead updated to ${next}`);
+        if (typeof sbPullLeads === "function") sbPullLeads();
+      } catch (e) {
+        toast("Status update failed: " + e.message);
+      }
+    };
+
+    // Upgrade adminLeadsBody renderer to include clickable status badge
+    const _origPullLeads = typeof sbPullLeads === "function" ? sbPullLeads : null;
+    if (_origPullLeads) {
+      window.sbPullLeads = async function() {
+        await _origPullLeads();
+        const body = document.getElementById("adminLeadsBody");
+        if (body && Array.isArray(window._lastLeads) && window._lastLeads.length) {
+          body.innerHTML = window._lastLeads.map(r => {
+            const st = r.status || "new";
+            return `<tr><td><strong>${(r.buyer_name||"").replace(/</g,"&lt;")}</strong></td><td>${(r.phone||"").replace(/</g,"&lt;")}</td><td>${(r.zone_code||"").toUpperCase()}</td><td><button type="button" class="tab-btn" style="background:#ccfbf1;color:#115e59;font-weight:700;" onclick="cycleLeadStatus('${r.id}','${st}')">${st} ↻</button></td><td class="muted">${r.created_at ? new Date(r.created_at).toLocaleString("en-IN") : "-"}</td></tr>`;
+          }).join("");
+        }
+      };
+    }
+
+    updatePinUI();
+    logAudit(`Org ${getActiveOrgId()} ready`);
+
+    renderDossierPreview();
+      };
+    }
+
+
+    // Admin PIN Guard, Lead Status Cycle & Session Audit Log
+    const PIN_KEY = "bv_admin_pin_" + getActiveOrgId();
+    let adminUnlocked = true;
+    const auditEvents = [];
+
+    function logAudit(msg) {
+      const entry = `${new Date().toLocaleTimeString("en-IN")} • ${msg}`;
+      auditEvents.unshift(entry);
+      const el = document.getElementById("auditLogInline");
+      if (el) el.textContent = auditEvents.slice(0, 3).join("  |  ");
+    }
+
+    function updatePinUI() {
+      const hasPin = !!localStorage.getItem(PIN_KEY);
+      const st = document.getElementById("adminLockStatus");
+      if (st) {
+        st.textContent = hasPin
+          ? (adminUnlocked ? "Status: PIN Active & Unlocked" : "Status: LOCKED (Enter PIN to export/release)")
+          : "Status: No PIN set (Optional 4-digit guard available)";
+      }
+    }
+
+    function requireAdminPin(actionLabel) {
+      const savedPin = localStorage.getItem(PIN_KEY);
+      if (!savedPin || adminUnlocked) return true;
+      const entered = (document.getElementById("adminPinInput")?.value || "").trim();
+      if (entered === savedPin) {
+        adminUnlocked = true;
+        updatePinUI();
+        logAudit(`Unlocked for ${actionLabel}`);
+        return true;
+      }
+      toast(`Enter Admin PIN to ${actionLabel}`);
+      return false;
+    }
+
+    document.getElementById("setPinBtn")?.addEventListener("click", () => {
+      const pin = (document.getElementById("adminPinInput")?.value || "").trim();
+      if (pin.length < 4) return toast("Enter at least 4 digits for PIN");
+      localStorage.setItem(PIN_KEY, pin);
+      adminUnlocked = false;
+      document.getElementById("adminPinInput").value = "";
+      updatePinUI();
+      logAudit("Admin PIN locked");
+      toast("Admin PIN set & locked");
+    });
+
+    document.getElementById("unlockPinBtn")?.addEventListener("click", () => {
+      const pin = (document.getElementById("adminPinInput")?.value || "").trim();
+      if (pin && pin === localStorage.getItem(PIN_KEY)) {
+        adminUnlocked = true;
+        updatePinUI();
+        logAudit("Admin unlocked");
+        toast("Admin unlocked");
+      } else {
+        toast("Invalid PIN");
+      }
+    });
+
+    // Guard Export CSV & Release Hold when PIN is locked
+    const origExportBtn = document.getElementById("exportLeadsCsvBtn");
+    if (origExportBtn) {
+      origExportBtn.addEventListener("click", (e) => {
+        if (!requireAdminPin("export CSV")) { e.stopImmediatePropagation(); }
+        else { logAudit("Exported leads CSV"); }
+      }, true);
+    }
+    const origReleaseBtn = document.getElementById("releaseHoldBtn");
+    if (origReleaseBtn) {
+      origReleaseBtn.addEventListener("click", (e) => {
+        if (!requireAdminPin("release hold")) { e.stopImmediatePropagation(); }
+        else { logAudit(`Released hold ${state.selectedPlot}`); }
+      }, true);
+    }
+
+    // Cycle lead status in Supabase (new -> contacted -> booked)
+    window.cycleLeadStatus = async function(id, currentStatus) {
+      if (!requireAdminPin("update lead status")) return;
+      const order = ["new", "contacted", "booked"];
+      const next = order[(order.indexOf(currentStatus) + 1) % order.length];
+      try {
+        await sbRest("leads_callbacks?id=eq." + encodeURIComponent(id), "PATCH", { status: next }, "return=minimal");
+        logAudit(`Lead #${id} -> ${next}`);
+        toast(`Lead updated to ${next}`);
+        if (typeof sbPullLeads === "function") sbPullLeads();
+      } catch (e) {
+        toast("Status update failed: " + e.message);
+      }
+    };
+
+    // Upgrade adminLeadsBody renderer to include clickable status badge
+    const _origPullLeads = typeof sbPullLeads === "function" ? sbPullLeads : null;
+    if (_origPullLeads) {
+      window.sbPullLeads = async function() {
+        await _origPullLeads();
+        const body = document.getElementById("adminLeadsBody");
+        if (body && Array.isArray(window._lastLeads) && window._lastLeads.length) {
+          body.innerHTML = window._lastLeads.map(r => {
+            const st = r.status || "new";
+            return `<tr><td><strong>${(r.buyer_name||"").replace(/</g,"&lt;")}</strong></td><td>${(r.phone||"").replace(/</g,"&lt;")}</td><td>${(r.zone_code||"").toUpperCase()}</td><td><button type="button" class="tab-btn" style="background:#ccfbf1;color:#115e59;font-weight:700;" onclick="cycleLeadStatus('${r.id}','${st}')">${st} ↻</button></td><td class="muted">${r.created_at ? new Date(r.created_at).toLocaleString("en-IN") : "-"}</td></tr>`;
+          }).join("");
+        }
+      };
+    }
+
+    updatePinUI();
+    logAudit(`Org ${getActiveOrgId()} ready`);
+
+    renderDossierPreview();
     if(!localStorage.getItem("bv_lgd_code")&&!sessionStorage.getItem("bv_geo_auto_tried")){
       sessionStorage.setItem("bv_geo_auto_tried","1");
       detectLocation("auto");
