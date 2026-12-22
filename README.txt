@@ -1,6 +1,7 @@
-BhuVetra OS v88 — Final Sovereign Enterprise Suite
-=======================================================
-- All 9 Panels complete with role-specific SLA, escalation & compliance logs
-- Independent per-org sovereignty (keys, RBAC roster, PIN, vaults & exports)
-- Edge Functions: razorpay-webhook.ts (HMAC-SHA256), signed-doc-url.ts, whatsapp-notify.ts, esign-callback.ts
-- v88_final_compliance.sql + sw.js (v88 cache) + GitHub Actions CI
+BhuVetra OS v89 — Launch-Ready Sovereign Enterprise Suite
+=============================================================
+1. Single top Launch Bar (Compact View, Inventory, v88 Console) — duplicate bars removed
+2. Deduplicated Telugu card headers (single clean tag per card)
+3. Non-overlapping org_plots controls & status row
+4. Edge Functions (HMAC-SHA256 razorpay-webhook.ts, signed-doc-url.ts, whatsapp-notify.ts, esign-callback.ts)
+5. sw.js cache busted to bhuvetra-os-v89-cache

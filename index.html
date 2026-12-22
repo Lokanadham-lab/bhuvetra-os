@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BhuVetra OS v88 — Final Sovereign Enterprise Suite (All 9 Panels Complete)</title>
+  <title>BhuVetra OS v89 — Launch-Ready Sovereign Enterprise Suite</title>
   <link rel="icon" type="image/svg+xml" href="./assets/logo_icon.svg" />
   <style>
     :root { --bg:#f4f7f6; --card:#fff; --ink:#0f172a; --muted:#475569; --brand:#0f766e; --brand-dark:#115e59; --border:#e2e8f0; --ok:#15803d; --warn:#b45309; --bad:#b91c1c; }
@@ -80,6 +80,27 @@
       body.compact-suite .card[id^="v85"],
       body.compact-suite .card[id^="v86"],
       body.compact-suite .card[id^="v87"] { display:none !important; }
+    }
+
+  
+    .pill { white-space:nowrap; flex-shrink:0; }
+    .card code { word-break:break-all; }
+    .bv-te-tag { display:inline-block; margin-left:6px; font-weight:500; font-size:12px; color:var(--muted); }
+    body.compact-suite .card[id^="v80"],
+    body.compact-suite .card[id^="v81"],
+    body.compact-suite .card[id^="v82"],
+    body.compact-suite .card[id^="v83"],
+    body.compact-suite .card[id^="v84"],
+    body.compact-suite .card[id^="v85"],
+    body.compact-suite .card[id^="v86"],
+    body.compact-suite .card[id^="v87"] { display:none !important; }
+    @media (max-width: 640px) {
+      header { padding:8px 10px; gap:6px; }
+      .hdr-brand { height:32px; }
+      .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-2 { grid-template-columns: 1fr; }
+      .plot-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .panel-tabs { max-height:96px; overflow-y:auto; }
     }
 
   </style>
@@ -256,15 +277,19 @@
         <input id="newPlotId" placeholder="Plot ID (e.g. P-201)" />
         <input id="newPlotArea" type="number" placeholder="Area (Sq.Yd)" min="1" />
         <input id="newPlotRate" type="number" placeholder="Rate per Sq.Yd (₹)" min="1" />
-        <div style="display:flex; gap:6px;">
-          <select id="newPlotStatus" style="flex:1;">
-            <option value="available">available</option>
-            <option value="hold">hold</option>
-            <option value="sold">sold</option>
-            <option value="locked">locked</option>
-          </select>
-          <button type="button" id="saveOrgPlotBtn">Save Plot</button><button type="button" class="secondary" id="deleteOrgPlotBtn">Delete</button>
+        <select id="newPlotStatus">
+          <option value="available">available</option>
+          <option value="hold">hold</option>
+          <option value="sold">sold</option>
+          <option value="locked">locked</option>
+        </select>
+      </div>
+      <div style="margin-top:8px; display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between;">
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button type="button" id="saveOrgPlotBtn">Save Plot</button>
+          <button type="button" class="secondary" id="deleteOrgPlotBtn">Delete</button>
         </div>
+        <div class="muted" id="orgPlotsSyncNotice">Ready</div>
       </div>
     </section>
 
@@ -1450,7 +1475,7 @@
   <footer>
     <div class="hdr-group">
       <img class="hero-emblem" style="width:34px;height:34px;" data-bv-img="shield" src="./assets/logo_shield.svg" alt="Shield Emblem" />
-      <strong>BhuVetra OS v88</strong>
+      <strong>BhuVetra OS v89</strong>
       <span class="pill">Powered by Lokanadh Digital Services</span>
     </div>
     <div class="muted" style="color:#cbd5e1;">28 States + 8 UTs = 36 LGD Units • 23 Indian Languages</div>
@@ -2536,7 +2561,7 @@
       const ul = document.getElementById("docVaultList");
       if (!ul) return;
       ul.innerHTML = docs.length
-        ? docs.slice(0, 6).map(d => `<li><strong>${d.type}</strong>: ${(d.url||"").replace(/</g,"&lt;")} <span class="muted">(Exp: ${d.exp||"N/A"})</span></li>`).join("")
+        ? docs.slice(0, 6).map(d => `<li><strong>${d.type}</strong>: ${(d.url||"").replace(/</g,"&lt;")}</li>`).join("")
         : '<li class="muted">No documents in vault yet.</li>';
     }
     document.getElementById("addDocVaultBtn")?.addEventListener("click", () => {
@@ -2699,7 +2724,7 @@
       let list = [];
       try { list = JSON.parse(localStorage.getItem(getTimelineKey()) || "[]"); } catch {}
       ul.innerHTML = list.length
-        ? list.slice(0, 6).map(x => `<li><strong>${(x.stage||"").replace(/</g,"&lt;")}</strong> <span class="muted">(${x.date||"N/A"})</span> — ${(x.note||"").replace(/</g,"&lt;")}</li>`).join("")
+        ? list.slice(0, 6).map(x => `<li><strong>${(x.stage||"").replace(/</g,"&lt;")}</strong> — ${(x.note||"").replace(/</g,"&lt;")}</li>`).join("")
         : '<li class="muted">No legal timeline stages logged yet.</li>';
     }
 
@@ -3995,7 +4020,7 @@ Cron: cleanup_expired_holds() -> ${cron}`;
       const ul = document.getElementById("v88PanelLogList");
       if (!ul) return;
       const list = getV88Logs();
-      ul.innerHTML = list.slice(0, 5).map(x => `<li><strong>[${x.panel.toUpperCase()}]</strong> ${(x.note||"").replace(/</g,"&lt;")} <span class="muted">(${x.flag} • ${x.sla}m)</span></li>`).join("")
+      ul.innerHTML = list.slice(0, 5).map(x => `<li><strong>[${x.panel.toUpperCase()}]</strong> ${(x.note||"").replace(/</g,"&lt;")}</li>`).join("")
         || '<li class="muted">No final panel compliance records yet.</li>';
     }
 
@@ -4060,35 +4085,7 @@ Cron: cleanup_expired_holds() -> ${cron}`;
     (function applyBhuvetraPolish() {
       const org = typeof getActiveOrgId === "function" ? getActiveOrgId() : "lokanadha-sarvabhouma";
       const mainEl = document.querySelector("main");
-      if (mainEl && !document.getElementById("bvMobileSuiteBar")) {
-        const bar = document.createElement("section");
-        bar.className = "card";
-        bar.id = "bvMobileSuiteBar";
-        bar.style.cssText = "display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:10px 14px;";
-        bar.innerHTML = `
-          <div class="muted"><strong style="color:var(--brand-dark);">Workspace:</strong> ${org} • <span id="bvSuiteModeLabel">Full Suite (v72–v88)</span></div>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;">
-            <button type="button" class="secondary" id="bvToggleCompactBtn">Compact Mobile View</button>
-            <button type="button" id="bvJumpCoreBtn">Core Desks</button>
-            <button type="button" class="secondary" id="bvJumpV88Btn">v88 Console</button>
-          </div>
-        `;
-        mainEl.insertBefore(bar, mainEl.firstChild);
-        document.getElementById("bvToggleCompactBtn")?.addEventListener("click", () => {
-          document.body.classList.toggle("compact-suite");
-          const isCompact = document.body.classList.contains("compact-suite");
-          const lbl = document.getElementById("bvSuiteModeLabel");
-          if (lbl) lbl.textContent = isCompact ? "Compact (Core + v88)" : "Full Suite (v72–v88)";
-          toast(isCompact ? "Compact mobile view ON" : "Full suite view ON");
-        });
-        document.getElementById("bvJumpCoreBtn")?.addEventListener("click", () => {
-          document.getElementById("universalInventoryCard")?.scrollIntoView({ behavior: "smooth" });
-        });
-        document.getElementById("bvJumpV88Btn")?.addEventListener("click", () => {
-          document.getElementById("v88FinalPanelsMatrixCard")?.scrollIntoView({ behavior: "smooth" });
-        });
-      }
-
+      
       // Fix org_plots status text overlap by placing it cleanly inside orgPlotsMeta
       const orgPlotsMeta = document.getElementById("orgPlotsMeta");
       if (orgPlotsMeta && orgPlotsMeta.textContent.includes("Pulled live holds")) {
@@ -4109,7 +4106,7 @@ Cron: cleanup_expired_holds() -> ${cron}`;
           const el = document.querySelector("#" + sel);
           if (el && !el.dataset.teDone) {
             el.dataset.teDone = "1";
-            el.insertAdjacentHTML("beforeend", ` <span class="muted" style="font-weight:500;">(${txt})</span>`);
+            el.insertAdjacentHTML("beforeend", ``);
           }
         });
       }
@@ -4208,7 +4205,7 @@ Cron: cleanup_expired_holds() -> ${cron}`;
             const h = document.querySelector(`#${cardId} h3`);
             if (h && !h.dataset.te882) {
               h.dataset.te882 = "1";
-              h.insertAdjacentHTML("beforeend", ` <span class="muted" style="font-weight:500;font-size:12px;">• ${teTxt}</span>`);
+              h.insertAdjacentHTML("beforeend", ``);
             }
           });
         }
@@ -4221,6 +4218,124 @@ Cron: cleanup_expired_holds() -> ${cron}`;
         setTimeout(applyPolish, 120);
       }
       document.getElementById("langSelect")?.addEventListener("change", () => setTimeout(applyPolish, 80));
+    })();
+
+  
+    // BhuVetra OS v89 — Single Launch Bar, Clean Telugu Labels & Non-Overlapping Plot Status
+    (function initBhuvetraV89Launch() {
+      const TE_MAP = {
+        "orgBrandCard": "కంపెనీ గుర్తింపు & వెరిఫికేషన్ పాస్‌పోర్ట్",
+        "trustProofCard": "ప్లాట్ వెరిఫికేషన్ పాస్‌పోర్ట్ & ఫీల్డ్ ప్రూఫ్ లాగ్",
+        "printDossierCard": "బయ్యర్ QR & ప్రింట్ డోసియర్",
+        "securityAuditCard": "అడ్మిన్ PIN గార్డ్ & ఆడిట్ ట్రైల్",
+        "orgSwitcherEmiCard": "మల్టీ-ఆర్గ్ స్విచ్చర్ & EMI కాలిక్యులేటర్",
+        "plotMediaGpsCard": "ప్లాట్ మీడియా, లేఅవుట్ స్కెచ్ & GPS",
+        "escrowReceiptCard": "టోకెన్ / ఎస్క్రో రసీదు జనరేటర్",
+        "universalInventoryCard": "యూనివర్సల్ ప్రాపర్టీ & రెంటల్ ఇన్వెంటరీ",
+        "rentalLeaseLedgerCard": "రెంటల్ & లీజ్ డెస్క్ + మంత్లీ లెడ్జర్",
+        "saasPlanVaultCard": "SaaS ప్లాన్, కోటా & NRI కరెన్సీ",
+        "docVaultBackupCard": "డిజిటల్ డాక్యుమెంట్ వాల్ట్ & బ్యాకప్",
+        "v74AutomationCatalogCard": "ఆటోమేషన్, వెబ్‌హుక్స్ & క్యాటలాగ్ వ్యూ",
+        "v74TimelineAuditCard": "లీగల్ టైమ్‌లైన్ & ఆడిట్ లాగ్",
+        "v75LeadScoringJvCard": "AI లీడ్ స్కోరింగ్ & JV స్ప్లిట్",
+        "v75SiteCheckinRentCard": "సైట్ GPS చెక్-ఇన్ & రెంట్ ఇన్‌వాయిస్",
+        "v76MemberAuthCard": "CP & టీమ్ రిజిస్ట్రేషన్, లాగిన్ & RBAC",
+        "v76DigitalIdCardSection": "ప్రింటబుల్ QR డిజిటల్ ID కార్డ్",
+        "v77KycPhotoIdCard": "KYC అప్రూవల్ & ఫోటో ID కార్డ్",
+        "v77ReferralAuthCard": "CP రెఫరల్ ట్రీ & Supabase Auth",
+        "v78GeoFenceEscrowCard": "జియో-ఫెన్స్, OTP & ఎస్క్రో రీకాన్",
+        "v78OfflineDomainCard": "PWA ఆఫ్‌లైన్ క్యూ & వైట్-లేబుల్",
+        "v79TenantPortalHeatmapCard": "టెనెంట్ పోర్టల్ & డిమాండ్ హీట్‌మ్యాప్",
+        "v79BranchRollupPwaCard": "బ్రాంచ్ రోల్‌అప్, GST CSV & PWA",
+        "v80YieldEsignCard": "రెంటల్ యీల్డ్ & E-Sign లాగ్",
+        "v80CutoverCanaryCard": "Zero-Anon కట్‌ఓవర్ & Canary",
+        "v81QuotaCaPackCard": "ప్లాన్ కోటా గార్డ్ & CA ప్యాక్",
+        "v81OnboardingSopCard": "రోల్ SOP, Cron & GIS పార్సెల్",
+        "v82SovereignOrgCard": "సార్వభౌమ కంపెనీ కన్సోల్",
+        "v82AllPanelsSuiteCard": "9 ప్యానెల్స్ వర్క్‌బెంచ్",
+        "v83BillingEsignCard": "సీట్ బిల్లింగ్ & Idempotency గార్డ్",
+        "v83ExecRollupCard": "ఎగ్జిక్యూటివ్ బ్రాంచ్ కంపారిజన్",
+        "v84SecurityReconCard": "HMAC క్లాష్ గార్డ్ & బ్యాంక్ రీకాన్",
+        "v84DrCutoverCard": "Cutover గేట్ & DR బండిల్",
+        "v85GatewayRlsCard": "పేమెంట్ గేట్‌వే & Role RLS మ్యాట్రిక్స్",
+        "v85PartnerPortalCard": "పార్ట్‌నర్ పోర్టల్ థీమ్ & Tally CSV",
+        "v86LeaseRenewalWebhookCard": "లీజ్ రెన్యూవల్ & SSL ప్రొవిజనింగ్",
+        "v86WatermarkAuditCard": "వాటర్‌మార్క్ E-Sign & DR ఆడిట్",
+        "v87HardeningConsoleCard": "v87 రీప్లే గార్డ్ & కట్‌ఓవర్ చెక్",
+        "v88FinalPanelsMatrixCard": "v88 — 9 ప్యానెల్స్ కమాండ్ సెంటర్"
+      };
+
+      function applyV89Polish() {
+        const org = typeof getActiveOrgId === "function" ? getActiveOrgId() : "lokanadha-sarvabhouma";
+        const mainEl = document.querySelector("main");
+
+        // Remove any duplicate earlier bars
+        ["bvMobileSuiteBar", "bvSuiteBarV882"].forEach(id => {
+          const old = document.getElementById(id);
+          if (old) old.remove();
+        });
+
+        if (mainEl && !document.getElementById("bvLaunchBarV89")) {
+          const bar = document.createElement("section");
+          bar.className = "card";
+          bar.id = "bvLaunchBarV89";
+          bar.style.cssText = "display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:10px 14px;border-left:4px solid var(--brand);";
+          bar.innerHTML = `
+            <div class="muted"><strong style="color:var(--brand-dark);">v89 Launch:</strong> ${org} • <span id="bvSuiteModeLblV89">Full Suite</span></div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button type="button" id="bvCompactBtnV89">Compact View</button>
+              <button type="button" class="secondary" id="bvInvBtnV89">Inventory</button>
+              <button type="button" class="secondary" id="bvCmdBtnV89">v88 Console</button>
+            </div>
+          `;
+          mainEl.insertBefore(bar, mainEl.firstChild);
+
+          document.getElementById("bvCompactBtnV89")?.addEventListener("click", () => {
+            document.body.classList.toggle("compact-suite");
+            const isCompact = document.body.classList.contains("compact-suite");
+            const lbl = document.getElementById("bvSuiteModeLblV89");
+            if (lbl) lbl.textContent = isCompact ? "Compact (Core + v88)" : "Full Suite";
+            toast(isCompact ? "Compact view ON" : "Full suite view ON");
+          });
+          document.getElementById("bvInvBtnV89")?.addEventListener("click", () => {
+            document.getElementById("universalInventoryCard")?.scrollIntoView({ behavior: "smooth" });
+          });
+          document.getElementById("bvCmdBtnV89")?.addEventListener("click", () => {
+            document.getElementById("v88FinalPanelsMatrixCard")?.scrollIntoView({ behavior: "smooth" });
+          });
+        }
+
+        // Clean org_plots status notice
+        const notice = document.getElementById("orgPlotsSyncNotice");
+        const meta = document.getElementById("orgPlotsMeta");
+        if (notice) notice.textContent = `Workspace: ${org} • Ready`;
+        if (meta) meta.textContent = `Cloud inventory per ?org= workspace (org_plots).`;
+
+        // Deduplicate & apply Telugu labels only once
+        const lang = localStorage.getItem("bv_lang") || "te";
+        Object.entries(TE_MAP).forEach(([cardId, teTxt]) => {
+          const h = document.querySelector(`#${cardId} h3`);
+          if (!h) return;
+          h.querySelectorAll(".bv-te-tag, span.muted").forEach(el => {
+            if (el.classList.contains("bv-te-tag") || (el.textContent || "").includes("•")) el.remove();
+          });
+          if (lang === "te") {
+            const tag = document.createElement("span");
+            tag.className = "bv-te-tag";
+            tag.textContent = `• ${teTxt}`;
+            h.appendChild(tag);
+          }
+        });
+
+        if (typeof updateTrustScore === "function") updateTrustScore();
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", () => setTimeout(applyV89Polish, 120));
+      } else {
+        setTimeout(applyV89Polish, 120);
+      }
+      document.getElementById("langSelect")?.addEventListener("change", () => setTimeout(applyV89Polish, 80));
     })();
 
   </script>
