@@ -168,7 +168,7 @@
       </div>
       <div class="grid-4" style="margin-top:10px;">
         <input id="sbUrl" placeholder="https://xxxx.supabase.co" value="https://qhiitbiwqnvrslvbvica.supabase.co" />
-        <input id="sbAnonKey" type="password" placeholder="Supabase anon public key" value="sb_publishable_9wFgzpyshxEkaRa97irssA_lnWAMVkE" />
+        <input id="sbAnonKey" type="password" placeholder="Supabase anon public key" value="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFoaWl0Yml3cW52cnNsdmJ2aWNhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc4MTAwOTMsImV4cCI6MjExMzM4NjA5M30.lFYk8BMpLGfFmPCC8y2KQYIHvVdUn_uin3AqO6w_TAM" />
         <input id="sbOrgId" placeholder="Org ID (e.g. aduri-infra)" value="lokanadha-sarvabhouma" />
         <div style="display:flex; gap:6px; flex-wrap:wrap;">
           <button type="button" id="sbConnectBtn">Save & Sync</button>
@@ -324,7 +324,7 @@
         const saved=JSON.parse(localStorage.getItem(SB_CFG_KEY)||"{}");
         return {
           url:(document.getElementById("sbUrl")?.value||saved.url||"https://qhiitbiwqnvrslvbvica.supabase.co").trim().replace(/\/+$/,""),
-          key:(document.getElementById("sbAnonKey")?.value||saved.key||"sb_publishable_9wFgzpyshxEkaRa97irssA_lnWAMVkE").trim(),
+          key:(document.getElementById("sbAnonKey")?.value||saved.key||"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFoaWl0Yml3cW52cnNsdmJ2aWNhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc4MTAwOTMsImV4cCI6MjExMzM4NjA5M30.lFYk8BMpLGfFmPCC8y2KQYIHvVdUn_uin3AqO6w_TAM").trim(),
           orgId:(document.getElementById("sbOrgId")?.value||saved.orgId||"lokanadha-sarvabhouma").trim()
         };
       } catch { return {url:"",key:"",orgId:"lokanadha-sarvabhouma"}; }
@@ -360,14 +360,14 @@
           holdsRes.data.forEach(h=>{const exp=Date.parse(h.expires_at);if(exp>now)merged[h.plot_id]=exp;});
           state.holds=merged; localStorage.setItem("bv_holds",JSON.stringify(state.holds)); renderPlots();
         }
-        setSbPill("Live Connected",true); toast("Pulled live holds from Supabase");
-      } catch(e) { setSbPill("Sync Error"); toast("Supabase pull failed: "+e.message); }
+        setSbPill("Live Connected",true); const m=document.getElementById("sbSyncMeta"); if(m)m.textContent="Live Connected • Tables: lgd_units, atomic_holds, leads_callbacks"; toast("Pulled live holds from Supabase");
+      } catch(e) { setSbPill("Sync Error"); const m=document.getElementById("sbSyncMeta"); if(m)m.textContent="Error: "+e.message; toast("Supabase pull failed: "+e.message); }
     }
     async function sbSaveAndSync() {
       const cfg=getSbConfig(); localStorage.setItem(SB_CFG_KEY,JSON.stringify(cfg));
       if(!cfg.url||!cfg.key){setSbPill("Local Only");return toast("Saved locally (enter Supabase URL & Key for live sync)");}
       try { setSbPill("Syncing..."); await sbPushLgdUnits(); await sbPullLiveState(); toast("Synced 36 LGD units & holds to Supabase"); }
-      catch(e) { setSbPill("Sync Error"); toast("Supabase sync error: "+e.message); }
+      catch(e) { setSbPill("Sync Error"); const m=document.getElementById("sbSyncMeta"); if(m)m.textContent="Error: "+e.message; toast("Supabase sync error: "+e.message); }
     }
     async function sbSubmitLead(propertyTitle="") {
       const cfg=getSbConfig();
@@ -396,7 +396,7 @@
     try {
       const saved=JSON.parse(localStorage.getItem(SB_CFG_KEY)||"{}");
       const activeUrl=(saved.url||"https://qhiitbiwqnvrslvbvica.supabase.co").trim();
-      const activeKey=(saved.key||"sb_publishable_9wFgzpyshxEkaRa97irssA_lnWAMVkE").trim();
+      const activeKey=(saved.key && saved.key.split(".").length===3 ? saved.key : "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFoaWl0Yml3cW52cnNsdmJ2aWNhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc4MTAwOTMsImV4cCI6MjExMzM4NjA5M30.lFYk8BMpLGfFmPCC8y2KQYIHvVdUn_uin3AqO6w_TAM").trim();
       const activeOrg=(saved.orgId||"lokanadha-sarvabhouma").trim();
       if(document.getElementById("sbUrl"))document.getElementById("sbUrl").value=activeUrl;
       if(document.getElementById("sbAnonKey"))document.getElementById("sbAnonKey").value=activeKey;
