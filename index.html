@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BhuVetra OS — v69 Clean Launch</title>
+  <title>BhuVetra OS — Cloud Connected</title>
   <link rel="icon" type="image/svg+xml" href="./assets/logo_icon.svg" />
   <style>
     :root { --bg:#f4f7f6; --card:#fff; --ink:#0f172a; --muted:#475569; --brand:#0f766e; --brand-dark:#115e59; --border:#e2e8f0; --ok:#15803d; --warn:#b45309; --bad:#b91c1c; }
@@ -41,7 +41,6 @@
   <header>
     <div class="hdr-group">
       <img class="hdr-brand" data-bv-img="banner" src="./assets/logo_banner.svg" alt="BhuVetra OS" />
-      <span class="pill">v69 Launch</span>
       <span class="pill" id="syncStatus">Auto-Sync Active</span>
     </div>
     <div class="hdr-group">
@@ -168,8 +167,8 @@
         <span class="pill" style="background:#e2e8f0;color:#0f172a;" id="sbStatePill">Local Only</span>
       </div>
       <div class="grid-4" style="margin-top:10px;">
-        <input id="sbUrl" placeholder="https://xxxx.supabase.co" />
-        <input id="sbAnonKey" type="password" placeholder="Supabase anon public key" />
+        <input id="sbUrl" placeholder="https://xxxx.supabase.co" value="https://qhiitbiwqnvrslvbvica.supabase.co" />
+        <input id="sbAnonKey" type="password" placeholder="Supabase anon public key" value="sb_publishable_9wFgzpyshxEkaRa97irssA_lnWAMVkE" />
         <input id="sbOrgId" placeholder="Org ID (e.g. aduri-infra)" value="lokanadha-sarvabhouma" />
         <div style="display:flex; gap:6px; flex-wrap:wrap;">
           <button type="button" id="sbConnectBtn">Save & Sync</button>
@@ -324,8 +323,8 @@
       try {
         const saved=JSON.parse(localStorage.getItem(SB_CFG_KEY)||"{}");
         return {
-          url:(document.getElementById("sbUrl")?.value||saved.url||"").trim().replace(/\/+$/,""),
-          key:(document.getElementById("sbAnonKey")?.value||saved.key||"").trim(),
+          url:(document.getElementById("sbUrl")?.value||saved.url||"https://qhiitbiwqnvrslvbvica.supabase.co").trim().replace(/\/+$/,""),
+          key:(document.getElementById("sbAnonKey")?.value||saved.key||"sb_publishable_9wFgzpyshxEkaRa97irssA_lnWAMVkE").trim(),
           orgId:(document.getElementById("sbOrgId")?.value||saved.orgId||"lokanadha-sarvabhouma").trim()
         };
       } catch { return {url:"",key:"",orgId:"lokanadha-sarvabhouma"}; }
@@ -337,7 +336,8 @@
     }
     async function sbRest(path,method="GET",body=null,prefer=null) {
       const cfg=getSbConfig(); if(!cfg.url||!cfg.key)return {ok:false,offline:true};
-      const headers={"apikey":cfg.key,"Authorization":"Bearer "+cfg.key,"Content-Type":"application/json"};
+      const headers={"apikey":cfg.key,"Content-Type":"application/json"};
+      if(cfg.key.split(".").length===3)headers["Authorization"]="Bearer "+cfg.key;
       if(prefer)headers["Prefer"]=prefer;
       const res=await fetch(cfg.url+"/rest/v1/"+path,{method,headers,body:body?JSON.stringify(body):null});
       if(!res.ok)throw new Error("Supabase HTTP "+res.status);
@@ -395,10 +395,17 @@
 
     try {
       const saved=JSON.parse(localStorage.getItem(SB_CFG_KEY)||"{}");
-      if(saved.url)document.getElementById("sbUrl").value=saved.url;
-      if(saved.key)document.getElementById("sbAnonKey").value=saved.key;
-      if(saved.orgId)document.getElementById("sbOrgId").value=saved.orgId;
-      if(saved.url&&saved.key)setSbPill("Configured",true);
+      const activeUrl=(saved.url||"https://qhiitbiwqnvrslvbvica.supabase.co").trim();
+      const activeKey=(saved.key||"sb_publishable_9wFgzpyshxEkaRa97irssA_lnWAMVkE").trim();
+      const activeOrg=(saved.orgId||"lokanadha-sarvabhouma").trim();
+      if(document.getElementById("sbUrl"))document.getElementById("sbUrl").value=activeUrl;
+      if(document.getElementById("sbAnonKey"))document.getElementById("sbAnonKey").value=activeKey;
+      if(document.getElementById("sbOrgId"))document.getElementById("sbOrgId").value=activeOrg;
+      localStorage.setItem(SB_CFG_KEY,JSON.stringify({url:activeUrl,key:activeKey,orgId:activeOrg}));
+      if(activeUrl&&activeKey){
+        setSbPill("Connecting...",true);
+        sbPullLiveState().catch(()=>{});
+      }
     } catch {}
 
     applyLang(); renderRoles(); populateStates(); syncAllLgd(); renderPlots(); calcCost(); renderDD();
