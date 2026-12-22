@@ -193,7 +193,7 @@
           <div class="muted" id="adminLeadsMeta">Click "Refresh Leads" to pull live callbacks & active 24-Hr holds from Supabase</div>
         </div>
         <div style="display:flex; gap:6px; flex-wrap:wrap;">
-          <button type="button" id="refreshLeadsBtn">Refresh Leads</button>
+          <select id="leadStatusFilter" style="padding:6px 8px;font-size:12px;"><option value="all">All Leads</option><option value="new">new</option><option value="contacted">contacted</option><option value="booked">booked</option></select><button type="button" id="refreshLeadsBtn">Refresh Leads</button>
           <button type="button" class="secondary" id="exportLeadsCsvBtn">Export CSV</button>
           <button type="button" class="secondary" id="releaseHoldBtn">Release Selected Hold</button>
         </div>
@@ -225,7 +225,7 @@
             <option value="sold">sold</option>
             <option value="locked">locked</option>
           </select>
-          <button type="button" id="saveOrgPlotBtn">Save Plot</button>
+          <button type="button" id="saveOrgPlotBtn">Save Plot</button><button type="button" class="secondary" id="deleteOrgPlotBtn">Delete</button>
         </div>
       </div>
     </section>
@@ -317,12 +317,40 @@
       </div>
     </section>
 
+
+    <section class="card" id="orgSwitcherEmiCard">
+      <div class="grid-2">
+        <div>
+          <h3 style="margin-top:0;">Multi-Tenant Org Switcher & Quick Links</h3>
+          <div class="muted" style="margin-bottom:8px;">Jump between isolated company workspaces or generate a new client URL</div>
+          <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px;">
+            <a class="tab-btn" style="text-decoration:none;border-radius:8px;" href="?org=lokanadha-sarvabhouma&plot=P-101">Lokanadha Estates</a>
+            <a class="tab-btn" style="text-decoration:none;border-radius:8px;" href="?org=aduri-infra&plot=P-101">Aduri Infra</a>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <input id="quickOrgInput" placeholder="New client slug (e.g. vizag-heights)" style="flex:1;" />
+            <button type="button" class="secondary" id="openQuickOrgBtn">Open Org</button>
+          </div>
+        </div>
+        <div>
+          <h3 style="margin-top:0;">Plot EMI & Payment Plan Calculator</h3>
+          <div class="grid-4">
+            <input id="emiDownPct" type="number" value="30" min="0" max="95" placeholder="Down %" />
+            <input id="emiYears" type="number" value="5" min="1" max="25" placeholder="Years" />
+            <input id="emiRate" type="number" value="9.5" step="0.1" placeholder="ROI %" />
+            <button type="button" id="calcEmiBtn">Calc EMI</button>
+          </div>
+          <div class="muted" id="emiOutput" style="margin-top:8px; font-weight:700; color:var(--brand-dark);">Monthly EMI: ₹0 • Down Payment: ₹0</div>
+        </div>
+      </div>
+    </section>
+
   </main>
 
   <footer>
     <div class="hdr-group">
       <img class="hero-emblem" style="width:34px;height:34px;" data-bv-img="shield" src="./assets/logo_shield.svg" alt="Shield Emblem" />
-      <strong>BhuVetra OS v69</strong>
+      <strong>BhuVetra OS v70</strong>
       <span class="pill">Powered by Lokanadh Digital Services</span>
     </div>
     <div class="muted" style="color:#cbd5e1;">28 States + 8 UTs = 36 LGD Units • 23 Indian Languages</div>
@@ -466,6 +494,20 @@
       if (URL_ORG && URL_ORG.trim()) return URL_ORG.trim().toLowerCase().replace(/[^a-z0-9-_]/g, "");
       return getSbConfig().orgId || "lokanadha-sarvabhouma";
     }
+    
+    function getOrgScopedKey(base) {
+      return base + "_" + getActiveOrgId();
+    }
+    function syncOrgLocalState() {
+      const org = getActiveOrgId();
+      const hKey = "bv_holds_" + org;
+      const sKey = "bv_shortlist_" + org;
+      const dKey = "bv_dd_" + org;
+      if (localStorage.getItem(hKey)) state.holds = JSON.parse(localStorage.getItem(hKey) || "{}");
+      if (localStorage.getItem(sKey)) state.shortlist = JSON.parse(localStorage.getItem(sKey) || "[]");
+      if (localStorage.getItem(dKey)) state.ddChecked = JSON.parse(localStorage.getItem(dKey) || "[]");
+    }
+
     function applyOrgBranding() {
       const org = getActiveOrgId();
       const orgInput = document.getElementById("sbOrgId");
@@ -963,6 +1005,72 @@
     updatePinUI();
     logAudit(`Org ${getActiveOrgId()} ready`);
 
+
+    // Review Upgrades: Quick Org Switcher, EMI Calculator, Delete Org Plot & Lead Filter
+    document.getElementById("openQuickOrgBtn")?.addEventListener("click", () => {
+      const slug = (document.getElementById("quickOrgInput")?.value || "").trim().toLowerCase().replace(/[^a-z0-9-_]/g, "");
+      if (!slug) return toast("Enter a valid company slug");
+      const u = new URL(window.location.href);
+      u.searchParams.set("org", slug);
+      window.location.href = u.toString();
+    });
+
+    function calcEmi() {
+      const costTxt = (document.getElementById("costOutput")?.textContent || "0").replace(/[^0-9]/g, "");
+      const total = Number(costTxt || 0);
+      const downPct = Math.min(95, Math.max(0, Number(document.getElementById("emiDownPct")?.value || 30)));
+      const years = Math.max(1, Number(document.getElementById("emiYears")?.value || 5));
+      const roi = Math.max(0, Number(document.getElementById("emiRate")?.value || 9.5));
+      const downAmt = Math.round(total * (downPct / 100));
+      const principal = Math.max(0, total - downAmt);
+      const n = years * 12;
+      const r = roi / 1200;
+      const emi = r === 0 ? Math.round(principal / n) : Math.round((principal * r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1));
+      const el = document.getElementById("emiOutput");
+      if (el) el.textContent = `Monthly EMI: ₹${emi.toLocaleString("en-IN")} • Down Payment: ₹${downAmt.toLocaleString("en-IN")}`;
+    }
+    document.getElementById("calcEmiBtn")?.addEventListener("click", calcEmi);
+    ["emiDownPct", "emiYears", "emiRate"].forEach(id => document.getElementById(id)?.addEventListener("input", calcEmi));
+
+    document.getElementById("deleteOrgPlotBtn")?.addEventListener("click", async () => {
+      if (!requireAdminPin("delete plot")) return;
+      const plotId = ((document.getElementById("newPlotId")?.value || state.selectedPlot || "")).trim().toUpperCase();
+      if (!plotId) return toast("Select or enter a Plot ID");
+      try {
+        await sbRest("org_plots?org_id=eq." + encodeURIComponent(getActiveOrgId()) + "&plot_id=eq." + encodeURIComponent(plotId), "DELETE", null, "return=minimal");
+        logAudit(`Deleted plot ${plotId}`);
+        toast(`Deleted ${plotId} from ${getActiveOrgId()}`);
+        if (typeof sbPullOrgPlots === "function") sbPullOrgPlots();
+      } catch (e) {
+        toast("Delete plot failed: " + e.message);
+      }
+    });
+
+    function renderFilteredLeads() {
+      const filterVal = document.getElementById("leadStatusFilter")?.value || "all";
+      const body = document.getElementById("adminLeadsBody");
+      const rows = (window._lastLeads || []).filter(r => filterVal === "all" || (r.status || "new") === filterVal);
+      if (!body) return;
+      body.innerHTML = rows.length
+        ? rows.map(r => {
+            const st = r.status || "new";
+            return `<tr><td><strong>${(r.buyer_name||"").replace(/</g,"&lt;")}</strong></td><td>${(r.phone||"").replace(/</g,"&lt;")}</td><td>${(r.zone_code||"").toUpperCase()}</td><td><button type="button" class="tab-btn" style="background:#ccfbf1;color:#115e59;font-weight:700;" onclick="cycleLeadStatus('${r.id}','${st}')">${st} ↻</button></td><td class="muted">${r.created_at ? new Date(r.created_at).toLocaleString("en-IN") : "-"}</td></tr>`;
+          }).join("")
+        : '<tr><td colspan="5" class="muted">No leads match this filter.</td></tr>';
+    }
+    document.getElementById("leadStatusFilter")?.addEventListener("change", renderFilteredLeads);
+
+    const _origPullLeads2 = typeof sbPullLeads === "function" ? sbPullLeads : null;
+    if (_origPullLeads2) {
+      window.sbPullLeads = async function() {
+        await _origPullLeads2();
+        renderFilteredLeads();
+      };
+    }
+
+    if (typeof syncOrgLocalState === "function") syncOrgLocalState();
+    calcEmi();
+
     renderDossierPreview();
       window.print();
     });
@@ -984,228 +1092,12 @@
       window.updateTrustScore = function() {
         _origUpdateTrust();
     
-    // Admin PIN Guard, Lead Status Cycle & Session Audit Log
-    const PIN_KEY = "bv_admin_pin_" + getActiveOrgId();
-    let adminUnlocked = true;
-    const auditEvents = [];
-
-    function logAudit(msg) {
-      const entry = `${new Date().toLocaleTimeString("en-IN")} • ${msg}`;
-      auditEvents.unshift(entry);
-      const el = document.getElementById("auditLogInline");
-      if (el) el.textContent = auditEvents.slice(0, 3).join("  |  ");
-    }
-
-    function updatePinUI() {
-      const hasPin = !!localStorage.getItem(PIN_KEY);
-      const st = document.getElementById("adminLockStatus");
-      if (st) {
-        st.textContent = hasPin
-          ? (adminUnlocked ? "Status: PIN Active & Unlocked" : "Status: LOCKED (Enter PIN to export/release)")
-          : "Status: No PIN set (Optional 4-digit guard available)";
-      }
-    }
-
-    function requireAdminPin(actionLabel) {
-      const savedPin = localStorage.getItem(PIN_KEY);
-      if (!savedPin || adminUnlocked) return true;
-      const entered = (document.getElementById("adminPinInput")?.value || "").trim();
-      if (entered === savedPin) {
-        adminUnlocked = true;
-        updatePinUI();
-        logAudit(`Unlocked for ${actionLabel}`);
-        return true;
-      }
-      toast(`Enter Admin PIN to ${actionLabel}`);
-      return false;
-    }
-
-    document.getElementById("setPinBtn")?.addEventListener("click", () => {
-      const pin = (document.getElementById("adminPinInput")?.value || "").trim();
-      if (pin.length < 4) return toast("Enter at least 4 digits for PIN");
-      localStorage.setItem(PIN_KEY, pin);
-      adminUnlocked = false;
-      document.getElementById("adminPinInput").value = "";
-      updatePinUI();
-      logAudit("Admin PIN locked");
-      toast("Admin PIN set & locked");
-    });
-
-    document.getElementById("unlockPinBtn")?.addEventListener("click", () => {
-      const pin = (document.getElementById("adminPinInput")?.value || "").trim();
-      if (pin && pin === localStorage.getItem(PIN_KEY)) {
-        adminUnlocked = true;
-        updatePinUI();
-        logAudit("Admin unlocked");
-        toast("Admin unlocked");
-      } else {
-        toast("Invalid PIN");
-      }
-    });
-
-    // Guard Export CSV & Release Hold when PIN is locked
-    const origExportBtn = document.getElementById("exportLeadsCsvBtn");
-    if (origExportBtn) {
-      origExportBtn.addEventListener("click", (e) => {
-        if (!requireAdminPin("export CSV")) { e.stopImmediatePropagation(); }
-        else { logAudit("Exported leads CSV"); }
-      }, true);
-    }
-    const origReleaseBtn = document.getElementById("releaseHoldBtn");
-    if (origReleaseBtn) {
-      origReleaseBtn.addEventListener("click", (e) => {
-        if (!requireAdminPin("release hold")) { e.stopImmediatePropagation(); }
-        else { logAudit(`Released hold ${state.selectedPlot}`); }
-      }, true);
-    }
-
-    // Cycle lead status in Supabase (new -> contacted -> booked)
-    window.cycleLeadStatus = async function(id, currentStatus) {
-      if (!requireAdminPin("update lead status")) return;
-      const order = ["new", "contacted", "booked"];
-      const next = order[(order.indexOf(currentStatus) + 1) % order.length];
-      try {
-        await sbRest("leads_callbacks?id=eq." + encodeURIComponent(id), "PATCH", { status: next }, "return=minimal");
-        logAudit(`Lead #${id} -> ${next}`);
-        toast(`Lead updated to ${next}`);
-        if (typeof sbPullLeads === "function") sbPullLeads();
-      } catch (e) {
-        toast("Status update failed: " + e.message);
-      }
-    };
-
-    // Upgrade adminLeadsBody renderer to include clickable status badge
-    const _origPullLeads = typeof sbPullLeads === "function" ? sbPullLeads : null;
-    if (_origPullLeads) {
-      window.sbPullLeads = async function() {
-        await _origPullLeads();
-        const body = document.getElementById("adminLeadsBody");
-        if (body && Array.isArray(window._lastLeads) && window._lastLeads.length) {
-          body.innerHTML = window._lastLeads.map(r => {
-            const st = r.status || "new";
-            return `<tr><td><strong>${(r.buyer_name||"").replace(/</g,"&lt;")}</strong></td><td>${(r.phone||"").replace(/</g,"&lt;")}</td><td>${(r.zone_code||"").toUpperCase()}</td><td><button type="button" class="tab-btn" style="background:#ccfbf1;color:#115e59;font-weight:700;" onclick="cycleLeadStatus('${r.id}','${st}')">${st} ↻</button></td><td class="muted">${r.created_at ? new Date(r.created_at).toLocaleString("en-IN") : "-"}</td></tr>`;
-          }).join("");
-        }
-      };
-    }
-
-    updatePinUI();
-    logAudit(`Org ${getActiveOrgId()} ready`);
-
-    renderDossierPreview();
+    
       };
     }
 
 
-    // Admin PIN Guard, Lead Status Cycle & Session Audit Log
-    const PIN_KEY = "bv_admin_pin_" + getActiveOrgId();
-    let adminUnlocked = true;
-    const auditEvents = [];
-
-    function logAudit(msg) {
-      const entry = `${new Date().toLocaleTimeString("en-IN")} • ${msg}`;
-      auditEvents.unshift(entry);
-      const el = document.getElementById("auditLogInline");
-      if (el) el.textContent = auditEvents.slice(0, 3).join("  |  ");
-    }
-
-    function updatePinUI() {
-      const hasPin = !!localStorage.getItem(PIN_KEY);
-      const st = document.getElementById("adminLockStatus");
-      if (st) {
-        st.textContent = hasPin
-          ? (adminUnlocked ? "Status: PIN Active & Unlocked" : "Status: LOCKED (Enter PIN to export/release)")
-          : "Status: No PIN set (Optional 4-digit guard available)";
-      }
-    }
-
-    function requireAdminPin(actionLabel) {
-      const savedPin = localStorage.getItem(PIN_KEY);
-      if (!savedPin || adminUnlocked) return true;
-      const entered = (document.getElementById("adminPinInput")?.value || "").trim();
-      if (entered === savedPin) {
-        adminUnlocked = true;
-        updatePinUI();
-        logAudit(`Unlocked for ${actionLabel}`);
-        return true;
-      }
-      toast(`Enter Admin PIN to ${actionLabel}`);
-      return false;
-    }
-
-    document.getElementById("setPinBtn")?.addEventListener("click", () => {
-      const pin = (document.getElementById("adminPinInput")?.value || "").trim();
-      if (pin.length < 4) return toast("Enter at least 4 digits for PIN");
-      localStorage.setItem(PIN_KEY, pin);
-      adminUnlocked = false;
-      document.getElementById("adminPinInput").value = "";
-      updatePinUI();
-      logAudit("Admin PIN locked");
-      toast("Admin PIN set & locked");
-    });
-
-    document.getElementById("unlockPinBtn")?.addEventListener("click", () => {
-      const pin = (document.getElementById("adminPinInput")?.value || "").trim();
-      if (pin && pin === localStorage.getItem(PIN_KEY)) {
-        adminUnlocked = true;
-        updatePinUI();
-        logAudit("Admin unlocked");
-        toast("Admin unlocked");
-      } else {
-        toast("Invalid PIN");
-      }
-    });
-
-    // Guard Export CSV & Release Hold when PIN is locked
-    const origExportBtn = document.getElementById("exportLeadsCsvBtn");
-    if (origExportBtn) {
-      origExportBtn.addEventListener("click", (e) => {
-        if (!requireAdminPin("export CSV")) { e.stopImmediatePropagation(); }
-        else { logAudit("Exported leads CSV"); }
-      }, true);
-    }
-    const origReleaseBtn = document.getElementById("releaseHoldBtn");
-    if (origReleaseBtn) {
-      origReleaseBtn.addEventListener("click", (e) => {
-        if (!requireAdminPin("release hold")) { e.stopImmediatePropagation(); }
-        else { logAudit(`Released hold ${state.selectedPlot}`); }
-      }, true);
-    }
-
-    // Cycle lead status in Supabase (new -> contacted -> booked)
-    window.cycleLeadStatus = async function(id, currentStatus) {
-      if (!requireAdminPin("update lead status")) return;
-      const order = ["new", "contacted", "booked"];
-      const next = order[(order.indexOf(currentStatus) + 1) % order.length];
-      try {
-        await sbRest("leads_callbacks?id=eq." + encodeURIComponent(id), "PATCH", { status: next }, "return=minimal");
-        logAudit(`Lead #${id} -> ${next}`);
-        toast(`Lead updated to ${next}`);
-        if (typeof sbPullLeads === "function") sbPullLeads();
-      } catch (e) {
-        toast("Status update failed: " + e.message);
-      }
-    };
-
-    // Upgrade adminLeadsBody renderer to include clickable status badge
-    const _origPullLeads = typeof sbPullLeads === "function" ? sbPullLeads : null;
-    if (_origPullLeads) {
-      window.sbPullLeads = async function() {
-        await _origPullLeads();
-        const body = document.getElementById("adminLeadsBody");
-        if (body && Array.isArray(window._lastLeads) && window._lastLeads.length) {
-          body.innerHTML = window._lastLeads.map(r => {
-            const st = r.status || "new";
-            return `<tr><td><strong>${(r.buyer_name||"").replace(/</g,"&lt;")}</strong></td><td>${(r.phone||"").replace(/</g,"&lt;")}</td><td>${(r.zone_code||"").toUpperCase()}</td><td><button type="button" class="tab-btn" style="background:#ccfbf1;color:#115e59;font-weight:700;" onclick="cycleLeadStatus('${r.id}','${st}')">${st} ↻</button></td><td class="muted">${r.created_at ? new Date(r.created_at).toLocaleString("en-IN") : "-"}</td></tr>`;
-          }).join("");
-        }
-      };
-    }
-
-    updatePinUI();
-    logAudit(`Org ${getActiveOrgId()} ready`);
-
-    renderDossierPreview();
+    
     if(!localStorage.getItem("bv_lgd_code")&&!sessionStorage.getItem("bv_geo_auto_tried")){
       sessionStorage.setItem("bv_geo_auto_tried","1");
       detectLocation("auto");

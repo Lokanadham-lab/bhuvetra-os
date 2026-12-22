@@ -1,9 +1,12 @@
-BhuVetra OS — Production Complete Edition
-==========================================
-Included:
-1. Admin PIN Guard (locks CSV Export, Hold Release & Lead Status updates)
-2. Clickable Lead Pipeline Status Cycle (new -> contacted -> booked via PATCH)
-3. Session Audit Log (tracks unlocks, exports, hold releases & status updates)
-4. Printable Buyer Verification QR & PDF Dossier + ?org=&plot= deep links
-5. Per-Org Verification Passport, Trust Score (0-100), Field Proofs & WhatsApp Dossier
-6. Multi-tenant ?org= routing + isolated org_plots, atomic_holds, and leads_callbacks
+BhuVetra OS v70 — Full Review & Final Upgrade
+=============================================
+Code Review Fixes:
+- Removed duplicate Admin Guard script injections
+- Added per-org localStorage sync helpers (bv_holds_<org>, bv_shortlist_<org>, bv_dd_<org>)
+- Updated footer branding to BhuVetra OS v70
+
+New Features Added:
+1. Multi-Tenant Org Switcher & Quick Client URL Generator
+2. Plot EMI & Payment Plan Calculator (Down %, Tenure, ROI)
+3. Delete Org Plot (PIN-guarded DELETE from org_plots)
+4. Super Admin Lead Status Filter (all / new / contacted / booked)
