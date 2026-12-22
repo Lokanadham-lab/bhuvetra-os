@@ -248,7 +248,7 @@
       <div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; align-items:center;">
         <div>
           <h3 style="margin:0;">Company Plot Inventory (Cloud Synced per Org)</h3>
-          <div class="muted" id="orgPlotsMeta">Add or update plots for the active ?org= workspace. Saved to Supabase <code>org_plots</code> table.</div>
+          <div class="muted" id="orgPlotsMeta">Cloud inventory per ?org= workspace (<code>org_plots</code>).</div>
         </div>
         <button type="button" class="secondary" id="refreshPlotsBtn">Pull Org Plots</button>
       </div>
@@ -4116,6 +4116,111 @@ Cron: cleanup_expired_holds() -> ${cron}`;
 
       // Sync Trust Score single source of truth
       if (typeof updateTrustScore === "function") updateTrustScore();
+    })();
+
+  
+    // BhuVetra OS v88.2 — Guaranteed Compact Bar, Overlap Fix & Full Telugu Card Headers
+    (function runBhuvetraV882Polish() {
+      const TE_HEADERS = {
+        "orgBrandCard": "కంపెనీ గుర్తింపు & వెరిఫికేషన్ పాస్‌పోర్ట్",
+        "trustProofCard": "ప్లాట్ వెరిఫికేషన్ పాస్‌పోర్ట్ & ఫీల్డ్ ప్రూఫ్ లాగ్",
+        "printDossierCard": "బయ్యర్ QR & ప్రింట్ డోసియర్",
+        "securityAuditCard": "అడ్మిన్ PIN గార్డ్ & ఆడిట్ ట్రైల్",
+        "orgSwitcherEmiCard": "మల్టీ-ఆర్గ్ స్విచ్చర్ & EMI కాలిక్యులేటర్",
+        "plotMediaGpsCard": "ప్లాట్ మీడియా, లేఅవుట్ స్కెచ్ & GPS",
+        "escrowReceiptCard": "టోకెన్ / ఎస్క్రో రసీదు జనరేటర్",
+        "universalInventoryCard": "యూనివర్సల్ ప్రాపర్టీ & రెంటల్ ఇన్వెంటరీ",
+        "rentalLeaseLedgerCard": "రెంటల్ & లీజ్ డెస్క్ + మంత్లీ లెడ్జర్",
+        "saasPlanVaultCard": "SaaS ప్లాన్, కోటా & NRI కరెన్సీ",
+        "docVaultBackupCard": "డిజిటల్ డాక్యుమెంట్ వాల్ట్ & బ్యాకప్",
+        "v74AutomationCatalogCard": "ఆటోమేషన్, వెబ్‌హుక్స్ & క్యాటలాగ్ వ్యూ",
+        "v74TimelineAuditCard": "లీగల్ టైమ్‌లైన్ & ఆడిట్ లాగ్",
+        "v75LeadScoringJvCard": "AI లీడ్ స్కోరింగ్ & JV స్ప్లిట్",
+        "v75SiteCheckinRentCard": "సైట్ GPS చెక్-ఇన్ & రెంట్ ఇన్‌వాయిస్",
+        "v76MemberAuthCard": "CP & టీమ్ రిజిస్ట్రేషన్, లాగిన్ & RBAC",
+        "v76DigitalIdCardSection": "ప్రింటబుల్ QR డిజిటల్ ID కార్డ్",
+        "v77KycPhotoIdCard": "KYC అప్రూవల్ & ఫోటో ID కార్డ్",
+        "v77ReferralAuthCard": "CP రెఫరల్ ట్రీ & Supabase Auth",
+        "v78GeoFenceEscrowCard": "జియో-ఫెన్స్, OTP & ఎస్క్రో రీకాన్",
+        "v78OfflineDomainCard": "PWA ఆఫ్‌లైన్ క్యూ & వైట్-లేబుల్",
+        "v79TenantPortalHeatmapCard": "టెనెంట్ పోర్టల్ & డిమాండ్ హీట్‌మ్యాప్",
+        "v79BranchRollupPwaCard": "బ్రాంచ్ రోల్‌అప్, GST CSV & PWA",
+        "v80YieldEsignCard": "రెంటల్ యీల్డ్ & E-Sign లాగ్",
+        "v80CutoverCanaryCard": "Zero-Anon కట్‌ఓవర్ & Canary",
+        "v81QuotaCaPackCard": "ప్లాన్ కోటా గార్డ్ & CA ప్యాక్",
+        "v81OnboardingSopCard": "రోల్ SOP, Cron & GIS పార్సెల్",
+        "v82SovereignOrgCard": "సార్వభౌమ కంపెనీ కన్సోల్",
+        "v82AllPanelsSuiteCard": "9 ప్యానెల్స్ వర్క్‌బెంచ్",
+        "v83BillingEsignCard": "సీట్ బిల్లింగ్ & Idempotency గార్డ్",
+        "v83ExecRollupCard": "ఎగ్జిక్యూటివ్ బ్రాంచ్ కంపారిజన్",
+        "v84SecurityReconCard": "HMAC క్లాష్ గార్డ్ & బ్యాంక్ రీకాన్",
+        "v84DrCutoverCard": "Cutover గేట్ & DR బండిల్",
+        "v85GatewayRlsCard": "పేమెంట్ గేట్‌వే & Role RLS మ్యాట్రిక్స్",
+        "v85PartnerPortalCard": "పార్ట్‌నర్ పోర్టల్ థీమ్ & Tally CSV",
+        "v86LeaseRenewalWebhookCard": "లీజ్ రెన్యూవల్ & SSL ప్రొవిజనింగ్",
+        "v86WatermarkAuditCard": "వాటర్‌మార్క్ E-Sign & DR ఆడిట్",
+        "v87HardeningConsoleCard": "v87 రీప్లే గార్డ్ & కట్‌ఓవర్ చెక్",
+        "v88FinalPanelsMatrixCard": "v88 — 9 ప్యానెల్స్ కమాండ్ సెంటర్"
+      };
+
+      function applyPolish() {
+        const org = typeof getActiveOrgId === "function" ? getActiveOrgId() : "lokanadha-sarvabhouma";
+        const mainEl = document.querySelector("main");
+        if (mainEl && !document.getElementById("bvSuiteBarV882")) {
+          const bar = document.createElement("section");
+          bar.className = "card";
+          bar.id = "bvSuiteBarV882";
+          bar.style.cssText = "display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:10px 14px;border-left:4px solid var(--brand);";
+          bar.innerHTML = `
+            <div class="muted"><strong style="color:var(--brand-dark);">Org:</strong> ${org} • <span id="bvSuiteModeLbl">Full Suite (v72–v88)</span></div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button type="button" id="bvCompactToggleBtn">Compact View</button>
+              <button type="button" class="secondary" id="bvGoCoreBtn">Inventory</button>
+              <button type="button" class="secondary" id="bvGoV88Btn">v88 Console</button>
+            </div>
+          `;
+          mainEl.insertBefore(bar, mainEl.firstChild);
+          document.getElementById("bvCompactToggleBtn")?.addEventListener("click", () => {
+            document.body.classList.toggle("compact-suite");
+            const c = document.body.classList.contains("compact-suite");
+            const lbl = document.getElementById("bvSuiteModeLbl");
+            if (lbl) lbl.textContent = c ? "Compact (Core + v88)" : "Full Suite (v72–v88)";
+            toast(c ? "Compact view ON" : "Full suite view ON");
+          });
+          document.getElementById("bvGoCoreBtn")?.addEventListener("click", () => {
+            document.getElementById("universalInventoryCard")?.scrollIntoView({ behavior: "smooth" });
+          });
+          document.getElementById("bvGoV88Btn")?.addEventListener("click", () => {
+            document.getElementById("v88FinalPanelsMatrixCard")?.scrollIntoView({ behavior: "smooth" });
+          });
+        }
+
+        // Fix org_plots status overlap
+        const plotsMeta = document.getElementById("orgPlotsMeta");
+        if (plotsMeta) {
+          plotsMeta.textContent = `Cloud inventory synced for ${org} • Add/update plots below.`;
+        }
+
+        // Apply Telugu labels when lang === 'te'
+        const lang = localStorage.getItem("bv_lang") || "te";
+        if (lang === "te") {
+          Object.entries(TE_HEADERS).forEach(([cardId, teTxt]) => {
+            const h = document.querySelector(`#${cardId} h3`);
+            if (h && !h.dataset.te882) {
+              h.dataset.te882 = "1";
+              h.insertAdjacentHTML("beforeend", ` <span class="muted" style="font-weight:500;font-size:12px;">• ${teTxt}</span>`);
+            }
+          });
+        }
+        if (typeof updateTrustScore === "function") updateTrustScore();
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", () => setTimeout(applyPolish, 120));
+      } else {
+        setTimeout(applyPolish, 120);
+      }
+      document.getElementById("langSelect")?.addEventListener("change", () => setTimeout(applyPolish, 80));
     })();
 
   </script>
