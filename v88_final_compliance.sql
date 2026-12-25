@@ -1,4 +1,4 @@
--- BhuVetra OS v94 — Compliance Logs, org_plots & Zero-Anon RLS Reference
+-- BhuVetra OS v96 — Production Schema & Zero-Anon RLS Verification
 create table if not exists public.panel_compliance_logs (
   id bigserial primary key,
   org_id text not null,

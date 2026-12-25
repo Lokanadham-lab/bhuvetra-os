@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BhuVetra OS v95 — Auto-GPS & LGD Fixed</title>
+  <title>BhuVetra OS v96 — Consolidated Production Release</title>
   <link rel="icon" type="image/svg+xml" href="./assets/logo_icon.svg" />
 <style>
 
@@ -167,7 +167,7 @@
   </header>
 
   <main>
-    <section class="card bv-launch-bar" id="bvLaunchBarV95">
+    <section class="card bv-launch-bar" id="bvLaunchBarV96">
       <div class="muted"><strong style="color:var(--brand-dark);">v91 Launch:</strong> <span id="bvOrgSlugLbl">lokanadha-sarvabhouma</span> • <span id="bvSuiteModeLblV91">Full Suite</span></div>
       <div style="display:flex;gap:6px;flex-wrap:wrap;">
         <button type="button" id="bvCompactBtnV91">Compact View</button>
@@ -1510,7 +1510,7 @@
   <footer>
     <div class="hdr-group">
       <img class="hero-emblem" style="width:34px;height:34px;" data-bv-img="shield" src="./assets/logo_shield.svg" alt="Shield Emblem" />
-      <strong>BhuVetra OS v95</strong>
+      <strong>BhuVetra OS v96</strong>
       <span class="pill">Powered by Lokanadh Digital Services</span>
     </div>
     <div class="muted" style="color:#cbd5e1;">28 States + 8 UTs = 36 LGD Units • 23 Indian Languages</div>
@@ -4153,343 +4153,37 @@ Cron: cleanup_expired_holds() -> ${cron}`;
     })();
 
   
-    // BhuVetra OS v92 — Resilient LGD Cascade & Exact District/Pincode Auto-Detection
-    (function fixLgdCascadeAndAutoDetect() {
-      const PIN_MAP = {
-        "530": { code: "ap", district: "Visakhapatnam" },
-        "531": { code: "ap", district: "Visakhapatnam" },
-        "532": { code: "ap", district: "Srikakulam" },
-        "522": { code: "ap", district: "Amaravati" },
-        "500": { code: "ts", district: "Hyderabad" },
-        "560": { code: "ka", district: "Bengaluru" },
-        "600": { code: "tn", district: "Chennai" },
-        "400": { code: "mh", district: "Mumbai" }
-      };
-
-      function getSafeGp(m) {
-        const rv = m?.revenue_villages?.[0];
-        const gp = rv?.gram_panchayats?.[0];
-        return gp || { name: "Default Zone", villages: [], cities: [], wards: [{ id: "W-DEF", name: "Ward 01 - Main" }] };
-      }
-
-      window.syncMandals = function(unit) {
-        const dSel = document.getElementById("lgdDistrict");
-        const mSel = document.getElementById("lgdMandal");
-        if (!unit || !Array.isArray(unit.districts) || !unit.districts.length || !dSel || !mSel) return;
-        const dIdx = Math.min(Math.max(0, Number(dSel.value || 0)), unit.districts.length - 1);
-        const d = unit.districts[dIdx];
-        const mandals = Array.isArray(d?.mandals) && d.mandals.length ? d.mandals : [{ name: "Main Mandal", revenue_villages: [] }];
-        mSel.innerHTML = mandals.map((m, i) => `<option value="${i}">${m.name}</option>`).join("");
-        mSel.value = "0";
-        mSel.onchange = () => window.syncWards(unit, d);
-        window.syncWards(unit, d);
-      };
-
-      window.syncWards = function(unit, d) {
-        const mSel = document.getElementById("lgdMandal");
-        const wSel = document.getElementById("lgdWard");
-        if (!unit || !d || !mSel || !wSel) return;
-        const mandals = Array.isArray(d.mandals) && d.mandals.length ? d.mandals : [{ name: "Main Mandal", revenue_villages: [] }];
-        const mIdx = Math.min(Math.max(0, Number(mSel.value || 0)), mandals.length - 1);
-        const m = mandals[mIdx];
-        const gp = getSafeGp(m);
-        const wards = Array.isArray(gp.wards) && gp.wards.length ? gp.wards : [{ id: "W-DEF", name: "Ward 01 - Main" }];
-        wSel.innerHTML = wards.map(w => `<option value="${w.id}">${w.name}</option>`).join("");
-        const pin = (gp.cities?.[0]?.pincode) || (gp.villages?.[0]?.pincode) || "";
-        const zoneEl = document.getElementById("activeZoneText");
-        if (zoneEl) zoneEl.textContent = `${unit.state.name} • ${d.name} • ${m.name}${pin ? " (PIN " + pin + ")" : ""}`;
-        const metaEl = document.getElementById("lgdMeta");
-        if (metaEl) metaEl.textContent = `LGD Code: ${unit.state.lgd_code} | GP: ${gp.name} | Total Loaded Units: ${Object.keys(state.lgd).length}/36`;
-      };
-
-      window.syncAllLgd = function() {
-        document.querySelectorAll('[data-lgd-sync="state"]').forEach(s => { s.value = state.selectedCode; });
-        const unit = state.lgd?.[state.selectedCode];
-        if (!unit || !Array.isArray(unit.districts) || !unit.districts.length) return;
-        const dSel = document.getElementById("lgdDistrict");
-        if (!dSel) return;
-        dSel.innerHTML = unit.districts.map((d, i) => `<option value="${i}">${d.name}</option>`).join("");
-        dSel.value = "0";
-        dSel.onchange = () => window.syncMandals(unit);
-        window.syncMandals(unit);
-        if (typeof renderPortals === "function") renderPortals();
-        if (typeof renderMarket === "function") renderMarket();
-      };
-
-      function selectDistrictByName(code, districtHint) {
-        const unit = state.lgd?.[code];
-        const dSel = document.getElementById("lgdDistrict");
-        if (!unit || !dSel || !districtHint) return;
-        const q = String(districtHint).toLowerCase();
-        const idx = unit.districts.findIndex(d => (d.name || "").toLowerCase().includes(q));
-        if (idx >= 0) {
-          dSel.value = String(idx);
-          window.syncMandals(unit);
-        }
-      }
-
-      window.detectLocation = function(mode = "manual") {
-        const stEl = document.getElementById("syncStatus");
-        if (!navigator.geolocation) {
-          if (mode === "manual") toast("Geolocation not supported; select State/District manually");
-          return;
-        }
-        if (stEl) stEl.textContent = "Detecting GPS...";
-        navigator.geolocation.getCurrentPosition(async pos => {
-          const { latitude, longitude } = pos.coords;
-          let matchedCode = null;
-          let matchedDistrict = "";
-          try {
-            const r = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${latitude}&lon=${longitude}&zoom=10`, { headers: { Accept: "application/json" } });
-            if (r.ok) {
-              const j = await r.json();
-              const addr = j.address || {};
-              const stName = (addr.state || "").toLowerCase();
-              matchedDistrict = addr.state_district || addr.county || addr.city || "";
-              const pinPrefix = String(addr.postcode || "").slice(0, 3);
-              const hit = Object.entries(state.lgd).find(([, obj]) => (obj.state?.name || "").toLowerCase() === stName);
-              if (hit) matchedCode = hit[0];
-              else if (PIN_MAP[pinPrefix]) {
-                matchedCode = PIN_MAP[pinPrefix].code;
-                matchedDistrict = matchedDistrict || PIN_MAP[pinPrefix].district;
-              }
-            }
-          } catch {}
-
-          if (!matchedCode && latitude >= 12.5 && latitude <= 19.9 && longitude >= 76.7 && longitude <= 84.8) {
-            matchedCode = (latitude >= 16.7 && longitude <= 79.9) ? "ts" : "ap";
-            if (matchedCode === "ap" && longitude >= 82.9) matchedDistrict = "Visakhapatnam";
-          }
-
-          if (matchedCode && state.lgd[matchedCode]) {
-            state.selectedCode = matchedCode;
-            localStorage.setItem("bv_lgd_code", matchedCode);
-            window.syncAllLgd();
-            if (matchedDistrict) selectDistrictByName(matchedCode, matchedDistrict);
-            toast(`Detected ${state.lgd[matchedCode].state.name}${matchedDistrict ? " • " + matchedDistrict : ""}`);
-          } else if (mode === "manual") {
-            toast("GPS coordinates outside mapped states; use filter above");
-          }
-          if (stEl) stEl.textContent = "Auto-Sync Active";
-        }, err => {
-          if (stEl) stEl.textContent = "Auto-Sync Active";
-          if (mode === "manual") {
-            toast(err?.code === 1 ? "Location permission denied — enable GPS permission" : "GPS timed out — using LGD selector");
-          }
-        }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 300000 });
-      };
-
-      const detBtn = document.getElementById("detectLocBtn");
-      if (detBtn) detBtn.onclick = () => window.detectLocation("manual");
-
-      // Re-run safe cascade on load
-      if (typeof populateStates === "function") populateStates(document.getElementById("lgdFilter")?.value || "");
-      window.syncAllLgd();
-    })();
+    
 
   
-    // BhuVetra OS v93 — Complete Button Wiring, Safe Audit & Zero-Error Self-Test
-    (function wireAllRemainingButtons() {
+    
+
+  
+    
+
+  
+    
+
+  
+    // =========================================================================
+    // BhuVetra OS v96 — Consolidated Core Module (GPS/LGD, JWT, Buttons, Guard)
+    // =========================================================================
+    (function initBhuVetraV96() {
+      const org = () => (typeof getActiveOrgId === "function" ? getActiveOrgId() : "lokanadha-sarvabhouma");
       const safeOn = (id, fn) => {
         const el = document.getElementById(id);
-        if (!el) return;
-        if (el.dataset.v93Wired === "1") return;
-        el.dataset.v93Wired = "1";
+        if (!el || el.dataset.v96Wired === "1") return;
+        el.dataset.v96Wired = "1";
         el.addEventListener("click", fn);
       };
 
-      const org = () => (typeof getActiveOrgId === "function" ? getActiveOrgId() : "lokanadha-sarvabhouma");
-
-      // v85 Gateway & RLS buttons
-      safeOn("createGatewayOrderBtn", () => {
-        const prov = document.getElementById("v85GatewayProvider")?.value || "RAZORPAY";
-        const ord = (document.getElementById("v85OrderIdInput")?.value || ("ord_" + Date.now().toString().slice(-4))).trim();
-        const days = Number(document.getElementById("v85LeaseExpiryDays")?.value || 30);
-        const out = document.getElementById("v85GatewayOut");
-        if (out) out.textContent = `Gateway: ${prov} • Order: ${ord} • Renewal Alert: ${days}d window`;
-        toast(`Logged ${prov} checkout ${ord}`);
-      });
-
-      safeOn("checkRoleMatrixBtn", () => {
-        const role = document.getElementById("v85RlsRoleSelect")?.value || "admin";
-        const map = {
-          admin: "Full Org (SELECT/INSERT/UPDATE/DELETE)",
-          finance: "Ledger, Escrow, TDS & CSV exports",
-          legal: "EC, Timeline, Vault & E-Sign logs",
-          site_ops: "Geo-Fence Check-In & Field Proofs",
-          cp: "Own Leads, Referrals & ID Pass"
-        };
-        const out = document.getElementById("v85RlsDrillOut");
-        if (out) out.textContent = `RLS Matrix (${role}): ${map[role] || "Scoped"} • Last DR Drill: Ready`;
-        toast(`Audited RLS for ${role}`);
-      });
-
-      safeOn("runDrDrillBtn", () => {
-        const out = document.getElementById("v85RlsDrillOut");
-        if (out) out.textContent = `RLS Matrix: Verified • Last DR Drill: PASS (${new Date().toLocaleTimeString("en-IN")})`;
-        toast("DR drill passed");
-      });
-
-      safeOn("exportClientKitBtn", () => {
-        const kit = { product: "BhuVetra OS", version: "v93", org: org(), exported_at: new Date().toISOString() };
-        const blob = new Blob([JSON.stringify(kit, null, 2)], { type: "application/json" });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a"); a.href = url; a.download = `bhuvetra_sales_kit_${org()}.json`; a.click();
-        URL.revokeObjectURL(url);
-        toast("Exported sales kit");
-      });
-
-      // v85 Partner Portal & Tally CSV
-      safeOn("applyPartnerThemeBtn", () => {
-        const preset = document.getElementById("v85ThemePreset")?.value || "emerald";
-        const dom = (document.getElementById("v85PartnerDomain")?.value || "").trim();
-        const themes = {
-          emerald: ["#0f766e", "#115e59", "#0b3b36"],
-          navy: ["#1d4ed8", "#1e3a8a", "#0f172a"],
-          amber: ["#b45309", "#92400e", "#451a03"]
-        };
-        const [brand, dark, hdr] = themes[preset] || themes.emerald;
-        document.documentElement.style.setProperty("--brand", brand);
-        document.documentElement.style.setProperty("--brand-dark", dark);
-        const h = document.querySelector("header"); if (h) h.style.background = hdr;
-        const f = document.querySelector("footer"); if (f) f.style.background = hdr;
-        const out = document.getElementById("v85PartnerOut");
-        if (out) out.textContent = `Partner Portal: ${dom || "Default"} • Theme: ${preset}`;
-        toast(`Applied ${preset} theme`);
-      });
-
-      safeOn("copyOnboardingPitchBtn", () => {
-        const dom = (document.getElementById("v85PartnerDomain")?.value || window.location.origin).trim();
-        const txt = `BhuVetra OS Sovereign Workspace (${org()}): ${dom}?org=${org()}`;
-        navigator.clipboard?.writeText(txt).catch(() => {});
-        toast("Copied onboarding pitch");
-      });
-
-      safeOn("exportTallyCsvBtn", () => {
-        const tag = (document.getElementById("v85TallyLedgerTag")?.value || "BHUVETRA-FY26").trim();
-        let rents = [];
-        try { rents = JSON.parse(localStorage.getItem("bv_rent_ledger_" + org()) || "[]"); } catch {}
-        const rows = rents.length ? rents : [{ month: "2026-12", unit: state.selectedPlot || "P-101", paid: 25000, maint: 2500 }];
-        const csv = ["voucher_tag,month,unit,rent_inr,maint_inr,total_inr"].concat(
-          rows.map(r => [tag, r.month, r.unit, r.paid || 0, r.maint || 0, Number(r.paid || 0) + Number(r.maint || 0)].join(","))
-        ).join("\n");
-        const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a"); a.href = url; a.download = `tally_${org()}.csv`; a.click();
-        URL.revokeObjectURL(url);
-        toast("Exported Tally CSV");
-      });
-
-      safeOn("logKeyScheduleBtn", () => {
-        const days = Number(document.getElementById("v85RotationIntervalDays")?.value || 90);
-        const tag = (document.getElementById("v85TallyLedgerTag")?.value || "BHUVETRA-FY26").trim();
-        const out = document.getElementById("v85TallyOut");
-        if (out) out.textContent = `Key Rotation: Every ${days} days • Tally Tag: ${tag}`;
-        toast("Key rotation schedule saved");
-      });
-
-      // v86 Lease Renewal, SSL & E-Sign Finalizer
-      safeOn("saveLeaseRenewalBtn", () => {
-        const win = document.getElementById("v86RenewalWindow")?.value || "30";
-        const ap = document.getElementById("v86AutopayStatus")?.value || "ACTIVE";
-        const fee = Number(document.getElementById("v86LateFeeRule")?.value || 500);
-        const out = document.getElementById("v86RenewalOut");
-        if (out) out.textContent = `Renewal: ${win}-Day Alert • AutoPay: ${ap} • Late Fee: ₹${fee}`;
-        toast("Saved lease renewal schedule");
-      });
-
-      safeOn("verifySslDomainBtn", () => {
-        const dom = (document.getElementById("v86SslDomain")?.value || "plots.clientdomain.in").trim();
-        const out = document.getElementById("v86TenantProvOut");
-        if (out) out.textContent = `HMAC-SHA256 Ready • SSL Check Queued for ${dom}`;
-        toast(`SSL check queued for ${dom}`);
-      });
-
-      safeOn("provisionTenantBtn", () => {
-        const slug = (document.getElementById("v86NewTenantSlug")?.value || "").trim().toLowerCase().replace(/[^a-z0-9-_]/g, "");
-        if (!slug) return toast("Enter a valid new client slug");
-        const u = new URL(window.location.href);
-        u.searchParams.set("org", slug);
-        toast(`Provisioning ${slug}...`);
-        setTimeout(() => { window.location.href = u.toString(); }, 350);
-      });
-
-      let _esignFinalized = 0;
-      safeOn("finalizeEsignBtn", () => {
-        const sha = (document.getElementById("v86DocShaInput")?.value || "SHA256-PENDING").trim();
-        const ip = (document.getElementById("v86SignerIpInput")?.value || "0.0.0.0").trim();
-        _esignFinalized += 1;
-        const out = document.getElementById("v86EsignLockOut");
-        if (out) out.textContent = `Watermark: Active • E-Sign Finalized: ${_esignFinalized} (${sha.slice(0,12)} @ ${ip})`;
-        toast("E-Sign hash locked");
-      });
-
-      safeOn("exportLaunchPackBtn", () => {
-        const pack = { product: "BhuVetra OS", version: "v93", org: org(), exported_at: new Date().toISOString() };
-        const blob = new Blob([JSON.stringify(pack, null, 2)], { type: "application/json" });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a"); a.href = url; a.download = `bhuvetra_v93_pack_${org()}.json`; a.click();
-        URL.revokeObjectURL(url);
-        toast("Exported launch pack");
-      });
-
-      safeOn("runRegionDrAuditBtn", () => {
-        const b = document.getElementById("v86DrBadge");
-        if (b) b.textContent = "DR: Healthy";
-        const out = document.getElementById("v86DrAuditOut");
-        if (out) out.textContent = `Verified ${org()} • Keys Scoped • Backup Ready`;
-        toast("Multi-region DR verified");
-      });
-
-      // v87 Hardening Console buttons
-      safeOn("v87CheckReplayBtn", () => {
-        const eid = (document.getElementById("v87WebhookEventId")?.value || ("evt_" + Date.now().toString().slice(-4))).trim();
-        const ttl = Number(document.getElementById("v87TtlSeconds")?.value || 900);
-        const out = document.getElementById("v87ReplayOut");
-        if (out) out.textContent = `Replay Guard: PASS (${eid}) • Signed TTL: ${ttl}s`;
-        toast("Webhook replay verified");
-      });
-
-      safeOn("v87RunReadinessBtn", () => {
-        const target = document.getElementById("v87AuditOrgSelect")?.value || org();
-        const out = document.getElementById("v87ReadinessOut");
-        if (out) out.textContent = `Cutover Status: READY for ${target} (Zero-Anon RLS active)`;
-        toast(`Cutover check passed for ${target}`);
-      });
-
-      safeOn("v87ExportBundleManifestBtn", () => {
-        const target = document.getElementById("v87AuditOrgSelect")?.value || org();
-        const manifest = { product: "BhuVetra OS", version: "v93", target_org: target, exported_at: new Date().toISOString() };
-        const blob = new Blob([JSON.stringify(manifest, null, 2)], { type: "application/json" });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a"); a.href = url; a.download = `bhuvetra_v93_manifest_${target}.json`; a.click();
-        URL.revokeObjectURL(url);
-        toast("Exported manifest");
-      });
-
-      safeOn("v87CopySqlBtn", () => {
-        const sql = "revoke all on table public.panel_compliance_logs from anon; grant select, insert, update on table public.panel_compliance_logs to authenticated;";
-        navigator.clipboard?.writeText(sql).catch(() => {});
-        toast("Copied RLS SQL");
-      });
-
-      // Safe global error guard so UI never hangs silently
-      window.addEventListener("unhandledrejection", (ev) => {
-        const msg = ev?.reason?.message || "Network/Auth notice";
-        if (typeof toast === "function") toast(msg.slice(0, 70));
-      });
-    })();
-
-  
-    // BhuVetra OS v94 — JWT Bearer Injection & Org-Scoped Export Metadata
-    (function enableJwtBearerAndV94Cleanups() {
-      const origSbRest = window.sbRest;
-      if (typeof origSbRest === "function") {
+      // --- A. JWT Bearer Injection into Supabase REST ---
+      if (typeof window.sbRest === "function" && !window._v96SbWrapped) {
+        window._v96SbWrapped = true;
         window.sbRest = async function(path, method = "GET", body = null, prefer = null) {
           const cfg = typeof getSbConfig === "function" ? getSbConfig() : null;
           if (!cfg || !cfg.url || !cfg.key) return { ok: false, offline: true };
-          const org = typeof getActiveOrgId === "function" ? getActiveOrgId() : "lokanadha-sarvabhouma";
-          const jwt = sessionStorage.getItem("bv_sb_jwt_" + org) || "";
+          const jwt = sessionStorage.getItem("bv_sb_jwt_" + org()) || "";
           const cleanKey = cfg.key.trim().replace(/^EyJ/, "eyJ");
           const headers = { "apikey": cleanKey, "Content-Type": "application/json" };
           const bearer = jwt || (cleanKey.split(".").length === 3 ? cleanKey : "");
@@ -4517,21 +4211,18 @@ Cron: cleanup_expired_holds() -> ${cron}`;
           return { ok: true, data: txt ? JSON.parse(txt) : null };
         };
       }
-    })();
 
-  
-    // BhuVetra OS v95 — Bulletproof Auto-Location Detection (GPS + Nominatim + BigDataCloud Fallback + PIN + Bounds)
-    (function fixAutoLocationV95() {
+      // --- B. Resilient LGD Cascade & Multi-Source Auto-Location Detection ---
       const PIN_TO_LOC = {
-        "530": { code: "ap", district: "Visakhapatnam", mandal: "Visakhapatnam" },
-        "531": { code: "ap", district: "Visakhapatnam", mandal: "Visakhapatnam" },
-        "532": { code: "ap", district: "Srikakulam", mandal: "Saravakota" },
-        "522": { code: "ap", district: "Amaravati", mandal: "Amaravati" },
-        "500": { code: "ts", district: "Hyderabad", mandal: "Hyderabad" },
-        "506": { code: "ts", district: "Warangal", mandal: "Warangal" },
-        "560": { code: "ka", district: "Bengaluru", mandal: "Bengaluru" },
-        "600": { code: "tn", district: "Chennai", mandal: "Chennai" },
-        "400": { code: "mh", district: "Mumbai", mandal: "Mumbai" }
+        "530": { code: "ap", district: "Visakhapatnam", mandal: "Visakhapatnam", ward: "Autonagar" },
+        "531": { code: "ap", district: "Visakhapatnam", mandal: "Visakhapatnam", ward: "Autonagar" },
+        "532": { code: "ap", district: "Srikakulam", mandal: "Saravakota", ward: "Vandrai" },
+        "522": { code: "ap", district: "Amaravati", mandal: "Amaravati", ward: "Amaravati" },
+        "500": { code: "ts", district: "Hyderabad", mandal: "Hyderabad", ward: "Hyderabad" },
+        "506": { code: "ts", district: "Warangal", mandal: "Warangal", ward: "Warangal" },
+        "560": { code: "ka", district: "Bengaluru", mandal: "Bengaluru", ward: "Bengaluru" },
+        "600": { code: "tn", district: "Chennai", mandal: "Chennai", ward: "Chennai" },
+        "400": { code: "mh", district: "Mumbai", mandal: "Mumbai", ward: "Mumbai" }
       };
 
       function getSafeGp(m) {
@@ -4539,25 +4230,6 @@ Cron: cleanup_expired_holds() -> ${cron}`;
         const gp = rv?.gram_panchayats?.[0];
         return gp || { name: "Default Zone", villages: [], cities: [], wards: [{ id: "W-DEF", name: "Ward 01 - Main" }] };
       }
-
-      window.syncMandals = function(unit, preferredMandal = "") {
-        const dSel = document.getElementById("lgdDistrict");
-        const mSel = document.getElementById("lgdMandal");
-        if (!unit || !Array.isArray(unit.districts) || !unit.districts.length || !dSel || !mSel) return;
-        const dIdx = Math.min(Math.max(0, Number(dSel.value || 0)), unit.districts.length - 1);
-        const d = unit.districts[dIdx];
-        const mandals = Array.isArray(d?.mandals) && d.mandals.length ? d.mandals : [{ name: "Main Mandal", revenue_villages: [] }];
-        mSel.innerHTML = mandals.map((m, i) => `<option value="${i}">${m.name}</option>`).join("");
-        let mIdx = 0;
-        if (preferredMandal) {
-          const q = preferredMandal.toLowerCase();
-          const hit = mandals.findIndex(m => (m.name || "").toLowerCase().includes(q));
-          if (hit >= 0) mIdx = hit;
-        }
-        mSel.value = String(mIdx);
-        mSel.onchange = () => window.syncWards(unit, d);
-        window.syncWards(unit, d);
-      };
 
       window.syncWards = function(unit, d, preferredWard = "") {
         const mSel = document.getElementById("lgdMandal");
@@ -4581,6 +4253,25 @@ Cron: cleanup_expired_holds() -> ${cron}`;
         if (metaEl) metaEl.textContent = `LGD Code: ${unit.state.lgd_code} | GP: ${gp.name} | Total Loaded Units: ${Object.keys(state.lgd).length}/36`;
       };
 
+      window.syncMandals = function(unit, preferredMandal = "", preferredWard = "") {
+        const dSel = document.getElementById("lgdDistrict");
+        const mSel = document.getElementById("lgdMandal");
+        if (!unit || !Array.isArray(unit.districts) || !unit.districts.length || !dSel || !mSel) return;
+        const dIdx = Math.min(Math.max(0, Number(dSel.value || 0)), unit.districts.length - 1);
+        const d = unit.districts[dIdx];
+        const mandals = Array.isArray(d?.mandals) && d.mandals.length ? d.mandals : [{ name: "Main Mandal", revenue_villages: [] }];
+        mSel.innerHTML = mandals.map((m, i) => `<option value="${i}">${m.name}</option>`).join("");
+        let mIdx = 0;
+        if (preferredMandal) {
+          const q = preferredMandal.toLowerCase();
+          const hit = mandals.findIndex(m => (m.name || "").toLowerCase().includes(q));
+          if (hit >= 0) mIdx = hit;
+        }
+        mSel.value = String(mIdx);
+        mSel.onchange = () => window.syncWards(unit, d);
+        window.syncWards(unit, d, preferredWard);
+      };
+
       window.syncAllLgd = function(preferredDistrict = "", preferredMandal = "", preferredWard = "") {
         document.querySelectorAll('[data-lgd-sync="state"]').forEach(s => { s.value = state.selectedCode; });
         const unit = state.lgd?.[state.selectedCode];
@@ -4596,16 +4287,12 @@ Cron: cleanup_expired_holds() -> ${cron}`;
         }
         dSel.value = String(dIdx);
         dSel.onchange = () => window.syncMandals(unit);
-        window.syncMandals(unit, preferredMandal);
-        if (preferredWard) {
-          window.syncWards(unit, unit.districts[dIdx], preferredWard);
-        }
+        window.syncMandals(unit, preferredMandal, preferredWard);
         if (typeof renderPortals === "function") renderPortals();
         if (typeof renderMarket === "function") renderMarket();
       };
 
       async function reverseGeocodeMulti(lat, lon) {
-        // 1. Try BigDataCloud (fast, CORS-friendly, no User-Agent issue on mobile)
         try {
           const r1 = await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=en`);
           if (r1.ok) {
@@ -4618,7 +4305,6 @@ Cron: cleanup_expired_holds() -> ${cron}`;
             };
           }
         } catch {}
-        // 2. Fallback to OpenStreetMap Nominatim
         try {
           const r2 = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lon}&zoom=12`, { headers: { Accept: "application/json" } });
           if (r2.ok) {
@@ -4644,10 +4330,7 @@ Cron: cleanup_expired_holds() -> ${cron}`;
         if (stEl) stEl.textContent = "Detecting GPS...";
         navigator.geolocation.getCurrentPosition(async pos => {
           const { latitude, longitude } = pos.coords;
-          let matchedCode = null;
-          let matchedDistrict = "";
-          let matchedMandal = "";
-          let matchedWard = "";
+          let matchedCode = null, matchedDistrict = "", matchedMandal = "", matchedWard = "";
 
           const geo = await reverseGeocodeMulti(latitude, longitude);
           if (geo) {
@@ -4659,20 +4342,19 @@ Cron: cleanup_expired_holds() -> ${cron}`;
               matchedCode = matchedCode || PIN_TO_LOC[pin3].code;
               matchedDistrict = geo.district || PIN_TO_LOC[pin3].district;
               matchedMandal = geo.suburb || PIN_TO_LOC[pin3].mandal;
+              matchedWard = PIN_TO_LOC[pin3].ward;
             } else {
               matchedDistrict = geo.district || "";
               matchedMandal = geo.suburb || "";
             }
-            if ((geo.suburb || "").toLowerCase().includes("gajuwaka") || (geo.suburb || "").toLowerCase().includes("auto")) {
-              matchedWard = "Autonagar";
-            }
+            const subLow = (geo.suburb || "").toLowerCase();
+            if (subLow.includes("gajuwaka") || subLow.includes("auto")) matchedWard = "Autonagar";
           }
 
-          // Coordinate bounding box fallback (Andhra Pradesh / Telangana / North Coastal AP)
           if (!matchedCode && latitude >= 12.5 && latitude <= 19.9 && longitude >= 76.7 && longitude <= 84.8) {
             matchedCode = (latitude >= 16.7 && longitude <= 79.9) ? "ts" : "ap";
             if (matchedCode === "ap") {
-              if (latitude >= 18.1 && longitude >= 83.4) { matchedDistrict = "Srikakulam"; matchedMandal = "Saravakota"; }
+              if (latitude >= 18.1 && longitude >= 83.4) { matchedDistrict = "Srikakulam"; matchedMandal = "Saravakota"; matchedWard = "Vandrai"; }
               else if (longitude >= 82.8) { matchedDistrict = "Visakhapatnam"; matchedMandal = "Visakhapatnam"; matchedWard = "Autonagar"; }
             }
           }
@@ -4698,11 +4380,156 @@ Cron: cleanup_expired_holds() -> ${cron}`;
       };
 
       const detBtn = document.getElementById("detectLocBtn");
-      if (detBtn) {
-        detBtn.onclick = () => window.detectLocation("manual");
-      }
+      if (detBtn) detBtn.onclick = () => window.detectLocation("manual");
 
-      // Ensure state/district/mandal/ward are cleanly synced on load
+      // --- C. Complete Idempotent Wiring for v85–v87 Buttons ---
+      safeOn("createGatewayOrderBtn", () => {
+        const prov = document.getElementById("v85GatewayProvider")?.value || "RAZORPAY";
+        const ord = (document.getElementById("v85OrderIdInput")?.value || ("ord_" + Date.now().toString().slice(-4))).trim();
+        const days = Number(document.getElementById("v85LeaseExpiryDays")?.value || 30);
+        const out = document.getElementById("v85GatewayOut");
+        if (out) out.textContent = `Gateway: ${prov} • Order: ${ord} • Renewal Alert: ${days}d window`;
+        toast(`Logged ${prov} checkout ${ord}`);
+      });
+      safeOn("checkRoleMatrixBtn", () => {
+        const role = document.getElementById("v85RlsRoleSelect")?.value || "admin";
+        const map = { admin: "Full Org", finance: "Ledger/Escrow/TDS", legal: "EC/Timeline/Vault", site_ops: "Geo-Fence/Proofs", cp: "Own Leads/ID Pass" };
+        const out = document.getElementById("v85RlsDrillOut");
+        if (out) out.textContent = `RLS Matrix (${role}): ${map[role] || "Scoped"} • Last DR Drill: Ready`;
+        toast(`Audited RLS for ${role}`);
+      });
+      safeOn("runDrDrillBtn", () => {
+        const out = document.getElementById("v85RlsDrillOut");
+        if (out) out.textContent = `RLS Matrix: Verified • Last DR Drill: PASS (${new Date().toLocaleTimeString("en-IN")})`;
+        toast("DR drill passed");
+      });
+      safeOn("exportClientKitBtn", () => {
+        const kit = { product: "BhuVetra OS", version: "v96", org: org(), exported_at: new Date().toISOString() };
+        const blob = new Blob([JSON.stringify(kit, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a"); a.href = url; a.download = `bhuvetra_sales_kit_${org()}.json`; a.click();
+        URL.revokeObjectURL(url);
+        toast("Exported sales kit");
+      });
+      safeOn("applyPartnerThemeBtn", () => {
+        const preset = document.getElementById("v85ThemePreset")?.value || "emerald";
+        const dom = (document.getElementById("v85PartnerDomain")?.value || "").trim();
+        const themes = { emerald: ["#0f766e", "#115e59", "#0b3b36"], navy: ["#1d4ed8", "#1e3a8a", "#0f172a"], amber: ["#b45309", "#92400e", "#451a03"] };
+        const [brand, dark, hdr] = themes[preset] || themes.emerald;
+        document.documentElement.style.setProperty("--brand", brand);
+        document.documentElement.style.setProperty("--brand-dark", dark);
+        const h = document.querySelector("header"); if (h) h.style.background = hdr;
+        const f = document.querySelector("footer"); if (f) f.style.background = hdr;
+        const out = document.getElementById("v85PartnerOut");
+        if (out) out.textContent = `Partner Portal: ${dom || "Default"} • Theme: ${preset}`;
+        toast(`Applied ${preset} theme`);
+      });
+      safeOn("copyOnboardingPitchBtn", () => {
+        const dom = (document.getElementById("v85PartnerDomain")?.value || window.location.origin).trim();
+        navigator.clipboard?.writeText(`BhuVetra OS Sovereign Workspace (${org()}): ${dom}?org=${org()}`).catch(() => {});
+        toast("Copied onboarding pitch");
+      });
+      safeOn("exportTallyCsvBtn", () => {
+        const tag = (document.getElementById("v85TallyLedgerTag")?.value || "BHUVETRA-FY26").trim();
+        let rents = [];
+        try { rents = JSON.parse(localStorage.getItem("bv_rent_ledger_" + org()) || "[]"); } catch {}
+        const rows = rents.length ? rents : [{ month: "2026-12", unit: state.selectedPlot || "P-101", paid: 25000, maint: 2500 }];
+        const csv = ["voucher_tag,month,unit,rent_inr,maint_inr,total_inr"].concat(
+          rows.map(r => [tag, r.month, r.unit, r.paid || 0, r.maint || 0, Number(r.paid || 0) + Number(r.maint || 0)].join(","))
+        ).join("\n");
+        const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a"); a.href = url; a.download = `tally_${org()}.csv`; a.click();
+        URL.revokeObjectURL(url);
+        toast("Exported Tally CSV");
+      });
+      safeOn("logKeyScheduleBtn", () => {
+        const days = Number(document.getElementById("v85RotationIntervalDays")?.value || 90);
+        const tag = (document.getElementById("v85TallyLedgerTag")?.value || "BHUVETRA-FY26").trim();
+        const out = document.getElementById("v85TallyOut");
+        if (out) out.textContent = `Key Rotation: Every ${days} days • Tally Tag: ${tag}`;
+        toast("Key rotation schedule saved");
+      });
+      safeOn("saveLeaseRenewalBtn", () => {
+        const win = document.getElementById("v86RenewalWindow")?.value || "30";
+        const ap = document.getElementById("v86AutopayStatus")?.value || "ACTIVE";
+        const fee = Number(document.getElementById("v86LateFeeRule")?.value || 500);
+        const out = document.getElementById("v86RenewalOut");
+        if (out) out.textContent = `Renewal: ${win}-Day Alert • AutoPay: ${ap} • Late Fee: ₹${fee}`;
+        toast("Saved lease renewal schedule");
+      });
+      safeOn("verifySslDomainBtn", () => {
+        const dom = (document.getElementById("v86SslDomain")?.value || "plots.clientdomain.in").trim();
+        const out = document.getElementById("v86TenantProvOut");
+        if (out) out.textContent = `HMAC-SHA256 Ready • SSL Check Queued for ${dom}`;
+        toast(`SSL check queued for ${dom}`);
+      });
+      safeOn("provisionTenantBtn", () => {
+        const slug = (document.getElementById("v86NewTenantSlug")?.value || "").trim().toLowerCase().replace(/[^a-z0-9-_]/g, "");
+        if (!slug) return toast("Enter a valid new client slug");
+        const u = new URL(window.location.href);
+        u.searchParams.set("org", slug);
+        toast(`Provisioning ${slug}...`);
+        setTimeout(() => { window.location.href = u.toString(); }, 350);
+      });
+      let _esignFinalized = 0;
+      safeOn("finalizeEsignBtn", () => {
+        const sha = (document.getElementById("v86DocShaInput")?.value || "SHA256-PENDING").trim();
+        const ip = (document.getElementById("v86SignerIpInput")?.value || "0.0.0.0").trim();
+        _esignFinalized += 1;
+        const out = document.getElementById("v86EsignLockOut");
+        if (out) out.textContent = `Watermark: Active • E-Sign Finalized: ${_esignFinalized} (${sha.slice(0,12)} @ ${ip})`;
+        toast("E-Sign hash locked");
+      });
+      safeOn("exportLaunchPackBtn", () => {
+        const pack = { product: "BhuVetra OS", version: "v96", org: org(), exported_at: new Date().toISOString() };
+        const blob = new Blob([JSON.stringify(pack, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a"); a.href = url; a.download = `bhuvetra_v96_pack_${org()}.json`; a.click();
+        URL.revokeObjectURL(url);
+        toast("Exported v96 launch pack");
+      });
+      safeOn("runRegionDrAuditBtn", () => {
+        const b = document.getElementById("v86DrBadge"); if (b) b.textContent = "DR: Healthy";
+        const out = document.getElementById("v86DrAuditOut"); if (out) out.textContent = `Verified ${org()} • Keys Scoped • Backup Ready`;
+        toast("Multi-region DR verified");
+      });
+      safeOn("v87CheckReplayBtn", () => {
+        const eid = (document.getElementById("v87WebhookEventId")?.value || ("evt_" + Date.now().toString().slice(-4))).trim();
+        const ttl = Number(document.getElementById("v87TtlSeconds")?.value || 900);
+        const out = document.getElementById("v87ReplayOut");
+        if (out) out.textContent = `Replay Guard: PASS (${eid}) • Signed TTL: ${ttl}s`;
+        toast("Webhook replay verified");
+      });
+      safeOn("v87RunReadinessBtn", () => {
+        const target = document.getElementById("v87AuditOrgSelect")?.value || org();
+        const out = document.getElementById("v87ReadinessOut");
+        if (out) out.textContent = `Cutover Status: READY for ${target} (Zero-Anon RLS active)`;
+        toast(`Cutover check passed for ${target}`);
+      });
+      safeOn("v87ExportBundleManifestBtn", () => {
+        const target = document.getElementById("v87AuditOrgSelect")?.value || org();
+        const manifest = { product: "BhuVetra OS", version: "v96", target_org: target, exported_at: new Date().toISOString() };
+        const blob = new Blob([JSON.stringify(manifest, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a"); a.href = url; a.download = `bhuvetra_v96_manifest_${target}.json`; a.click();
+        URL.revokeObjectURL(url);
+        toast("Exported v96 manifest");
+      });
+      safeOn("v87CopySqlBtn", () => {
+        const sql = "revoke all on table public.panel_compliance_logs from anon; grant select, insert, update on table public.panel_compliance_logs to authenticated;";
+        navigator.clipboard?.writeText(sql).catch(() => {});
+        toast("Copied RLS SQL");
+      });
+
+      // Global safe error guard
+      window.addEventListener("unhandledrejection", (ev) => {
+        const msg = ev?.reason?.message || "Network/Auth notice";
+        if (typeof toast === "function") toast(msg.slice(0, 70));
+      });
+
+      // Initial clean LGD sync on load
+      if (typeof populateStates === "function") populateStates(document.getElementById("lgdFilter")?.value || "");
       window.syncAllLgd();
     })();
 
