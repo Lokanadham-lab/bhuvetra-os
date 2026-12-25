@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BhuVetra OS v94 — Clean Audited Launch Suite</title>
+  <title>BhuVetra OS v95 — Auto-GPS & LGD Fixed</title>
   <link rel="icon" type="image/svg+xml" href="./assets/logo_icon.svg" />
 <style>
 
@@ -167,7 +167,7 @@
   </header>
 
   <main>
-    <section class="card bv-launch-bar" id="bvLaunchBarV94">
+    <section class="card bv-launch-bar" id="bvLaunchBarV95">
       <div class="muted"><strong style="color:var(--brand-dark);">v91 Launch:</strong> <span id="bvOrgSlugLbl">lokanadha-sarvabhouma</span> • <span id="bvSuiteModeLblV91">Full Suite</span></div>
       <div style="display:flex;gap:6px;flex-wrap:wrap;">
         <button type="button" id="bvCompactBtnV91">Compact View</button>
@@ -1510,7 +1510,7 @@
   <footer>
     <div class="hdr-group">
       <img class="hero-emblem" style="width:34px;height:34px;" data-bv-img="shield" src="./assets/logo_shield.svg" alt="Shield Emblem" />
-      <strong>BhuVetra OS v94</strong>
+      <strong>BhuVetra OS v95</strong>
       <span class="pill">Powered by Lokanadh Digital Services</span>
     </div>
     <div class="muted" style="color:#cbd5e1;">28 States + 8 UTs = 36 LGD Units • 23 Indian Languages</div>
@@ -4517,6 +4517,193 @@ Cron: cleanup_expired_holds() -> ${cron}`;
           return { ok: true, data: txt ? JSON.parse(txt) : null };
         };
       }
+    })();
+
+  
+    // BhuVetra OS v95 — Bulletproof Auto-Location Detection (GPS + Nominatim + BigDataCloud Fallback + PIN + Bounds)
+    (function fixAutoLocationV95() {
+      const PIN_TO_LOC = {
+        "530": { code: "ap", district: "Visakhapatnam", mandal: "Visakhapatnam" },
+        "531": { code: "ap", district: "Visakhapatnam", mandal: "Visakhapatnam" },
+        "532": { code: "ap", district: "Srikakulam", mandal: "Saravakota" },
+        "522": { code: "ap", district: "Amaravati", mandal: "Amaravati" },
+        "500": { code: "ts", district: "Hyderabad", mandal: "Hyderabad" },
+        "506": { code: "ts", district: "Warangal", mandal: "Warangal" },
+        "560": { code: "ka", district: "Bengaluru", mandal: "Bengaluru" },
+        "600": { code: "tn", district: "Chennai", mandal: "Chennai" },
+        "400": { code: "mh", district: "Mumbai", mandal: "Mumbai" }
+      };
+
+      function getSafeGp(m) {
+        const rv = m?.revenue_villages?.[0];
+        const gp = rv?.gram_panchayats?.[0];
+        return gp || { name: "Default Zone", villages: [], cities: [], wards: [{ id: "W-DEF", name: "Ward 01 - Main" }] };
+      }
+
+      window.syncMandals = function(unit, preferredMandal = "") {
+        const dSel = document.getElementById("lgdDistrict");
+        const mSel = document.getElementById("lgdMandal");
+        if (!unit || !Array.isArray(unit.districts) || !unit.districts.length || !dSel || !mSel) return;
+        const dIdx = Math.min(Math.max(0, Number(dSel.value || 0)), unit.districts.length - 1);
+        const d = unit.districts[dIdx];
+        const mandals = Array.isArray(d?.mandals) && d.mandals.length ? d.mandals : [{ name: "Main Mandal", revenue_villages: [] }];
+        mSel.innerHTML = mandals.map((m, i) => `<option value="${i}">${m.name}</option>`).join("");
+        let mIdx = 0;
+        if (preferredMandal) {
+          const q = preferredMandal.toLowerCase();
+          const hit = mandals.findIndex(m => (m.name || "").toLowerCase().includes(q));
+          if (hit >= 0) mIdx = hit;
+        }
+        mSel.value = String(mIdx);
+        mSel.onchange = () => window.syncWards(unit, d);
+        window.syncWards(unit, d);
+      };
+
+      window.syncWards = function(unit, d, preferredWard = "") {
+        const mSel = document.getElementById("lgdMandal");
+        const wSel = document.getElementById("lgdWard");
+        if (!unit || !d || !mSel || !wSel) return;
+        const mandals = Array.isArray(d.mandals) && d.mandals.length ? d.mandals : [{ name: "Main Mandal", revenue_villages: [] }];
+        const mIdx = Math.min(Math.max(0, Number(mSel.value || 0)), mandals.length - 1);
+        const m = mandals[mIdx];
+        const gp = getSafeGp(m);
+        const wards = Array.isArray(gp.wards) && gp.wards.length ? gp.wards : [{ id: "W-DEF", name: "Ward 01 - Main" }];
+        wSel.innerHTML = wards.map(w => `<option value="${w.id}">${w.name}</option>`).join("");
+        if (preferredWard) {
+          const q = preferredWard.toLowerCase();
+          const wHit = wards.find(w => (w.name || "").toLowerCase().includes(q));
+          if (wHit) wSel.value = wHit.id;
+        }
+        const pin = (gp.cities?.[0]?.pincode) || (gp.villages?.[0]?.pincode) || "";
+        const zoneEl = document.getElementById("activeZoneText");
+        if (zoneEl) zoneEl.textContent = `${unit.state.name} • ${d.name} • ${m.name}${pin ? " (PIN " + pin + ")" : ""}`;
+        const metaEl = document.getElementById("lgdMeta");
+        if (metaEl) metaEl.textContent = `LGD Code: ${unit.state.lgd_code} | GP: ${gp.name} | Total Loaded Units: ${Object.keys(state.lgd).length}/36`;
+      };
+
+      window.syncAllLgd = function(preferredDistrict = "", preferredMandal = "", preferredWard = "") {
+        document.querySelectorAll('[data-lgd-sync="state"]').forEach(s => { s.value = state.selectedCode; });
+        const unit = state.lgd?.[state.selectedCode];
+        if (!unit || !Array.isArray(unit.districts) || !unit.districts.length) return;
+        const dSel = document.getElementById("lgdDistrict");
+        if (!dSel) return;
+        dSel.innerHTML = unit.districts.map((d, i) => `<option value="${i}">${d.name}</option>`).join("");
+        let dIdx = 0;
+        if (preferredDistrict) {
+          const q = preferredDistrict.toLowerCase();
+          const hit = unit.districts.findIndex(d => (d.name || "").toLowerCase().includes(q));
+          if (hit >= 0) dIdx = hit;
+        }
+        dSel.value = String(dIdx);
+        dSel.onchange = () => window.syncMandals(unit);
+        window.syncMandals(unit, preferredMandal);
+        if (preferredWard) {
+          window.syncWards(unit, unit.districts[dIdx], preferredWard);
+        }
+        if (typeof renderPortals === "function") renderPortals();
+        if (typeof renderMarket === "function") renderMarket();
+      };
+
+      async function reverseGeocodeMulti(lat, lon) {
+        // 1. Try BigDataCloud (fast, CORS-friendly, no User-Agent issue on mobile)
+        try {
+          const r1 = await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=en`);
+          if (r1.ok) {
+            const j = await r1.json();
+            return {
+              state: j.principalSubdivision || "",
+              district: j.city || j.locality || "",
+              suburb: j.locality || "",
+              postcode: j.postcode || ""
+            };
+          }
+        } catch {}
+        // 2. Fallback to OpenStreetMap Nominatim
+        try {
+          const r2 = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lon}&zoom=12`, { headers: { Accept: "application/json" } });
+          if (r2.ok) {
+            const j = await r2.json();
+            const a = j.address || {};
+            return {
+              state: a.state || "",
+              district: a.state_district || a.county || a.city || "",
+              suburb: a.suburb || a.town || a.village || "",
+              postcode: a.postcode || ""
+            };
+          }
+        } catch {}
+        return null;
+      }
+
+      window.detectLocation = function(mode = "manual") {
+        const stEl = document.getElementById("syncStatus");
+        if (!navigator.geolocation) {
+          if (mode === "manual") toast("ఈ బ్రౌజర్‌లో GPS సపోర్ట్ లేదు; State/District ఎంపిక చేయండి");
+          return;
+        }
+        if (stEl) stEl.textContent = "Detecting GPS...";
+        navigator.geolocation.getCurrentPosition(async pos => {
+          const { latitude, longitude } = pos.coords;
+          let matchedCode = null;
+          let matchedDistrict = "";
+          let matchedMandal = "";
+          let matchedWard = "";
+
+          const geo = await reverseGeocodeMulti(latitude, longitude);
+          if (geo) {
+            const stLow = (geo.state || "").toLowerCase();
+            const pin3 = String(geo.postcode || "").slice(0, 3);
+            const hit = Object.entries(state.lgd).find(([, obj]) => (obj.state?.name || "").toLowerCase() === stLow);
+            if (hit) matchedCode = hit[0];
+            if (PIN_TO_LOC[pin3]) {
+              matchedCode = matchedCode || PIN_TO_LOC[pin3].code;
+              matchedDistrict = geo.district || PIN_TO_LOC[pin3].district;
+              matchedMandal = geo.suburb || PIN_TO_LOC[pin3].mandal;
+            } else {
+              matchedDistrict = geo.district || "";
+              matchedMandal = geo.suburb || "";
+            }
+            if ((geo.suburb || "").toLowerCase().includes("gajuwaka") || (geo.suburb || "").toLowerCase().includes("auto")) {
+              matchedWard = "Autonagar";
+            }
+          }
+
+          // Coordinate bounding box fallback (Andhra Pradesh / Telangana / North Coastal AP)
+          if (!matchedCode && latitude >= 12.5 && latitude <= 19.9 && longitude >= 76.7 && longitude <= 84.8) {
+            matchedCode = (latitude >= 16.7 && longitude <= 79.9) ? "ts" : "ap";
+            if (matchedCode === "ap") {
+              if (latitude >= 18.1 && longitude >= 83.4) { matchedDistrict = "Srikakulam"; matchedMandal = "Saravakota"; }
+              else if (longitude >= 82.8) { matchedDistrict = "Visakhapatnam"; matchedMandal = "Visakhapatnam"; matchedWard = "Autonagar"; }
+            }
+          }
+
+          if (matchedCode && state.lgd[matchedCode]) {
+            state.selectedCode = matchedCode;
+            localStorage.setItem("bv_lgd_code", matchedCode);
+            window.syncAllLgd(matchedDistrict, matchedMandal, matchedWard);
+            toast(`గుర్తించిన లొకేషన్: ${state.lgd[matchedCode].state.name}${matchedDistrict ? " • " + matchedDistrict : ""}`);
+          } else if (mode === "manual") {
+            toast("GPS నుండి రాష్ట్రం దొరకలేదు; పై ఫిల్టర్ వాడండి");
+          }
+          if (stEl) stEl.textContent = "Supabase Live";
+        }, err => {
+          if (stEl) stEl.textContent = "Supabase Live";
+          if (mode === "manual") {
+            const msg = err?.code === 1
+              ? "లొకేషన్ పర్మిషన్ నిరాకరించబడింది — Browser Settings లో Allow చేయండి"
+              : (err?.code === 2 ? "GPS సిగ్నల్ అందలేదు — Phone Location ON చేయండి" : "GPS టైమ్‌అవుట్ అయింది — మళ్లీ ప్రయత్నించండి");
+            toast(msg);
+          }
+        }, { enableHighAccuracy: false, timeout: 12000, maximumAge: 300000 });
+      };
+
+      const detBtn = document.getElementById("detectLocBtn");
+      if (detBtn) {
+        detBtn.onclick = () => window.detectLocation("manual");
+      }
+
+      // Ensure state/district/mandal/ward are cleanly synced on load
+      window.syncAllLgd();
     })();
 
   </script>
