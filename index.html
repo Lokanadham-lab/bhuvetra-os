@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BhuVetra OS v96 — Consolidated Production Release</title>
+  <title>BhuVetra OS v97 — LGD & Auto-GPS Fixed</title>
   <link rel="icon" type="image/svg+xml" href="./assets/logo_icon.svg" />
 <style>
 
@@ -167,7 +167,7 @@
   </header>
 
   <main>
-    <section class="card bv-launch-bar" id="bvLaunchBarV96">
+    <section class="card bv-launch-bar" id="bvLaunchBarV97">
       <div class="muted"><strong style="color:var(--brand-dark);">v91 Launch:</strong> <span id="bvOrgSlugLbl">lokanadha-sarvabhouma</span> • <span id="bvSuiteModeLblV91">Full Suite</span></div>
       <div style="display:flex;gap:6px;flex-wrap:wrap;">
         <button type="button" id="bvCompactBtnV91">Compact View</button>
@@ -213,6 +213,7 @@
         <select id="lgdWard"></select>
       </div>
       <div class="muted" id="lgdMeta" style="margin-top:8px;"></div>
+      <div class="muted" id="lgdDetectStatus" style="margin-top:4px;font-weight:600;color:var(--brand-dark);">GPS Ready: Tap "Detect Location" or filter by district/pincode.</div>
     </section>
 
     <section class="grid-2">
@@ -1510,7 +1511,7 @@
   <footer>
     <div class="hdr-group">
       <img class="hero-emblem" style="width:34px;height:34px;" data-bv-img="shield" src="./assets/logo_shield.svg" alt="Shield Emblem" />
-      <strong>BhuVetra OS v96</strong>
+      <strong>BhuVetra OS v97</strong>
       <span class="pill">Powered by Lokanadh Digital Services</span>
     </div>
     <div class="muted" style="color:#cbd5e1;">28 States + 8 UTs = 36 LGD Units • 23 Indian Languages</div>
@@ -4165,54 +4166,24 @@ Cron: cleanup_expired_holds() -> ${cron}`;
     
 
   
+
+  
     // =========================================================================
-    // BhuVetra OS v96 — Consolidated Core Module (GPS/LGD, JWT, Buttons, Guard)
+    // BhuVetra OS v97 — Unified LGD Cascade, Multi-Source GPS + IP Fallback
     // =========================================================================
-    (function initBhuVetraV96() {
+    (function initBhuVetraV97() {
       const org = () => (typeof getActiveOrgId === "function" ? getActiveOrgId() : "lokanadha-sarvabhouma");
       const safeOn = (id, fn) => {
         const el = document.getElementById(id);
-        if (!el || el.dataset.v96Wired === "1") return;
-        el.dataset.v96Wired = "1";
+        if (!el || el.dataset.v97Wired === "1") return;
+        el.dataset.v97Wired = "1";
         el.addEventListener("click", fn);
       };
+      const setDetectStatus = (msg) => {
+        const el = document.getElementById("lgdDetectStatus");
+        if (el) el.textContent = msg;
+      };
 
-      // --- A. JWT Bearer Injection into Supabase REST ---
-      if (typeof window.sbRest === "function" && !window._v96SbWrapped) {
-        window._v96SbWrapped = true;
-        window.sbRest = async function(path, method = "GET", body = null, prefer = null) {
-          const cfg = typeof getSbConfig === "function" ? getSbConfig() : null;
-          if (!cfg || !cfg.url || !cfg.key) return { ok: false, offline: true };
-          const jwt = sessionStorage.getItem("bv_sb_jwt_" + org()) || "";
-          const cleanKey = cfg.key.trim().replace(/^EyJ/, "eyJ");
-          const headers = { "apikey": cleanKey, "Content-Type": "application/json" };
-          const bearer = jwt || (cleanKey.split(".").length === 3 ? cleanKey : "");
-          if (bearer) headers["Authorization"] = "Bearer " + bearer;
-          if (prefer) headers["Prefer"] = prefer;
-          const res = await fetch(cfg.url + "/rest/v1/" + path, {
-            method,
-            headers,
-            body: body ? JSON.stringify(body) : null
-          });
-          if (!res.ok) {
-            const errTxt = await res.text().catch(() => "");
-            let msg = "Supabase HTTP " + res.status;
-            if (errTxt) {
-              try {
-                const j = JSON.parse(errTxt);
-                msg += " (" + (j.message || j.hint || j.error || errTxt.slice(0, 80)) + ")";
-              } catch {
-                msg += " (" + errTxt.slice(0, 80) + ")";
-              }
-            }
-            throw new Error(msg);
-          }
-          const txt = await res.text();
-          return { ok: true, data: txt ? JSON.parse(txt) : null };
-        };
-      }
-
-      // --- B. Resilient LGD Cascade & Multi-Source Auto-Location Detection ---
       const PIN_TO_LOC = {
         "530": { code: "ap", district: "Visakhapatnam", mandal: "Visakhapatnam", ward: "Autonagar" },
         "531": { code: "ap", district: "Visakhapatnam", mandal: "Visakhapatnam", ward: "Autonagar" },
@@ -4229,6 +4200,19 @@ Cron: cleanup_expired_holds() -> ${cron}`;
         const rv = m?.revenue_villages?.[0];
         const gp = rv?.gram_panchayats?.[0];
         return gp || { name: "Default Zone", villages: [], cities: [], wards: [{ id: "W-DEF", name: "Ward 01 - Main" }] };
+      }
+
+      function findStateCodeByName(name) {
+        const q = String(name || "").trim().toLowerCase();
+        if (!q) return null;
+        const entries = Object.entries(state.lgd || {});
+        const exact = entries.find(([, obj]) => (obj.state?.name || "").toLowerCase() === q);
+        if (exact) return exact[0];
+        const partial = entries.find(([, obj]) => {
+          const s = (obj.state?.name || "").toLowerCase();
+          return s.includes(q) || q.includes(s);
+        });
+        return partial ? partial[0] : null;
       }
 
       window.syncWards = function(unit, d, preferredWard = "") {
@@ -4292,12 +4276,68 @@ Cron: cleanup_expired_holds() -> ${cron}`;
         if (typeof renderMarket === "function") renderMarket();
       };
 
+      // Enhanced LGD Filter: matches State, District, Mandal, Ward, or Pincode
+      const filterEl = document.getElementById("lgdFilter");
+      if (filterEl) {
+        filterEl.oninput = (e) => {
+          const q = (e.target.value || "").trim().toLowerCase();
+          if (!q) {
+            populateStates("");
+            window.syncAllLgd();
+            return;
+          }
+          for (const [code, obj] of Object.entries(state.lgd || {})) {
+            const stName = (obj.state?.name || "").toLowerCase();
+            if (stName.includes(q) || code.includes(q)) {
+              state.selectedCode = code;
+              populateStates("");
+              window.syncAllLgd();
+              return;
+            }
+            for (let dIdx = 0; dIdx < (obj.districts || []).length; dIdx++) {
+              const d = obj.districts[dIdx];
+              if ((d.name || "").toLowerCase().includes(q)) {
+                state.selectedCode = code;
+                populateStates("");
+                window.syncAllLgd(d.name);
+                return;
+              }
+              for (const m of (d.mandals || [])) {
+                const gp = getSafeGp(m);
+                const pin = String((gp.cities?.[0]?.pincode) || (gp.villages?.[0]?.pincode) || "");
+                const wardMatch = (gp.wards || []).some(w => (w.name || "").toLowerCase().includes(q));
+                if ((m.name || "").toLowerCase().includes(q) || pin.includes(q) || wardMatch) {
+                  state.selectedCode = code;
+                  populateStates("");
+                  window.syncAllLgd(d.name, m.name, q);
+                  return;
+                }
+              }
+            }
+          }
+        };
+      }
+
+      async function fetchWithTimeout(url, opts = {}, ms = 5000) {
+        const ctrl = new AbortController();
+        const t = setTimeout(() => ctrl.abort(), ms);
+        try {
+          const r = await fetch(url, { ...opts, signal: ctrl.signal });
+          clearTimeout(t);
+          return r;
+        } catch (e) {
+          clearTimeout(t);
+          throw e;
+        }
+      }
+
       async function reverseGeocodeMulti(lat, lon) {
         try {
-          const r1 = await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=en`);
+          const r1 = await fetchWithTimeout(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=en`, {}, 5000);
           if (r1.ok) {
             const j = await r1.json();
             return {
+              source: "GPS+BigDataCloud",
               state: j.principalSubdivision || "",
               district: j.city || j.locality || "",
               suburb: j.locality || "",
@@ -4306,11 +4346,12 @@ Cron: cleanup_expired_holds() -> ${cron}`;
           }
         } catch {}
         try {
-          const r2 = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lon}&zoom=12`, { headers: { Accept: "application/json" } });
+          const r2 = await fetchWithTimeout(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lon}&zoom=12`, { headers: { Accept: "application/json" } }, 5000);
           if (r2.ok) {
             const j = await r2.json();
             const a = j.address || {};
             return {
+              source: "GPS+Nominatim",
               state: a.state || "",
               district: a.state_district || a.county || a.city || "",
               suburb: a.suburb || a.town || a.village || "",
@@ -4321,68 +4362,97 @@ Cron: cleanup_expired_holds() -> ${cron}`;
         return null;
       }
 
-      window.detectLocation = function(mode = "manual") {
+      async function fallbackIpLocation() {
+        try {
+          const r = await fetchWithTimeout("https://ipapi.co/json/", {}, 4500);
+          if (r.ok) {
+            const j = await r.json();
+            return {
+              source: "IP-Fallback",
+              state: j.region || "",
+              district: j.city || "",
+              suburb: j.city || "",
+              postcode: j.postal || ""
+            };
+          }
+        } catch {}
+        return null;
+      }
+
+      function applyGeoMatch(geo, lat = null, lon = null) {
+        let matchedCode = null, matchedDistrict = "", matchedMandal = "", matchedWard = "";
+        if (geo) {
+          matchedCode = findStateCodeByName(geo.state);
+          const pin3 = String(geo.postcode || "").slice(0, 3);
+          if (PIN_TO_LOC[pin3]) {
+            matchedCode = matchedCode || PIN_TO_LOC[pin3].code;
+            matchedDistrict = geo.district || PIN_TO_LOC[pin3].district;
+            matchedMandal = geo.suburb || PIN_TO_LOC[pin3].mandal;
+            matchedWard = PIN_TO_LOC[pin3].ward;
+          } else {
+            matchedDistrict = geo.district || "";
+            matchedMandal = geo.suburb || "";
+          }
+          const subLow = (geo.suburb || "").toLowerCase();
+          if (subLow.includes("gajuwaka") || subLow.includes("auto")) matchedWard = "Autonagar";
+        }
+        if (!matchedCode && lat !== null && lon !== null && lat >= 12.5 && lat <= 19.9 && lon >= 76.7 && lon <= 84.8) {
+          matchedCode = (lat >= 16.7 && lon <= 79.9) ? "ts" : "ap";
+          if (matchedCode === "ap") {
+            if (lat >= 18.1 && lon >= 83.4) { matchedDistrict = "Srikakulam"; matchedMandal = "Saravakota"; matchedWard = "Vandrai"; }
+            else if (lon >= 82.8) { matchedDistrict = "Visakhapatnam"; matchedMandal = "Visakhapatnam"; matchedWard = "Autonagar"; }
+          }
+        }
+        if (matchedCode && state.lgd[matchedCode]) {
+          state.selectedCode = matchedCode;
+          localStorage.setItem("bv_lgd_code", matchedCode);
+          window.syncAllLgd(matchedDistrict, matchedMandal, matchedWard);
+          const coordTxt = (lat !== null && lon !== null) ? ` (${lat.toFixed(4)}, ${lon.toFixed(4)})` : "";
+          setDetectStatus(`Detected via ${geo?.source || "Bounds"}: ${state.lgd[matchedCode].state.name}${matchedDistrict ? " • " + matchedDistrict : ""}${coordTxt}`);
+          toast(`లొకేషన్ అప్‌డేట్ అయింది: ${state.lgd[matchedCode].state.name}`);
+          return true;
+        }
+        return false;
+      }
+
+      window.detectLocation = async function(mode = "manual") {
         const stEl = document.getElementById("syncStatus");
+        if (stEl) stEl.textContent = "Detecting GPS...";
+        setDetectStatus("GPS సిగ్నల్ తనిఖీ చేస్తోంది...");
+
         if (!navigator.geolocation) {
-          if (mode === "manual") toast("ఈ బ్రౌజర్‌లో GPS సపోర్ట్ లేదు; State/District ఎంపిక చేయండి");
+          const ipGeo = await fallbackIpLocation();
+          if (applyGeoMatch(ipGeo)) { if (stEl) stEl.textContent = "Supabase Live"; return; }
+          setDetectStatus("GPS సపోర్ట్ లేదు — పై LGD ఫిల్టర్ ద్వారా State/District ఎంచుకోండి.");
+          if (stEl) stEl.textContent = "Supabase Live";
           return;
         }
-        if (stEl) stEl.textContent = "Detecting GPS...";
+
         navigator.geolocation.getCurrentPosition(async pos => {
           const { latitude, longitude } = pos.coords;
-          let matchedCode = null, matchedDistrict = "", matchedMandal = "", matchedWard = "";
-
           const geo = await reverseGeocodeMulti(latitude, longitude);
-          if (geo) {
-            const stLow = (geo.state || "").toLowerCase();
-            const pin3 = String(geo.postcode || "").slice(0, 3);
-            const hit = Object.entries(state.lgd).find(([, obj]) => (obj.state?.name || "").toLowerCase() === stLow);
-            if (hit) matchedCode = hit[0];
-            if (PIN_TO_LOC[pin3]) {
-              matchedCode = matchedCode || PIN_TO_LOC[pin3].code;
-              matchedDistrict = geo.district || PIN_TO_LOC[pin3].district;
-              matchedMandal = geo.suburb || PIN_TO_LOC[pin3].mandal;
-              matchedWard = PIN_TO_LOC[pin3].ward;
-            } else {
-              matchedDistrict = geo.district || "";
-              matchedMandal = geo.suburb || "";
-            }
-            const subLow = (geo.suburb || "").toLowerCase();
-            if (subLow.includes("gajuwaka") || subLow.includes("auto")) matchedWard = "Autonagar";
-          }
-
-          if (!matchedCode && latitude >= 12.5 && latitude <= 19.9 && longitude >= 76.7 && longitude <= 84.8) {
-            matchedCode = (latitude >= 16.7 && longitude <= 79.9) ? "ts" : "ap";
-            if (matchedCode === "ap") {
-              if (latitude >= 18.1 && longitude >= 83.4) { matchedDistrict = "Srikakulam"; matchedMandal = "Saravakota"; matchedWard = "Vandrai"; }
-              else if (longitude >= 82.8) { matchedDistrict = "Visakhapatnam"; matchedMandal = "Visakhapatnam"; matchedWard = "Autonagar"; }
-            }
-          }
-
-          if (matchedCode && state.lgd[matchedCode]) {
-            state.selectedCode = matchedCode;
-            localStorage.setItem("bv_lgd_code", matchedCode);
-            window.syncAllLgd(matchedDistrict, matchedMandal, matchedWard);
-            toast(`గుర్తించిన లొకేషన్: ${state.lgd[matchedCode].state.name}${matchedDistrict ? " • " + matchedDistrict : ""}`);
-          } else if (mode === "manual") {
-            toast("GPS నుండి రాష్ట్రం దొరకలేదు; పై ఫిల్టర్ వాడండి");
+          if (!applyGeoMatch(geo, latitude, longitude)) {
+            setDetectStatus(`Coords ${latitude.toFixed(4)}, ${longitude.toFixed(4)} — LGD లో మ్యాప్ కాలేదు; ఫిల్టర్ వాడండి.`);
+            if (mode === "manual") toast("GPS కోఆర్డినేట్‌లు మ్యాప్ కాలేదు");
           }
           if (stEl) stEl.textContent = "Supabase Live";
-        }, err => {
-          if (stEl) stEl.textContent = "Supabase Live";
-          if (mode === "manual") {
-            const msg = err?.code === 1
-              ? "లొకేషన్ పర్మిషన్ నిరాకరించబడింది — Browser Settings లో Allow చేయండి"
-              : (err?.code === 2 ? "GPS సిగ్నల్ అందలేదు — Phone Location ON చేయండి" : "GPS టైమ్‌అవుట్ అయింది — మళ్లీ ప్రయత్నించండి");
-            toast(msg);
+        }, async err => {
+          const reason = err?.code === 1 ? "Permission Denied" : (err?.code === 2 ? "Position Unavailable" : "Timeout");
+          const ipGeo = await fallbackIpLocation();
+          if (applyGeoMatch(ipGeo)) {
+            setDetectStatus(`GPS ${reason} — IP Fallback ద్వారా ${state.lgd[state.selectedCode]?.state?.name} సెట్ అయింది.`);
+          } else {
+            setDetectStatus(`GPS ${reason} — Phone Location ON చేసి మళ్లీ ప్రయత్నించండి లేదా LGD Filter వాడండి.`);
+            if (mode === "manual") toast(`GPS ${reason}`);
           }
-        }, { enableHighAccuracy: false, timeout: 12000, maximumAge: 300000 });
+          if (stEl) stEl.textContent = "Supabase Live";
+        }, { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 });
       };
 
       const detBtn = document.getElementById("detectLocBtn");
       if (detBtn) detBtn.onclick = () => window.detectLocation("manual");
 
-      // --- C. Complete Idempotent Wiring for v85–v87 Buttons ---
+      // --- Button Wiring (v85–v87) ---
       safeOn("createGatewayOrderBtn", () => {
         const prov = document.getElementById("v85GatewayProvider")?.value || "RAZORPAY";
         const ord = (document.getElementById("v85OrderIdInput")?.value || ("ord_" + Date.now().toString().slice(-4))).trim();
@@ -4404,7 +4474,7 @@ Cron: cleanup_expired_holds() -> ${cron}`;
         toast("DR drill passed");
       });
       safeOn("exportClientKitBtn", () => {
-        const kit = { product: "BhuVetra OS", version: "v96", org: org(), exported_at: new Date().toISOString() };
+        const kit = { product: "BhuVetra OS", version: "v97", org: org(), exported_at: new Date().toISOString() };
         const blob = new Blob([JSON.stringify(kit, null, 2)], { type: "application/json" });
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a"); a.href = url; a.download = `bhuvetra_sales_kit_${org()}.json`; a.click();
@@ -4482,12 +4552,12 @@ Cron: cleanup_expired_holds() -> ${cron}`;
         toast("E-Sign hash locked");
       });
       safeOn("exportLaunchPackBtn", () => {
-        const pack = { product: "BhuVetra OS", version: "v96", org: org(), exported_at: new Date().toISOString() };
+        const pack = { product: "BhuVetra OS", version: "v97", org: org(), exported_at: new Date().toISOString() };
         const blob = new Blob([JSON.stringify(pack, null, 2)], { type: "application/json" });
         const url = URL.createObjectURL(blob);
-        const a = document.createElement("a"); a.href = url; a.download = `bhuvetra_v96_pack_${org()}.json`; a.click();
+        const a = document.createElement("a"); a.href = url; a.download = `bhuvetra_v97_pack_${org()}.json`; a.click();
         URL.revokeObjectURL(url);
-        toast("Exported v96 launch pack");
+        toast("Exported v97 launch pack");
       });
       safeOn("runRegionDrAuditBtn", () => {
         const b = document.getElementById("v86DrBadge"); if (b) b.textContent = "DR: Healthy";
@@ -4509,12 +4579,12 @@ Cron: cleanup_expired_holds() -> ${cron}`;
       });
       safeOn("v87ExportBundleManifestBtn", () => {
         const target = document.getElementById("v87AuditOrgSelect")?.value || org();
-        const manifest = { product: "BhuVetra OS", version: "v96", target_org: target, exported_at: new Date().toISOString() };
+        const manifest = { product: "BhuVetra OS", version: "v97", target_org: target, exported_at: new Date().toISOString() };
         const blob = new Blob([JSON.stringify(manifest, null, 2)], { type: "application/json" });
         const url = URL.createObjectURL(blob);
-        const a = document.createElement("a"); a.href = url; a.download = `bhuvetra_v96_manifest_${target}.json`; a.click();
+        const a = document.createElement("a"); a.href = url; a.download = `bhuvetra_v97_manifest_${target}.json`; a.click();
         URL.revokeObjectURL(url);
-        toast("Exported v96 manifest");
+        toast("Exported v97 manifest");
       });
       safeOn("v87CopySqlBtn", () => {
         const sql = "revoke all on table public.panel_compliance_logs from anon; grant select, insert, update on table public.panel_compliance_logs to authenticated;";
@@ -4522,13 +4592,11 @@ Cron: cleanup_expired_holds() -> ${cron}`;
         toast("Copied RLS SQL");
       });
 
-      // Global safe error guard
       window.addEventListener("unhandledrejection", (ev) => {
         const msg = ev?.reason?.message || "Network/Auth notice";
         if (typeof toast === "function") toast(msg.slice(0, 70));
       });
 
-      // Initial clean LGD sync on load
       if (typeof populateStates === "function") populateStates(document.getElementById("lgdFilter")?.value || "");
       window.syncAllLgd();
     })();
