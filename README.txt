@@ -1,1 +1,1 @@
-BhuVetra OS v97 — Unified LGD Cascade + GPS + IP Fallback + Service Worker Bypass for External APIs
+BhuVetra OS v98 — Complete Fix: Gajuwaka/Autonagar -> Visakhapatnam LGD Cascade + Srikakulam Mandals + GPS/IP Fallback + SW v98 Cache
